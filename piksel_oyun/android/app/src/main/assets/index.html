@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Kıvı ve kayıp yıldızlar</title>
-<meta name="claude:search" content="Kıvı ve kayıp yıldızlar: 20 bölümlük, 4 boss dövüşlü hikâyeli piksel platform oyunu. Koş, zıpla, dash at, duvardan sek, yıldızları topla, Fener'i yeniden yak.">
+<meta name="claude:search" content="Kıvı ve kayıp yıldızlar: 7 dünyalı, 49 bölümlük, 7 boss dövüşlü hikâyeli piksel platform oyunu. Koş, zıpla, dash at, duvardan sek, yıldızları topla, Fener'i yeniden yak.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d0b1e">
@@ -60,6 +60,8 @@ h2{font-size:clamp(20px,4.6vmin,30px);color:var(--gold);letter-spacing:2px;text-
 .card .tm{font-size:11px;opacity:.85}
 .card.locked{filter:grayscale(.9) brightness(.55);cursor:not-allowed}
 .card:focus{outline:none}.card:focus-visible,.card.kf{outline:3px solid var(--gold);outline-offset:4px}
+.wh{grid-column:1/-1;font-size:15px;font-weight:700;letter-spacing:2px;color:var(--gold);text-align:left;padding:6px 10px 7px;margin-top:6px;text-shadow:2px 2px 0 var(--edge);box-shadow:0 0 0 3px var(--edge)}
+.w6{background:#8a2a10}
 .w0{background:#3f8f4f}.w1{background:#3a4f8f}.w2{background:#b0583a}.w3{background:#3b3175}.w4{background:#7a5a30}.w5{background:#6a1a4a}
 #hud{position:absolute;left:0;right:0;top:0;display:none;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;
   padding:calc(var(--sat) + 8px) calc(var(--sar) + 10px) 0 calc(var(--sal) + 10px)}
@@ -438,7 +440,7 @@ const LEVELS=[
   K(['..e....e...F....',...g4(F(16))]),
  ]},
 ];
-const ARENA=(mid,plat)=>K(['########################','########################',...R('#......................#',7),plat||'#......................#',mid,'#.P..............M.....#',...g4(F(24))]);
+const ARENA=(mid,plat,gr,prow)=>K(['########################','########################',...R('#......................#',7),plat||'#......................#',mid,prow||'#.P..............M.....#',...(gr||g4(F(24)))]);
 const BOSS_LV=[
  [4,{name:'Taş Bekçi',theme:1,boss:'golem',dark:0.42,story:'golem',line:'BOSS · ★ yen · ★ en çok 3 ölüm · ★ hiç ölmeden',chunks:[ARENA('#......................#')]}],
  [9,{name:'Fırtına Kuzgunu',theme:3,boss:'raven',story:'raven',line:'BOSS · ★ yen · ★ en çok 3 ölüm · ★ hiç ölmeden',chunks:[ARENA('#......................#','#...----.........----..#')]}],
@@ -447,7 +449,290 @@ const BOSS_LV=[
 ];
 for(const[i,L]of BOSS_LV)LEVELS.splice(i,0,L);
 for(const L of LEVELS)if(L.boss){const c=L.chunks[0];c[11]=c[11].replace(/^(.{11})\./,'$1F');}
-{const st={2:'cave',5:'sunset',7:'night',10:'clock',15:'shadow'};for(const k in st)LEVELS[k].story=st[k];}
+const V2_IDS=['c1','c2','m1','m2','golem','g1','g2','n1','nF','raven','s1','s2','s3','s4','clock','d1','d2','d3','dZ','king'];
+LEVELS.forEach((L,i)=>L.id=V2_IDS[i]);
+const BLINE='BOSS · ★ yen · ★ en çok 3 ölüm · ★ hiç ölmeden';
+const LAVG=s=>[s,...R(F(s.length),3)];
+const NEWLV={
+ c3:{name:'Diken Vadisi',theme:0,line:'Çayırın dikenli yüzü. Her adım hesaplı.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))]),
+  K(['.....c..c.....',E(14),'..^^^^..^^^^..',...g4(F(14))]),
+  K(['.........*...','........---..',E(13),'....---......',E(13),'.e...........',...g4('####.....####')]),
+  K(['...K....',...g4(F(8))]),
+  K(['......c.c.c......',E(17),'.....BBBBBBB.....','...^^^^^^^^^^^...',...g4(F(17))]),
+  K(['.........*......',...R(E(16),6),'....S...........',...g4(F(16))]),
+  K(['....f.......f...',E(16),E(16),'##H.........####',...R('##..........####',3)]),
+  K(['..........*...','.........BBB..',E(14),'......BB......',E(14),'...BB.........',E(14),'.^^^^^^^^^^^^.',...g4(F(14))]),
+  K(['....c.c.c..F..',...g4(F(14))]),
+ ]},
+ c4:{name:'Rüzgâr Köprüsü',theme:0,line:'Köprüler ince, rüzgâr sert.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))]),
+  K(['......c.c.c......',E(17),'....---...---....',E(17),E(17),...g4('###...........###')]),
+  K(['........*.......',E(16),'.......XX.......',E(16),'....XX....XX....',E(16),E(16),...g4('###..........###')]),
+  K(['...K....',...g4(F(8))]),
+  K(['....f.....f.......',E(18),E(18),E(18),'##H......H......##',...R('##..............##',3)]),
+  K(['..........*...','.........BBBB.',...R(E(14),6),'...U..........',...g4('###.......####')]),
+  K(['.....c....*....c....',E(20),'..^^^..^^^..^^^..^^.',...g4(F(20))]),
+  K(['....c.c.c..F..',...g4(F(14))]),
+ ]},
+ c5:{name:'Yay Bahçesi',theme:0,line:'Yaylar yükseğe, dikenler aşağıda.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))]),
+  K(['.............*..','...........BBBBB','...........B....',...R('...........B....',5),'.......S...B....',...g4(F(16))]),
+  K(['...K....',...g4(F(8))]),
+  K(['.......*.........',...R(E(17),6),'..SS....SS....SS.','..BB....BB....BB.','.^BB^^^^BB^^^^BB^',...g4(F(17))]),
+  K(['..c.c...',...g4(F(8))]),
+  K(['..........*.....',...R('...B...#########',4),'.......#########','.......#########',...g4(F(16))]),
+  K(['....f....f....f....',E(19),E(19),'...---...---...---.',E(19),E(19),...g4('##...............##')]),
+  K(['.....c.c..F...',...g4(F(14))]),
+ ]},
+ c6:{name:'Gölgecik Yuvası',theme:0,line:'Gölgecikler burada yuvalanmış. Hepsi seni bekliyor.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))]),
+  K(['.c..c..c..c..c..c.','..e....e....e.....',...g4(F(18))]),
+  K(['.........*........','........---.......',E(18),'.....---....f.....',E(18),'..---.............','.^^^^^^^^^^^^^^^^.',...g4(F(18))]),
+  K(['...K....',...g4(F(8))]),
+  K(['....f.....f.....f..','.........*.........',E(19),'##XXXXXXXXXXXXXXX##',...R('##...............##',3)]),
+  K(['.........*......','.......#########',...R('...B...#########',6),'.......#########',...g4(F(16))]),
+  K(['.....e.....e.....',E(17),'..^^...^^^...^^..',...g4(F(17))]),
+  K(['.....c.c.c..F...',...g4(F(16))]),
+ ]},
+ m3:{name:'Kristal Nehri',theme:1,line:'Kristaller bir nehir gibi akıyor. Dash zincirini kurma vakti.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))],3),
+  K(['........*........','....D...D...D....',E(17),E(17),E(17),...g4('##.............##')],3),
+  K(['...K....',...g4(F(8))],3),
+  K([...R('....B.....',7),'....C.....','....C.....',...g4(F(10))],3),
+  K([...R(F(14),8),'.vvvvvvvvvvvv.',E(14),'...c..c..c....',E(14),...g4('#####..#######')]),
+  K(['........*.....',...R(E(14),4),'........D.....',...R(E(14),3),'...BBB........',...g4(F(14))],2),
+  K(['......f.......f...',E(18),'...c...c...c...c..',E(18),E(18),...g4('###...####...#####')],3),
+  K(['BBBBBB......','B.c*.C......','BBBBBB----..',E(12),E(12),...g4(F(12))],3),
+  K(['......F.....',...g4(F(12))],3),
+ ]},
+ m4:{name:'Çöken Galeriler',theme:1,line:'Galeriler çöküyor. Durursan düşersin.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))],3),
+  K(['............','###XXXXXX###',...R('###......###',3)],3),
+  K(['..c..c..c..*..c..c.',E(19),E(19),'##H......H.......##',...R('##...............##',3)],3),
+  K(['...K....',...g4(F(8))],3),
+  K(['.........*..','........XXX.',E(12),'.....XX.....',E(12),'..XX........','.^^^^^^^^^^.',...g4(F(12))],3),
+  K(['........*.....','......BBBB....',...R(E(14),6),'...U..........',...g4(F(14))],3),
+  K(['....f.......f...',E(16),'..c....c....c...',E(16),E(16),...g4('###...####...###')],3),
+  K(['....F.....',...g4(F(10))],3),
+ ]},
+ m5:{name:'Yankı Kuyusu',theme:1,line:'Kuyunun dibinden yankılar yükseliyor.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))],3),
+  K(['.........*....','......########',...R('...B..########',6),'......########',...g4(F(14))]),
+  K(['...K....',...g4(F(8))],3),
+  K([Bn(18),Bn(18),'v'.repeat(18),E(18),'..c..C..c..C..c...','.....C.....C......',...g4(F(18))]),
+  K(['.......*......',E(14),'....D...D.....',E(14),E(14),E(14),...g4('##..........##')],3),
+  K(['..........*...','.......#######',...R('...B...#######',7),'.......#######',...g4(F(14))]),
+  K(['.......c......','......BBB.....',E(14),'..---.........','..c.......c...','...e.....e....',...g4(F(14))],3),
+  K(['......F.....',...g4(F(12))],3),
+ ]},
+ m6:{name:'Kristal Kalbi',theme:1,line:'Mağaranın kalbi atıyor. Taş Bekçi yakında.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))],3),
+  K(['.........*.........','.....D...D...D.....',E(19),E(19),'.^^^^^^^^^^^^^^^...',...g4(F(19))],3),
+  K(['...K....',...g4(F(8))],3),
+  K(['..........*........',...R(E(19),5),'...U.....U.....U...',...g4('##...............##')],3),
+  K([Bn(14),'v'.repeat(14),...R(E(14),5),'##XXXXXXXXXX##',...R('##..........##',3)]),
+  K(['.............*..','............BBB.',...R(E(16),7),'..U.....U.......',...g4(F(16))],3),
+  K(['......D...D.....',E(16),'...C............','...C............',...g4('####..........##')],3),
+  K(['....F.....',...g4(F(10))],3),
+ ]},
+ g3:{name:'Kızıl Kanyon',theme:2,line:'Kanyonun dibi görünmüyor. Yaylar tek umut.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))]),
+  K(['....c..c..c..c....','............e.....','...-----..-----...',...g4('###............###')]),
+  K(['.......*......','......---.....',...R(E(14),6),'..S..^^^^^....',...g4(F(14))]),
+  K(['...K....',...g4(F(8))]),
+  K(['.........*.........',...R(E(19),7),'...SS....SS....SS..','...BB....BB....BB..',...R('...BB....BB....BB..',3)]),
+  K(['..........*.........',E(20),E(20),'...XX...--...XX.....',E(20),...g4('###..............###')]),
+  K(['......f.........',E(16),'..c.c.....c.c...',E(16),'...e........e...',...g4('######....######')]),
+  K(['....c.F...',...g4(F(10))]),
+ ]},
+ g4:{name:'Sur Kapısı',theme:2,line:'Kalenin dış surları. Tırman, sek, düşme.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))]),
+  K(['.....c....c.....','....BB....BB....','...^^^^^^^^^^...',...g4(F(16))]),
+  K(['.........*....','......########',...R('...B..########',6),'......########',...g4(F(14))]),
+  K(['...e........',...R('########....',8),...g4(F(12))]),
+  K(['...K....',...g4(F(8))]),
+  K(['..........*...','.......#######','...B...#######','...B...#######','...B..L#######','...B..L#######','...B...#######','...BR..#######','...B...#######','.......#######',...g4(F(14))]),
+  K(['.......*........',E(16),...R('......B..B......',7),...g4(F(16))]),
+  K(['.....c...c...c....','....BB..BB..BB....','..^^^^^^^^^^^^^^..',...g4(F(18))]),
+  K(['......F...',...g4(F(10))]),
+ ]},
+ g5:{name:'Ateş Köprüsü',theme:2,line:'Güneş batıyor, köprüler yanıyor.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))]),
+  K(['....D..D..D..D....',E(18),E(18),E(18),...g4('##..............##')]),
+  K(['...K....',...g4(F(8))]),
+  K(['........*.........',E(18),E(18),E(18),'##H......H......##',...R('##..............##',3)]),
+  K(['..........*.....','........BBBBB...',E(16),'......D.........',E(16),E(16),...g4(F(16))]),
+  K(['.....f.....f.....f.....',E(23),'..c..c..c..c..c..c..c..',E(23),E(23),'##XXXXXXXXXXXXXXXXXXX##',...R('##...................##',3)]),
+  K(['.............*....','............---...',...R(E(18),3),'....f.............',E(18),E(18),'.........S....e...',...g4(F(18))]),
+  K(['....c.F...',...g4(F(10))]),
+ ]},
+ g6:{name:'Kale Avlusu',theme:2,line:'Avluda nöbetçiler var. Şövalye kapıda bekliyor.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))]),
+  K(['.c..c..c..c..c..c.','..e....e....e.....',...g4(F(18))]),
+  K([Bn(18),Bn(18),'v'.repeat(18),E(18),'..c..C..c..C..c...','.....C.....C......',...g4(F(18))]),
+  K(['...K....',...g4(F(8))]),
+  K(['..........*.....',...R('...B...#########',4),'.......#########','.......#########',...g4(F(16))]),
+  K(['........*........','....D...D...D....',E(17),E(17),'.^^^^^^^^^^^^^...',...g4(F(17))]),
+  K(['####XXXXXX........',...R('####..............',3),'####........D.....',...R('####..............',3),...g4('####..........####')]),
+  K(['.........f....',E(14),'......*.......',E(14),E(14),'..---...---...','.^^^^^^^^^^^^.',...g4(F(14))]),
+  K(['......F...',...g4(F(10))]),
+ ]},
+ n2:{name:'Karlı Zirve',theme:3,line:'Kar yağıyor. Zirve rüzgârlı ve kaygan.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))]),
+  K(['............f.....',E(18),'........*.........','...c...c...c...c..',E(18),E(18),'##H......H......##',...R('##..............##',3)]),
+  K(['...K....',...g4(F(8))]),
+  K(['.....c..c..c..c.....',E(20),'..^^^..^^^^..^^^....',...g4(F(20))]),
+  K(['.............*..','............BBB.',...R(E(16),7),'..U.....U.......',...g4(F(16))]),
+  K(['.........*......','.......#########',...R('...B...#########',7),'.......#########',...g4(F(16))]),
+  K(['......f......f.....',E(19),'...---....---......',E(19),'.^^^^^^^^^^^^^^^^^.',...g4(F(19))]),
+  K(['..c.c.F...',...g4(F(10))]),
+ ]},
+ n3:{name:'Buz Mağarası',theme:3,line:'Buzdan bir mağara. Tavanda sarkıtlar parlıyor.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))],3),
+  K([Bn(14),'v'.repeat(14),...R(E(14),5),'##XXXXXXXXXX##',...R('##..........##',3)]),
+  K(['......D...D.....',E(16),'...C............','...C............',...g4('####..........##')],3),
+  K(['...K....',...g4(F(8))],3),
+  K(['.......*......',E(14),'.......D......',E(14),E(14),'.......D......',E(14),E(14),'..BBB.........',...g4(F(14))]),
+  K([E(16),'..........*.....','.........BBBB...',...R('.....B..........',6),...g4(F(16))],3),
+  K(['.......*......','......BBB.....',E(14),'..---.........','..c.......c...','...e.....e....',...g4(F(14))],3),
+  K(['......F.....',...g4(F(12))],3),
+ ]},
+ n4:{name:'Fırtına Geçidi',theme:3,line:'Fırtına kuşları geçidi tutmuş.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))]),
+  K(['....f.....f.......',E(18),E(18),E(18),'##H......H......##',...R('##..............##',3)]),
+  K(['...K....',...g4(F(8))]),
+  K(['.........*..........',E(20),'.....f......f.......','..---...---...---...','.^^^^^^^^^^^^^^^^^^.',...g4(F(20))]),
+  K(['............*.....','...........---....',...R(E(18),7),'..e....S....e.....',...g4(F(18))]),
+  K(['....c.c.c.c.c.c...',E(18),'.f.....f.....f....',E(18),'##XXXXXXXXXXXXXX##',...R('##..............##',3)]),
+  K(['.........*......','......##########',...R('...B..##########',6),'......##########',...g4(F(16))]),
+  K(['..c.c.F...',...g4(F(10))]),
+ ]},
+ n5:{name:'Yıldırım Yolu',theme:3,line:'Fener’e giden son yol yıldırımlarla kaplı.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))]),
+  K(['...c....c....c..','......BB........','..e..^^^^..C..e.',...g4(F(16))]),
+  K(['......f.........',E(16),'......*.........','...c..c..c..c...',E(16),E(16),'##H.........####',...R('##..........####',3)]),
+  K(['...K....',...g4(F(8))]),
+  K(['........*........','....D...D...D....',E(17),E(17),'.^^^^^^^^^^^^^...',...g4(F(17))]),
+  K(['.............*....','............---...',...R(E(18),3),'....f.............',E(18),E(18),'.........S....e...',...g4(F(18))]),
+  K(['.....e.....e.....',E(17),'..^^...^^^...^^..',...g4(F(17))]),
+  K(['..c.c.F...',...g4(F(10))]),
+ ]},
+ s5:{name:'Dişli Labirenti',theme:4,line:'Dişliler döner, zemin kaybolur.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))]),
+  K(['...c...*...c....',E(16),'........O.......',...g4(F(16))]),
+  K(['................','##YYYZZZYYYZZZ##',...R('##............##',3)]),
+  K(['...K....',...g4(F(8))]),
+  K(['.........*..........',E(20),'.....Q......Q.......','..---...---...---...','.^^^^^^^^^^^^^^^^^^.',...g4(F(20))]),
+  K(['>.............',E(14),'.............<',...g4(F(14))]),
+  K(['..........*.....','.........ZZZ....',E(16),'.....YYY........',E(16),'.ZZZ............',E(16),E(16),...g4(F(16))]),
+  K(['.c.c...F....',...g4(F(12))]),
+ ]},
+ s6:{name:'Kule Zirvesi',theme:4,line:'Kulenin tepesi. Saat Ustası’nın tıkırtısı yakın.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))]),
+  K(['........Q.........',E(18),E(18),'##YYYZZZYYYZZZYY##',...R('##..............##',3)]),
+  K(['.............*..','######..########','######..########','######.L########','######..########','######R.########','######..########','######..########','........########','........########',...g4(F(16))]),
+  K(['...K....',...g4(F(8))]),
+  K(['####..........','####..........','####.---....*.','####.........<','####....---...','####..........','####.......---','####..........','####..........',...g4(F(14))]),
+  K(['.......*........','......BBB.......',E(16),'..........O.....',E(16),'...o........o...',...g4(F(16))]),
+  K(['..c...c...c...c.',E(16),'...e..O....e....',...g4(F(16))]),
+  K(['.c.c...F....',...g4(F(12))]),
+ ]},
+ l1:{name:'Kor Kapısı',theme:6,line:'Kor Dağı’nın eteklerinde toprak kaynıyor.',
+  signs:['Lav! Dokunduğun an yanarsın.','Ateş bacası: alev fışkırmadan önce tıslar. Zamanla!','Lav topları havaya sıçrar. Altlarından geçme!'],chunks:[
+  K(['.P..T...',...g4(F(8))]),
+  K(['....c..c..c.....',E(16),...LAVG('###~~~~###~~~~##')]),
+  K(['..T.......',...g4(F(10))]),
+  K(['...c..c*.c..c...',E(16),...LAVG('####J#####J#####')]),
+  K(['...K....',...g4(F(8))]),
+  K(['.........*......',E(16),'...---....---...',E(16),'T...............',...LAVG('##~b~~~~~~~~b~##')]),
+  K(['......*.......','.....BBB......',E(14),'...J......J...',...g4(F(14))]),
+  K(['....c.F...',...g4(F(10))]),
+ ]},
+ l2:{name:'Magma Nehri',theme:6,line:'Altında magma, üstünde çürük taşlar.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))]),
+  K(['...c..c..*..c..c..',E(18),'##XXXXXXXXXXXXXX##','##~~~~~~~~~~~~~~##',F(18),F(18)]),
+  K(['......*.......',E(14),'.....---......',E(14),'..---....---..',E(14),...LAVG('##~~~b~~~b~~##')]),
+  K(['...K....',...g4(F(8))]),
+  K(['..c...c...c...c.',E(16),...LAVG('##J###J###J###J#')]),
+  K(['.........*.......',E(17),'.......BBB.......',E(17),'....BB.....BB....',E(17),...LAVG('##~~~~~~~~~~~~~##')]),
+  K(['....c.F...',...g4(F(10))]),
+ ]},
+ l3:{name:'Lav Seli',theme:6,chase:50,line:'Dağ patladı! Lav arkandan geliyor, koş!',signs:['Lav seli! Durma, koş!'],chunks:[
+  K(['.P..T.....',...g4(F(10))]),
+  K(['...c..c..c..c...',E(16),'.........e......',...g4('######...#######')]),
+  K(['....c..c..c.....',E(16),...LAVG('###~~~~###~~~~##')]),
+  K(['........*.....',...R(E(14),7),'..S...J...J...',...g4(F(14))]),
+  K(['...K....',...g4(F(8))]),
+  K(['........*.........','..c...........c...',E(18),E(18),'##XXXX....XXXX..##','##~~~~~~~~~~~~~~##',F(18),F(18)]),
+  K(['..........*.....',...R('...B...#########',4),'.......#########','.......#########',...g4(F(16))]),
+  K([E(14),...R('####..........',5),'####......F...',...g4(F(14))]),
+ ]},
+ l4:{name:'Kor Bacaları',theme:6,line:'Bacalar dar, alevler yakın.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))]),
+  K(['....c....c....c...',E(18),'...J....J....J....',...g4(F(18))]),
+  K(['..........*...','.......#######','...B...#######','...B...#######','...B..L#######','...B..L#######','...B...#######','...BR..#######','...B...#######','.......#######',...g4(F(14))]),
+  K(['...K....',...g4(F(8))]),
+  K(['......*.........',E(16),'....D...D.......',E(16),E(16),E(16),...LAVG('##~~~~~~~~~~####')]),
+  K(['####..........','####..........','####.---....*.','####.........J','####....---...','####..........','####.......---','####..........','####..........',...g4(F(14))]),
+  K(['..c..e....J..c..',...g4(F(16))]),
+  K(['......F.....',...g4(F(12))]),
+ ]},
+ l5:{name:'Ateş Çemberi',theme:6,chase:54,line:'Lav yükseliyor, bacalar fışkırıyor. Nefes alma!',signs:[],chunks:[
+  K(['.P......',...g4(F(8))]),
+  K(['.........*........',E(18),'..c...c...c...c...',E(18),'....J.....J.....J.',...g4(F(18))]),
+  K(['...c..c..c..c...',E(16),...LAVG('###~~~###~~~####')]),
+  K(['...K....',...g4(F(8))]),
+  K(['........*.........',E(18),E(18),'....---....---....',E(18),E(18),...LAVG('##~~~b~~~~~~b~~~##')]),
+  K(['....*...........',E(16),...R('........########',6),...g4(F(16))]),
+  K(['.............J....',...R('##############....',5),'##############..F.',...g4(F(18))]),
+ ]},
+ l6:{name:'Krater',theme:6,line:'Kraterin ağzı. Aşağıda Kor Ejder uyuyor.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))]),
+  K(['.........*.........','.....D...D...D.....',E(19),E(19),E(19),...LAVG('##~~~~~~~~~~~~~~~##')]),
+  K(['...K....',...g4(F(8))]),
+  K(['.............*..','######..########','######..########','######.L########','######..########','######R.########','######..########','######..########','........########','........########',...g4(F(16))]),
+  K(['..c..c..c..c..c..c.',E(19),E(19),'##H......H.......##','##~~~~~~~~~~~~~~~##',F(19),F(19)]),
+  K(['...J...J...J...J...',...g4(F(19))]),
+  K(['..c...c.*.c...c..',E(17),E(17),...LAVG('##~b~BB~b~BB~b~##')]),
+  K(['......F.....',...g4(F(12))]),
+ ]},
+ d4:{name:'Yansıyan Salon',theme:5,chase:54,line:'Aynalı salonlarda gölgeler çoğalıyor.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))]),
+  K(['.........*..........',E(20),'.....Q......Q.......','..---...---...---...','.^^^^^^^^^^^^^^^^^^.',...g4(F(20))]),
+  K(['##YYYYZZZZYYYY##',...R('##............##',3)]),
+  K(['...K....',...g4(F(8))]),
+  K(['..........*.....',...R('...B...#########',4),'.......#########','.......#########',...g4(F(16))]),
+  K(['..c..c..c..*..c..c.',E(19),E(19),'##H......H.......##',...R('##...............##',3)]),
+  K(['.............<....',...R('##############....',5),'##############..F.',...g4(F(18))]),
+ ]},
+ d5:{name:'Kara Kule',theme:5,line:'Gölge Kral’ın kulesi. Her köşe bir tuzak.',signs:[],chunks:[
+  K(['.P......',...g4(F(8))]),
+  K(['.....D...D...D.....',E(19),E(19),'.^^^^^^^^^^^^^^^...',...g4(F(19))]),
+  K(['.............*..','######..########','######.L########','######..########','######R.########','######..########','######.L########','######..########','........########','........########',...g4(F(16))]),
+  K(['...K....',...g4(F(8))]),
+  K(['..........*.....','.........ZZZ....',E(16),'.....YYY........',E(16),'.ZZZ............',E(16),E(16),...g4(F(16))]),
+  K([Bn(16),E(16),'........*.......','....O......O....',...g4(F(16))]),
+  K(['.....e....F.....',...g4(F(16))]),
+ ]},
+ kirpi:{name:'Diken Kirpi',theme:0,boss:'kirpi',line:BLINE,chunks:[ARENA('#......................#')]},
+ knight:{name:'Gölge Şövalye',theme:2,boss:'knight',line:BLINE,chunks:[ARENA('#......................#')]},
+ ejder:{name:'Kor Ejder',theme:6,boss:'ejder',line:BLINE,chunks:[ARENA('#......................#','#..----..........----..#',LAVG('####~~~###~~~~###~~~####'),'#.P.....F........M.....#')]},
+};
+const WORLDS=[
+ {n:'ÇAYIR',ids:['c1','c2','c3','c4','c5','c6','kirpi']},
+ {n:'MAĞARA',ids:['m1','m2','m3','m4','m5','m6','golem']},
+ {n:'GÜN BATIMI',ids:['g1','g2','g3','g4','g5','g6','knight']},
+ {n:'GECE',ids:['n1','n2','n3','n4','n5','nF','raven']},
+ {n:'SAAT KULESİ',ids:['s1','s2','s3','s4','s5','s6','clock']},
+ {n:'LAV DAĞI',ids:['l1','l2','l3','l4','l5','l6','ejder']},
+ {n:'GÖLGE DİYARI',ids:['d1','d2','d3','d4','d5','dZ','king']},
+];
+{const byId={};for(const L of LEVELS)byId[L.id]=L;for(const k in NEWLV){NEWLV[k].id=k;byId[k]=NEWLV[k];}
+ LEVELS.length=0;WORLDS.forEach((w,wi)=>w.ids.forEach((id,k)=>{const L=byId[id];if(!L)throw new Error('level yok '+id);L.world=wi;L.wk=k;LEVELS.push(L);}));
+ const ST={c1:'intro',kirpi:'kirpi',m1:'cave',golem:'golem',g1:'sunset',knight:'knight',n1:'night',raven:'raven',s1:'clock',clock:'clockboss',l1:'lava',ejder:'ejder',d1:'shadow',king:'king'};
+ for(const L of LEVELS){L.story=ST[L.id]||null;if(L.id==='c1')L.story=null;}
+ for(const L of LEVELS)if(L.boss){const c=L.chunks[0];if(!c.some(r=>r.includes('F')))c[11]=c[11].replace(/^(.{11})\./,'$1F');}}
 function levelRows(i){
   const rows=R('',ROWS);
   for(const c of LEVELS[i].chunks)for(let r=0;r<ROWS;r++)rows[r]+=c[r];
@@ -459,13 +744,17 @@ const STORY={
     'Bir fırtınalı gece Gölge Kral geldi. Fener’in yıldızlarını tek tek kopardı ve dünyanın dört bir yanına saçtı. Fener karardı.',
     'Köyün en küçük fenercisi Kıvı kırmızı atkısını boynuna doladı: “Her birini geri getireceğim!”']},
   cave:{h:'Yerin Altı',p:['Çayırları geride bırakan Kıvı yıldızların izini sürdü. İz, karanlık bir mağaranın ağzında kayboluyordu...','Kıvı derin bir nefes aldı ve yankıların içine daldı.']},
+  kirpi:{h:'Diken Kirpi',p:['Çayırın sonunda dev bir kirpi yolu kesti. Gölge Kral onu kızdırıp Kıvı’nın üstüne salmıştı!','Top olup yuvarlanır, sırtından diken fırlatır. Duvara çarpıp başı dönünce tepesine zıpla!']},
   golem:{h:'Taş Bekçi',p:['Mağaranın en dibinde yer sarsıldı. Yüz yıldır uyuyan Taş Bekçi gözlerini açtı ve yolu kapattı.','Duvara çarpınca ya da yere inince sersemler. İşte o an tepesine zıpla ya da üstüne dash at!']},
   sunset:{h:'Kızıl Ufuk',p:['Mağaranın öbür ucunda gökyüzü kızıla boyanmıştı. Uzakta, Gölge Kral’ın kalesinin surları yükseliyordu.']},
+  knight:{h:'Gölge Şövalye',p:['Kalenin kapısında kara zırhlı Gölge Şövalye bekliyordu. Kılıcı gün batımında kızıl parlıyordu.','Kılıcı yere ya da duvara saplanınca savunmasız kalır. O an vur! Fırlattığı kılıç geri döner, dikkat.']},
   night:{h:'Son Gece',p:['Surlar aşıldı, Gölge Kral kuleye kaçtı. Gece çöktü, fırtına koptu.','Fener’e giden son yol artık açıktı.']},
   raven:{h:'Fırtına Kuzgunu',p:['Fener yandı! Ama ışığın içinden kara kanatlı dev bir kuş süzüldü: Fırtına Kuzgunu. Pençesinde Fener’in kalbi, Ana Yıldız vardı!','Kuzgun yere dalınca gagası toprağa saplanır. O anı kaçırma!']},
   clock:{h:'Ana Yıldız',p:['Kuzgun yere çakıldı ama Ana Yıldız’ı çoktan Gölge Kral’a ulaştırmıştı.','Gölge Kral onu Saat Kulesi’nin dişlilerinin arasına saklamıştı. Kıvı atkısını sıkıca bağladı.']},
   clockboss:{h:'Saat Ustası',p:['Kulenin tepesinde dev bir saat tıkırdamaya başladı. Saat Ustası yolu kesti!','Lazerlerden platformlara kaç. Yere çakılınca kapağı açılır: çekirdeğine vur!']},
-  shadow:{h:'Gölge Diyarı',p:['Saat Kulesi’nin tepesinde bir kapı açıldı: Gölge Diyarı.','Burada gölgeler canlıydı. Kıvı adımını attığı an peşine düştüler. Durmak yok!']},
+  lava:{h:'Kor Dağı',p:['Saat Ustası parçalara ayrıldı. Ama Ana Yıldız’ın izi kulenin ötesine, dumanlar tüten Kor Dağı’na uzanıyordu.','Burada toprak kaynıyor. Bir yanlış adım ve her şey biter.']},
+  ejder:{h:'Kor Ejder',p:['Kraterin dibinde lav kaynadı ve Kor Ejder başını kaldırdı!','Lavdan lava dalar. Saldırdıktan sonra kenarda soluklanır: o an kafasına zıpla!']},
+  shadow:{h:'Gölge Diyarı',p:['Kor Ejder lavın içinde söndü. Kraterin dibinde bir kapı açıldı: Gölge Diyarı.','Burada gölgeler canlıydı. Kıvı adımını attığı an peşine düştüler. Durmak yok!']},
   king:{h:'Gölge Kral',p:['Ana Yıldız tahtın üstünde parlıyordu... ama taht boş değildi.','“Bu ışık artık benim!” Gölge Kral her saldırıdan sonra yorulur. O an vur!']},
   end:{h:'Işık Geri Döndü',p:[
     'Gölge Kral bir çığlıkla eriyip gitti. Kıvı Ana Yıldız’ı tahtın üstünden kaptı; yıldız avucunda güneş gibi parladı...',
@@ -494,17 +783,24 @@ const THEMES=[
  {sky:['#0c0214','#22062e','#3e0e44','#5e1640'],far:'#260a34',farHi:'#3a1448',mid:'#34103f',midHi:'#4e1c5a',near:'#18061f',nearHi:'#2c0c36',
   dirt:['#46284f','#2e1838','#62406e'],top:['#ff4f86','#b8245a','#ffb0c8'],stone:['#6a4a80','#48305e','#9a78b0'],wood:['#6a4a5a','#44303a','#8c6a7a'],
   flowers:null,crystal:true,dark:0.45,amb:'ember',crumble:['#9a6a9a','#6a446a'],song:5,style:'cave'},
+ {sky:['#14040a','#3a0a10','#7a1a10','#c8441a','#ff9a3a'],far:'#3a1014',farHi:'#ff6a2a',mid:'#2a0c10',midHi:'#5a1a18',near:'#1a080a',nearHi:'#3a1214',
+  dirt:['#3e2c30','#2a1c20','#56404a'],top:['#ff7a2a','#b8401a','#ffd27a'],stone:['#5e4c56','#3e3038','#7e6c76'],wood:['#6a4030','#40261a','#8a5a40'],
+  flowers:null,dark:0,amb:'ember',crumble:['#8a5a4a','#5a3a2e'],song:7,style:'lava'},
 ];
 
 /* ================= KAYIT ================= */
 const SKEY='kivi-yildiz-v1';
-let save={v:2,unlocked:1,best:{},music:true,sfx:true,seen:{},kabus:false,kb:{}};
+let save={v:3,best:{},music:true,sfx:true,seen:{},kabus:false,kb:{}};
 function migrateSave(){const mp=i=>i+Math.floor(i/4);const nb={};let mx=-1;
   for(const k in save.best){const i=+k;if(i>=0&&i<16){nb[mp(i)]=save.best[k];mx=Math.max(mx,i);}}save.best=nb;
   const u=save.unlocked|0;let nu=u>=2?mp(u-2)+2:1;if(mx>=0)nu=Math.max(nu,mp(mx)+2);save.unlocked=Math.min(nu,20);
   const sm={2:'cave',4:'sunset',6:'night',8:'clock',12:'shadow'};const ns={};for(const k in save.seen)ns[sm[k]||k]=save.seen[k];save.seen=ns;save.v=2;}
-function loadSave(){try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&typeof s==='object'){const old=!s.v;save=Object.assign(save,s);if(old){save.v=0;migrateSave();writeSave();}if(!save.kb||typeof save.kb!=='object')save.kb={};if(!save.best||typeof save.best!=='object')save.best={};if(!save.seen||typeof save.seen!=='object')save.seen={};}}catch(e){}}
+function migrate3(){const conv=o=>{const r={};for(const k in o){const id=/^\d+$/.test(k)?V2_IDS[+k]:k;if(id)r[id]=o[k];}return r;};save.best=conv(save.best||{});save.kb=conv(save.kb||{});delete save.unlocked;save.v=3;}
+function loadSave(){try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&typeof s==='object'){const old=!s.v;save=Object.assign(save,s);if(old){save.v=0;migrateSave();}if(save.v<3){migrate3();writeSave();}if(!save.kb||typeof save.kb!=='object')save.kb={};if(!save.best||typeof save.best!=='object')save.best={};if(!save.seen||typeof save.seen!=='object')save.seen={};}}catch(e){}}
 function writeSave(){try{localStorage.setItem(SKEY,JSON.stringify(save));}catch(e){}}
+function maxDone(){let m=-1;LEVELS.forEach((L,i)=>{if(save.best[L.id])m=i;});return m;}
+function isOpen(i){return i<=maxDone()+1;}
+function lvLabel(i){const L=LEVELS[i];return 'DÜNYA '+(L.world+1)+(L.boss?' · BOSS':' · BÖLÜM '+(L.wk+1));}
 function totalStars(){let n=0;for(const k in save.best){const b=save.best[k];if(b&&b.stars)n+=b.stars.filter(Boolean).length;}return n;}
 
 /* ================= SES ================= */
@@ -569,6 +865,7 @@ const SONGS=[
  {bpm:132,bass:[33,36,31,40],lead:[81,0,76,0,72,76,81,0, 79,0,76,0,72,0,67,0, 79,0,74,0,71,74,79,0, 80,0,76,0,71,0,68,0],wave:'square'},
  {bpm:160,bass:[38,34,36,33],lead:[74,77,81,77,74,77,81,86, 82,81,77,74,70,74,77,82, 84,81,79,76,72,76,79,84, 85,0,81,0,76,0,73,0],wave:'square'},
  {bpm:172,bass:[33,34,33,31],lead:[69,0,72,69,0,75,74,0, 69,0,72,69,0,77,76,0, 69,0,72,69,0,75,74,72, 70,0,69,0,68,0,67,0],wave:'square'},
+ {bpm:146,bass:[38,36,41,40],lead:[74,0,77,74,81,0,79,77, 76,0,72,0,74,0,69,0, 74,0,77,74,82,0,81,79, 77,0,76,0,73,0,69,0],wave:'square'},
 ];
 const mus={song:-1,step:0,next:0};
 const mf=m=>440*Math.pow(2,(m-69)/12);
@@ -733,6 +1030,16 @@ function makeBG(ti){
     layer(0.58,x=>{for(let i=0;i<BGW;i++){const h=Math.round(ridge(i,26,[[7,4,0.4],[3,11,2]]));rect(x,i,H0-h,1,h,T.near);rect(x,i,H0-h,1,1,'#c8d4ff');}
       for(let k=0;k<12;k++){const tx=Math.floor(hsh(k,7,3)*BGW);const h=Math.round(ridge(tx,26,[[7,4,0.4],[3,11,2]]));pine(x,tx,H0-h+1,T.near,'#c8d4ff',12+Math.floor(hsh(k,8,3)*12),true);}});
   }
+  else if(st==='lava'){
+    layer(0.04,x=>{for(let i=0;i<BGW;i++){const d=Math.abs(i-BGW*0.4);const h=Math.round(Math.max(20,120-d*0.55+Math.sin(i*0.07)*4));rect(x,i,H0-h,1,h,T.far);}
+      rect(x,Math.round(BGW*0.4)-14,H0-122,28,4,'#ff6a2a');rect(x,Math.round(BGW*0.4)-10,H0-124,20,2,'#ffd27a');
+      for(let k=0;k<5;k++){let px0=Math.round(BGW*0.4)-10+k*5;for(let y=H0-118;y<H0;y+=2){px0+=Math.round(hsh(k,y,31)*2-1);rect(x,px0,y,2,2,k%2?'#ff5a1a':'#c8300f');}}});
+    layer(0.14,x=>{for(let i=0;i<BGW;i++){const h=Math.round(ridge(i,70,[[22,3,1],[10,7,0.4]]));rect(x,i,H0-h,1,h,T.mid);rect(x,i,H0-h,1,1,T.midHi);}});
+    layer(0.34,x=>{for(let i=0;i<BGW;i++){const h=Math.round(ridge(i,40,[[10,4,2],[5,11,1]]));rect(x,i,H0-h,1,h,'#24090c');}
+      for(let k=0;k<14;k++){const cx=Math.floor(hsh(k,3,41)*BGW),w=6+Math.floor(hsh(k,4,41)*8),h=20+Math.floor(hsh(k,5,41)*30);spike(x,cx,H0-30,w,h,'#24090c','#5a1a18',-1);}});
+    layer(0.6,x=>{for(let i=0;i<BGW;i++){const h=Math.round(ridge(i,22,[[7,5,0.5],[3,12,2]]));rect(x,i,H0-h,1,h,T.near);rect(x,i,H0-h,1,1,'#ff5a1a');}
+      for(let k=0;k<10;k++){const cx=Math.floor(hsh(k,6,41)*BGW);rect(x,cx,H0-14,6,2,'#ff7a2a');rect(x,cx+1,H0-13,4,1,'#ffd27a');}});
+  }
   else{
     layer(0.03,x=>{const cx=Math.round(BGW*0.62),cy=64,r=34;circ(x,cx,cy,r+3,T.far);circ(x,cx,cy,r,'#c9b98c');circ(x,cx,cy,r-3,'#e6d9b0');
       for(let k=0;k<12;k++){const a=k*Math.PI/6;rect(x,Math.round(cx+Math.cos(a)*(r-7))-1,Math.round(cy+Math.sin(a)*(r-7))-1,2,2,'#5a4428');}
@@ -797,15 +1104,15 @@ const SPR={};
 /* ================= SEVİYE ================= */
 let G=null;
 function tileAt(tx,ty){if(tx<0||tx>=G.W)return 2;if(ty<0||ty>=G.H)return 0;const k=ty*G.W+tx,v=G.t[k];if(v===9||v===10)return ((v===9)===G.blinkA&&!G.bskip.has(k))?12:0;return v;}
-const isSolid=tt=>tt===1||tt===2||tt===6||tt===7||tt===12||tt===13;
-function isSolidRaw(g,x,y){const v=g.t[y*g.W+x];return v===1||v===2;}
+const isSolid=tt=>tt===1||tt===2||tt===6||tt===7||tt===12||tt===13||tt===17;
+function isSolidRaw(g,x,y){const v=g.t[y*g.W+x];return v===1||v===2||v===16;}
 function buildLevel(i){
   const L=LEVELS[i],rows=levelRows(i),W=rows[0].length,H=ROWS;
   const t=new Uint8Array(W*H);
   const g={i,W,H,t,theme:L.theme,coins:[],stars:[],crystals:[],springs:[],checks:[],signs:[],walkers:[],flyers:[],movers:[],crack:[],crumble:[],
     flag:null,start:null,parts:[],ghosts:[],time:0,deaths:0,coinsGot:0,starsGot:[false,false,false],kills:0,
     mt:0,freeze:0,shake:0,flash:0,done:false,doneT:0,cx:0,cy:0,look:0,last:false,
-    saws:[],cannons:[],balls:[],blinks:[],blinkA:true,blinkT:0,bskip:new Set(),chase:L.chase||0,chaseX:0,chaseD:0,goal:L.goal||'flag',kab:save.kabus?1:0,bh:[],wind:0,boss:null,bossAt:null};
+    saws:[],cannons:[],balls:[],blinks:[],blinkA:true,blinkT:0,bskip:new Set(),chase:L.chase||0,chaseX:0,chaseD:0,goal:L.goal||'flag',kab:save.kabus?1:0,bh:[],wind:0,boss:null,bossAt:null,lava:[],jets:[],bubbles:[],pools:[]};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const ch=rows[y][x],k=y*W+x,px=x*TS,py=y*TS;
     switch(ch){
@@ -833,6 +1140,9 @@ function buildLevel(i){
       case '<':t[k]=13;g.cannons.push({x:px,y:py,dir:-1,t:0,rec:0});break;
       case '>':t[k]=13;g.cannons.push({x:px,y:py,dir:1,t:0,rec:0});break;
       case 'L':t[k]=14;break;case 'R':t[k]=15;break;
+      case '~':t[k]=16;break;
+      case 'b':t[k]=16;g.bubbles.push({x:px+8,y0:py+6,ph:hsh(x,y,8)*2.6});break;
+      case 'J':t[k]=17;g.jets.push({x:px,y:py,ph:(x%3)*0.85});break;
       default:throw new Error('Bilinmeyen karo: '+ch);
     }
   }
@@ -842,10 +1152,13 @@ function buildLevel(i){
   g.coinsTotal=g.coins.length;g.last=(i===LEVELS.length-1);
   g.resp={x:g.start.x,y:g.start.y};g.chaseX=g.start.x-260;g.chaseD=2.6;
   g.cannons.forEach((c,k)=>c.t=-(k%3)*0.7);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(t[y*W+x]===16)g.lava.push({x,y,top:y===0||t[(y-1)*W+x]!==16});
   if(L.boss){const bx=Math.floor(g.bossAt.x/TS),by=Math.floor(g.bossAt.y/TS);let a=bx,c=bx,u=by;
     while(a>0&&!isSolidRaw(g,a-1,by))a--;while(c<W-1&&!isSolidRaw(g,c+1,by))c++;while(u>0&&!isSolidRaw(g,bx,u-1))u--;
     g.ax0=a*TS;g.ax1=(c+1)*TS;g.ceil=u*TS;g.gy=(by+1)*TS;let pr=-1;for(let y=0;y<H&&pr<0;y++)for(let x=0;x<W;x++)if(t[y*W+x]===3){pr=y;break;}
-    g.plat=pr>=0?pr*TS:g.gy-48;g.flag.hidden=true;g.boss=makeBoss(g);}
+    g.plat=pr>=0?pr*TS:g.gy-48;g.flag.hidden=true;
+    {const ry=by+1;let x0=-1;for(let x=0;x<=W;x++){const lv=x<W&&t[ry*W+x]===16;if(lv&&x0<0)x0=x;if(!lv&&x0>=0){g.pools.push({x0:x0*TS,x1:x*TS});x0=-1;}}}
+    g.boss=makeBoss(g);}
   for(const w of g.walkers){w.x=w.x0;w.y=w.y0;}
   return g;
 }
@@ -887,6 +1200,8 @@ function renderStatic(g){
       rect(x,px+(tx%2?3:10),py+2,1,1,T.wood[1]);
       if(tl(tx-1,ty)!==3){rect(x,px,py,1,6,HK);rect(x,px+2,py+6,3,4,HK);rect(x,px+3,py+6,1,3,T.wood[1]);}
       if(tl(tx+1,ty)!==3){rect(x,px+15,py,1,6,HK);rect(x,px+11,py+6,3,4,HK);rect(x,px+12,py+6,1,3,T.wood[1]);}
+    }else if(tt===17){
+      rect(x,px,py,16,16,HK);rect(x,px+1,py+1,14,15,'#4a3a40');rect(x,px+1,py+1,14,2,'#6e5c66');rect(x,px+3,py+5,10,2,'#1a0e10');rect(x,px+3,py+9,10,2,'#1a0e10');rect(x,px+4,py,8,2,'#2a1a1e');rect(x,px+5,py,6,1,'#ff7a2a');
     }else if(tt===14||tt===15){
       const lft=tt===14;
       for(let s2=0;s2<4;s2++){const by=py+s2*4;
@@ -1082,7 +1397,8 @@ function hitSpikes(p){
     if(tt===4&&ov(p.x+1,p.y+1,p.w-2,p.h-2,tx*TS+2,ty*TS+9,12,7))return true;
     if(tt===14&&ov(p.x+1,p.y+1,p.w-2,p.h-2,tx*TS+9,ty*TS+2,7,12))return true;
     if(tt===15&&ov(p.x+1,p.y+1,p.w-2,p.h-2,tx*TS,ty*TS+2,7,12))return true;
-    if(tt===5&&ov(p.x+1,p.y+1,p.w-2,p.h-2,tx*TS+2,ty*TS,12,7))return true;}
+    if(tt===5&&ov(p.x+1,p.y+1,p.w-2,p.h-2,tx*TS+2,ty*TS,12,7))return true;
+    if(tt===16&&ov(p.x+1,p.y+1,p.w-2,p.h-2,tx*TS,ty*TS+6,16,10))return true;}
   return false;
 }
 function squash(e,col){e.alive=false;e.dt=0;G.kills++;burst(e.x+6,e.y+5,14,col||['#8a4cc0','#5b2a86','#ffffff'],110,0.6,250,2);SFX.stomp();G.freeze=0.05;G.shake=Math.max(G.shake,3);}
@@ -1100,10 +1416,12 @@ function updateHazards(dt){
     if(f.life<=0||isSolid(tileAt(Math.floor(f.x/TS),Math.floor(f.y/TS)))){for(let k=0;k<5;k++)part(f.x,f.y,Math.random()*60-30,Math.random()*60-30,0.3,k%2?'#ffd23a':'#ff6a2a',1,0);G.balls.splice(i,1);continue;}
     if(Math.random()<0.4)part(f.x-Math.sign(f.vx)*3,f.y+Math.random()*2-1,0,-10,0.25,'#ff9a3a',1,0);}
   if(G.chase&&!G.done&&!p.dead){if(G.chaseD>0)G.chaseD-=dt;else{G.chaseX+=G.chase*(G.kab?1.12:1)*dt;if(G.chaseX<p.x-300)G.chaseX=p.x-300;}
-    if(p.x+2<G.chaseX)killPlayer();if(Math.random()<0.5)part(G.chaseX+Math.random()*4,G.cy+Math.random()*VH,20+Math.random()*30,Math.random()*20-10,0.6,Math.random()<0.5?'#5a1a6a':'#2a0a3a',2,0);}
+    if(p.x+2<G.chaseX)killPlayer();if(Math.random()<0.5){const LV=THEMES[G.theme].style==='lava';part(G.chaseX+Math.random()*4,G.cy+Math.random()*VH,20+Math.random()*30,Math.random()*20-10,0.6,LV?(Math.random()<0.5?'#ffd27a':'#ff5a1a'):(Math.random()<0.5?'#5a1a6a':'#2a0a3a'),2,0);}}
   if(p.dead||G.done)return;
   for(const s of G.saws){const nx=clamp(s.x,p.x,p.x+p.w),ny=clamp(s.y,p.y,p.y+p.h);if((nx-s.x)**2+(ny-s.y)**2<36){killPlayer();return;}}
   for(const f of G.balls)if(ov(p.x+1,p.y+1,p.w-2,p.h-2,f.x-3,f.y-3,6,6)){killPlayer();return;}
+  for(const j of G.jets){const s=jetState(j);if(s.on>0.05&&ov(p.x+1,p.y+1,p.w-2,p.h-2,j.x+3,j.y-Math.min(48,s.on*400),10,Math.min(48,s.on*400))){killPlayer();return;}}
+  for(const u of G.bubbles){const s=bubbleY(u);if(s&&ov(p.x+1,p.y+1,p.w-2,p.h-2,u.x-3,s.y-3,6,6)){killPlayer();return;}}
 }
 function updateEnemies(dt){
   const p=G.p;
@@ -1147,6 +1465,9 @@ const BOSSDEF={
   raven:{name:'FIRTINA KUZGUNU',hp:6,w:24,h:16},
   clock:{name:'SAAT USTASI',hp:7,w:32,h:30},
   king:{name:'GÖLGE KRAL',hp:9,w:14,h:28},
+  kirpi:{name:'DİKEN KİRPİ',hp:5,w:24,h:18},
+  knight:{name:'GÖLGE ŞÖVALYE',hp:7,w:14,h:26},
+  ejder:{name:'KOR EJDER',hp:8,w:26,h:22},
 };
 function makeBoss(g){
   const k=LEVELS[g.i].boss,D=BOSSDEF[k],hp=Math.round(D.hp*(g.kab?1.5:1));
@@ -1155,6 +1476,8 @@ function makeBoss(g){
   if(k==='raven'){B.y=g.ceil-20;B.x=(g.ax0+g.ax1)/2-B.w/2;}
   if(k==='clock'){B.y=g.ceil+6;B.x=(g.ax0+g.ax1)/2-B.w/2;B.tx=B.x;}
   if(k==='king'){B.a=0;B.ghost=true;}
+  if(k==='ejder'){B.ghost=true;B.y=g.gy+10;B.pool=-1;}
+  B.hop=0;
   return B;
 }
 function brnd(B){B.rng=(Math.imul(B.rng,1103515245)+12345)&0x7fffffff;return B.rng/0x7fffffff;}
@@ -1268,10 +1591,13 @@ function updateBH(dt){
     switch(h.t){
       case 'rock':h.vy=Math.min(h.vy+GRAV*0.9*dt,420);h.y+=h.vy*dt;if(h.y+h.h>=G.gy){rm=true;burst(h.x+6,G.gy-2,10,['#8a8ea8','#5f6488','#c7cade'],90,0.5,400,2);noise(0.12,0.12,600);}break;
       case 'wave':h.x+=h.vx*dt;if(h.x<G.ax0-8||h.x>G.ax1)rm=true;else if(Math.random()<0.5)part(h.x+4,G.gy-2,Math.random()*20-10,-40-Math.random()*40,0.3,h.c,2,300);break;
-      case 'shot':h.x+=h.vx*dt;h.y+=h.vy*dt;if(isSolid(tileAt(Math.floor(h.x/TS),Math.floor(h.y/TS)))){rm=true;burst(h.x,h.y,4,h.c==='ball'?['#ffd23a','#ff6a2a']:['#3e3660','#ffffff'],50,0.25,0);}break;
+      case 'shot':if(h.g)h.vy+=h.g*dt;h.x+=h.vx*dt;h.y+=h.vy*dt;if(h.y>G.gy+8)rm=true;if(isSolid(tileAt(Math.floor(h.x/TS),Math.floor(h.y/TS)))){rm=true;burst(h.x,h.y,4,h.c==='ball'?['#ffd23a','#ff6a2a']:['#3e3660','#ffffff'],50,0.25,0);}break;
       case 'orb':{const a=Math.atan2(p.y+6-h.y,p.x+4-h.x),c=Math.atan2(h.vy,h.vx);let d=a-c;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;
         const nc=c+clamp(d,-1.4*dt,1.4*dt),sp=Math.hypot(h.vx,h.vy);h.vx=Math.cos(nc)*sp;h.vy=Math.sin(nc)*sp;h.x+=h.vx*dt;h.y+=h.vy*dt;
         if(isSolid(tileAt(Math.floor(h.x/TS),Math.floor(h.y/TS)))){rm=true;burst(h.x,h.y,6,['#b04ad0','#ff4f86'],60,0.3,0);}else if(Math.random()<0.5)part(h.x,h.y,0,0,0.3,'#b04ad0',2,0);}break;
+      case 'boom':{const B=G.boss;h.vx-=h.dir*330*dt;h.x+=h.vx*dt;h.a+=dt*20;if(isSolid(tileAt(Math.floor(h.x/TS),Math.floor(h.y/TS)))&&Math.sign(h.vx)===h.dir)h.vx=-h.vx*0.6;
+        if(Math.sign(h.vx)!==h.dir&&B&&Math.abs(h.x-(B.x+B.w/2))<10)rm=true;break;}
+      case 'flame':if(h.act>=h.dur)rm=true;else if(Math.random()<0.8)part(h.x0+Math.random()*(h.x1-h.x0),h.y+Math.random()*10,0,-30,0.3,Math.random()<0.5?'#ffd27a':'#ff7a2a',2,0);break;
       case 'pillar':case 'bolt':case 'beam':if(h.act>=h.dur)rm=true;else if(h.act<dt*1.5&&h.t!=='beam')noise(0.15,0.12,h.t==='bolt'?3000:800);break;
       case 'saw':h.vy=Math.min(h.vy+GRAV*dt,400);h.y+=h.vy*dt;if(h.y+8>=G.gy){h.y=G.gy-8;h.vy=0;}h.x+=h.vx*dt;
         if(h.x<G.ax0+8){h.x=G.ax0+8;h.vx=-h.vx;h.b++;}else if(h.x>G.ax1-8){h.x=G.ax1-8;h.vx=-h.vx;h.b++;}if(h.b>1)rm=true;break;
@@ -1289,6 +1615,8 @@ function bhHit(h,p){
     case 'pillar':return h.act>0.06&&ov(px,py,pw,ph,h.x-5,G.gy-h.h,10,h.h);
     case 'bolt':return ov(px,py,pw,ph,h.x-4,G.ceil,8,G.gy-G.ceil);
     case 'beam':return ov(px,py,pw,ph,G.ax0,h.y,G.ax1-G.ax0,6);
+    case 'boom':return ov(px,py,pw,ph,h.x-6,h.y-3,12,6);
+    case 'flame':return ov(px,py,pw,ph,h.x0,h.y,h.x1-h.x0,10);
     case 'saw':{const nx=clamp(h.x,p.x,p.x+p.w),ny=clamp(h.y,p.y,p.y+p.h);return (nx-h.x)**2+(ny-h.y)**2<36;}
   }
   return false;
@@ -1314,10 +1642,10 @@ function updateBoss(dt){
   const B=G.boss;if(!B||B.dead)return;
   if(B.inv>0)B.inv-=dt;if(B.hitF>0)B.hitF-=dt;
   if(B.st==='die'){B.t-=dt;B.vx=0;B.fx-=dt;if(B.fx<=0){B.fx=0.1;burst(B.x+Math.random()*B.w,B.y+Math.random()*B.h,10,['#ffffff','#ffd23a','#ff6a2a','#b04ad0'],120,0.5,100,2);noise(0.15,0.15,1200);G.shake=Math.max(G.shake,4);}
-    if(B.k!=='raven'&&B.k!=='clock')B.y=Math.min(B.y,G.gy-B.h);else{B.vy=Math.min(B.vy+400*dt,200);B.y=Math.min(B.y+B.vy*dt,G.gy-B.h);}
+    if(B.k==='ejder'){B.y+=20*dt;}else if(B.k!=='raven'&&B.k!=='clock')B.y=Math.min(B.y,G.gy-B.h);else{B.vy=Math.min(B.vy+400*dt,200);B.y=Math.min(B.y+B.vy*dt,G.gy-B.h);}
     if(B.t<=0)bossDefeated();return;}
   if(G.p.dead||G.done)return;
-  if(B.k==='golem')bossGolem(B,dt);else if(B.k==='raven')bossRaven(B,dt);else if(B.k==='clock')bossClock(B,dt);else bossKing(B,dt);
+  ({golem:bossGolem,raven:bossRaven,clock:bossClock,king:bossKing,kirpi:bossKirpi,knight:bossKnight,ejder:bossEjder})[B.k](B,dt);
   updateBH(dt);
   bossContact(B);
 }
@@ -1400,7 +1728,7 @@ function drawKing(X,Y,B,t){
 function drawBoss(cx,cy,t){
   const B=G.boss;if(!B||B.dead)return;
   const X=Math.round(B.x)-cx,Y=Math.round(B.y)-cy;
-  if(B.k==='golem')drawGolem(X,Y,B,t);else if(B.k==='raven')drawRaven(X,Y,B,t);else if(B.k==='clock')drawClock(X,Y,B,t,cy);else drawKing(X,Y,B,t);
+  if(B.k==='golem')drawGolem(X,Y,B,t);else if(B.k==='raven')drawRaven(X,Y,B,t);else if(B.k==='clock')drawClock(X,Y,B,t,cy);else if(B.k==='kirpi')drawKirpi(X,Y,B,t);else if(B.k==='knight')drawKnight(X,Y,B,t);else if(B.k==='ejder')drawEjder(X,Y,B,t,cy);else drawKing(X,Y,B,t);
   if(B.vul&&B.t<0.35&&Math.floor(t*16)%2===0){b.globalAlpha=0.5;rect(b,X,Y,B.w,B.h,'#ff3a5a');b.globalAlpha=1;}
 }
 function drawBossFX(cx,cy,t){
@@ -1412,11 +1740,13 @@ function drawBossFX(cx,cy,t){
       case 'rock':if(te){if(bl){rect(b,X+2,gy-2,8,2,'#ff3a5a');}if(Math.random()<0.3)part(h.x+2+Math.random()*8,G.ceil+2,0,30,0.5,'#8a8ea8',1,200);}
         else{rect(b,X,Y,12,12,HK);rect(b,X+1,Y+1,10,10,'#7a7e96');rect(b,X+1,Y+1,10,3,'#a8acc4');rect(b,X+3,Y+6,3,2,'#55586e');}break;
       case 'wave':for(let i=0;i<8;i++){const hh=Math.max(2,Math.round(h.h*(1-Math.abs(i-3.5)/4.5)));rect(b,X+i,gy-hh,1,hh,i%2?h.c:'#ffffff');}break;
-      case 'shot':if(h.c==='ball'){rect(b,X-3,Y-3,7,7,'#7a1a08');rect(b,X-2,Y-2,5,5,'#ff6a2a');rect(b,X-1,Y-1,3,3,'#ffd23a');}
+      case 'boom':{const fr=Math.floor(h.a)%2;if(fr){rect(b,X-6,Y-1,12,2,'#e6e8f2');rect(b,X-1,Y-3,2,6,'#ffd23a');}else{rect(b,X-1,Y-6,2,12,'#e6e8f2');rect(b,X-3,Y-1,6,2,'#ffd23a');}}break;
+      case 'flame':if(te)break;{const x0=Math.round(h.x0)-cx,w=Math.round(h.x1-h.x0);for(let xx=0;xx<w;xx+=2){const hh=6+Math.round(Math.sin(xx*0.3+t*30)*2);rect(b,x0+xx,Y+10-hh,2,hh,xx%4?'#ffb02a':'#ff5a1a');rect(b,x0+xx,Y+10-hh,2,1,'#fff0a0');}}break;
+      case 'shot':if(h.c==='quill'){rect(b,X-1,Y-1,3,3,HK);rect(b,X,Y,1,1,'#e8d0b0');}else if(h.c==='ball'){rect(b,X-3,Y-3,7,7,'#7a1a08');rect(b,X-2,Y-2,5,5,'#ff6a2a');rect(b,X-1,Y-1,3,3,'#ffd23a');}
         else{rect(b,X-2,Y-2,5,5,HK);rect(b,X-1,Y-1,3,3,'#6a5ea0');rect(b,X,Y,1,1,'#ffffff');}break;
       case 'orb':{const pu=Math.floor(t*12)%2;rect(b,X-4,Y-4,9,9,'#2a0a3a');rect(b,X-3,Y-3,7,7,pu?'#b04ad0':'#ff4f86');rect(b,X-1,Y-1,3,3,'#ffffff');}break;
       case 'pillar':if(te){if(bl||h.tele<0.25){rect(b,X-5,gy-2,10,2,'#ff4f86');rect(b,X-1,gy-6,2,3,'#ff4f86');}}
-        else{const hh=Math.min(h.h,Math.round(h.act/0.06*h.h));rect(b,X-6,gy-hh,12,hh,HK);rect(b,X-5,gy-hh+1,10,hh-1,'#4a1860');rect(b,X-2,gy-hh+1,4,hh-1,'#ff4f86');rect(b,X-1,gy-hh-3,2,3,'#ffb0c8');}break;
+        else{const hh=Math.min(h.h,Math.round(h.act/0.06*h.h)),fi=h.c==='fire';rect(b,X-6,gy-hh,12,hh,fi?'#7a1a08':HK);rect(b,X-5,gy-hh+1,10,hh-1,fi?'#ff5a1a':'#4a1860');rect(b,X-2,gy-hh+1,4,hh-1,fi?'#ffd27a':'#ff4f86');rect(b,X-1,gy-hh-3,2,3,fi?'#fff0a0':'#ffb0c8');}break;
       case 'bolt':{const top=G.ceil-cy;if(te){if(bl||h.tele<0.25)for(let yy=top;yy<gy;yy+=6)rect(b,X,yy,1,3,'#ff4f86');rect(b,X-4,gy-2,8,2,'#ff4f86');}
         else{rect(b,X-4,top,8,gy-top,'#ff4f86');rect(b,X-2,top,4,gy-top,'#ffffff');}}break;
       case 'beam':{const x0=G.ax0-cx,w=G.ax1-G.ax0;if(te){if(bl||h.tele<0.3){for(let xx=x0;xx<x0+w;xx+=6)rect(b,xx,Y+2,3,2,'#ff3a5a');}}
@@ -1425,6 +1755,120 @@ function drawBossFX(cx,cy,t){
     }
   }
 }
+function bossKirpi(B,dt){
+  const S=bSpd(B);
+  switch(B.st){
+    case 'intro':bossPhys(B,dt);B.t-=dt;if(B.t<=0){B.st='idle';B.t=0.8;}break;
+    case 'idle':bossFace(B);B.vx=B.face*30*S;bossPhys(B,dt);B.t-=dt;
+      if(B.t<=0){B.vx=0;const a=pickAtk(B,['roll','quill','roll']);
+        if(a==='roll'){B.st='rtele';B.t=G.kab?0.45:0.6;B.n=B.ph===2?3:2;bossFace(B);SFX.roar();}else{B.st='qtele';B.t=0.5;}}break;
+    case 'rtele':B.vx=0;bossPhys(B,dt);B.t-=dt;if(B.t<=0){B.st='roll';B.vx=B.face*170*S;B.hop=0.45;}break;
+    case 'roll':{const dir=B.vx>=0?1:-1;B.vx=dir*170*S;B.a+=dir*dt*14;const r=bossPhys(B,dt);
+      if(r.land){B.hop-=dt;if(B.hop<=0){B.vy=B.ph===2?-290:-230;B.hop=0.5+brnd(B)*0.4;}}
+      if(Math.random()<0.4)dust(B.x+B.w/2,B.y+B.h,1,-dir);
+      if(r.hitX){B.vx=-dir*170*S;B.face=-dir;B.n--;G.shake=5;SFX.slam();if(B.n<=0){B.st='dizzy';B.t=1.6;B.vul=true;B.vx=0;}}}break;
+    case 'qtele':B.vx=0;bossPhys(B,dt);B.t-=dt;if(B.t<=0){const n=B.ph===2?7:5,bx=B.x+B.w/2,by=B.y+4;
+        for(let k=0;k<n;k++){const a=-Math.PI/2+(k-(n-1)/2)*(1.9/(n-1));bh({t:'shot',x:bx,y:by,vx:Math.cos(a)*210*S,vy:Math.sin(a)*240*S,g:430,r:2,c:'quill',life:5});}
+        SFX.shoot();B.st='idle';B.t=0.8;}break;
+    case 'dizzy':B.vx=0;bossPhys(B,dt);B.t-=dt;if(B.t<=0){B.vul=false;B.st='idle';B.t=0.5;}break;
+  }
+}
+function bossKnight(B,dt){
+  const S=bSpd(B);
+  switch(B.st){
+    case 'intro':bossPhys(B,dt);B.t-=dt;if(B.t<=0){B.st='walk';B.t=0.8;}break;
+    case 'walk':bossFace(B);B.vx=B.face*45*S;bossPhys(B,dt);B.t-=dt;
+      if(B.t<=0){B.vx=0;const a=pickAtk(B,['lunge','leap','throw']);
+        if(a==='lunge'){B.st='ltele';B.t=G.kab?0.38:0.45;B.n=B.ph===2?2:1;}
+        else if(a==='leap'){B.st='jtele';B.t=0.35;}
+        else{B.st='ttele';B.t=0.4;}}break;
+    case 'ltele':B.vx=0;bossPhys(B,dt);B.t-=dt;if(B.t<=0){B.st='lunge';B.t=0.42;SFX.dash();}break;
+    case 'lunge':{B.vx=B.face*290*S;const r=bossPhys(B,dt);B.t-=dt;if(Math.random()<0.6)part(B.x+B.w/2,B.y+8+Math.random()*16,-B.face*40,0,0.25,'#c8c8e0',1,0);
+      if(r.hitX){B.vx=0;B.st='stuck';B.t=1.1;B.vul=true;G.shake=5;SFX.slam();}
+      else if(B.t<=0){B.vx=0;B.n--;if(B.n>0){B.st='ltele';B.t=0.25;bossFace(B);}else{B.st='recover';B.t=0.45;}}}break;
+    case 'recover':B.vx=0;bossPhys(B,dt);B.t-=dt;if(B.t<=0){B.st='walk';B.t=0.6;}break;
+    case 'jtele':B.vx=0;bossPhys(B,dt);B.t-=dt;if(B.t<=0){const p=G.p;bossFace(B);const tx=clamp(p.x+4-B.w/2,G.ax0,G.ax1-B.w);B.vx=clamp((tx-B.x)/0.9,-260,260);B.vy=-450;B.air=0;B.st='leap';tone(200,0.2,'square',0.07,500);}break;
+    case 'leap':{B.air+=dt;const r=bossPhys(B,dt);if(r.land&&B.air>0.12){B.vx=0;G.shake=7;SFX.slam();dust(B.x+B.w/2,B.y+B.h,10,0);if(B.ph===2)wavePair(B,140,10,'#ffb050');B.st='stuck';B.t=1.3;B.vul=true;}}break;
+    case 'ttele':B.vx=0;bossFace(B);bossPhys(B,dt);B.t-=dt;if(B.t<=0){bh({t:'boom',x:B.x+B.w/2,y:B.y+16,vx:B.face*230*S,dir:B.face,life:4,a:0});SFX.shoot();B.st='catch';B.t=3;}break;
+    case 'catch':B.vx=0;bossPhys(B,dt);B.t-=dt;if(B.t<=0||!G.bh.some(h=>h.t==='boom')){G.bh=G.bh.filter(h=>h.t!=='boom');B.st='walk';B.t=0.5;}break;
+    case 'stuck':B.vx=0;bossPhys(B,dt);B.t-=dt;if(B.t<=0){B.vul=false;B.st='walk';B.t=0.5;}break;
+  }
+}
+function ejderPool(B){const ps=G.pools;if(!ps.length)return;let k=Math.floor(brnd(B)*ps.length)%ps.length;if(ps.length>1&&k===B.pool)k=(k+1)%ps.length;B.pool=k;const P=ps[k];B.x=(P.x0+P.x1)/2-B.w/2;}
+function bossEjder(B,dt){
+  const p=G.p,S=bSpd(B),top=G.gy-B.h+6;
+  switch(B.st){
+    case 'intro':B.ghost=true;B.y=G.gy+10;B.t-=dt;if(B.t<=0){ejderPool(B);B.st='under';B.t=0.6;}break;
+    case 'under':B.ghost=true;B.y=G.gy+10;B.t-=dt;if(Math.random()<0.5){const P=G.pools[B.pool];part(P.x0+4+Math.random()*(P.x1-P.x0-8),G.gy+4,0,-60-Math.random()*60,0.5,Math.random()<0.5?'#ffd27a':'#ff7a2a',2,200);}
+      if(B.t<=0){B.st='rise';B.ghost=false;noise(0.3,0.15,500);}break;
+    case 'rise':B.y=approach(B.y,top,220*dt);bossFace(B);if(B.y<=top+0.5){const a=pickAtk(B,['spit','geyser','breath']);B.st=a==='spit'?'stele':a==='geyser'?'gtele':'btele';B.t=a==='breath'?0.6:0.45;SFX.roar();}break;
+    case 'stele':bossFace(B);B.t-=dt;if(B.t<=0){const n=B.ph===2?5:3,bx=B.x+B.w/2,by=B.y+6,T=1.0,gg=500;
+        for(let k=0;k<n;k++){const tx=clamp(p.x+4+(k-(n-1)/2)*34,G.ax0+6,G.ax1-6);bh({t:'shot',x:bx,y:by,vx:(tx-bx)/T,vy:-(gg*T/2)+(G.gy-by)/T*0.3,g:gg,r:3,c:'ball',life:4});}
+        SFX.shoot();B.st='rest';B.t=B.ph===2?1.1:1.4;B.vul=true;}break;
+    case 'gtele':B.t-=dt;if(B.t<=0){const gk=Math.floor(brnd(B)*3)-1;let tm=0.8;
+        for(let k=-3;k<=3;k++){if(k===gk)continue;const x=p.x+4+k*30;if(x>G.ax0+4&&x<G.ax1-4)bh({t:'pillar',x,h:56,tele:tm,dur:0.5,c:'fire'});}
+        if(B.ph===2){const gk2=gk+(brnd(B)<0.5?-1:1);for(let k=-3;k<=3;k++){if(k===gk2)continue;const x=p.x+4+k*30+15;if(x>G.ax0+4&&x<G.ax1-4)bh({t:'pillar',x,h:56,tele:tm+0.8,dur:0.5,c:'fire'});}tm+=0.8;}
+        B.st='cast';B.t=tm+0.5;tone(160,0.6,'sawtooth',0.06,70);}break;
+    case 'cast':B.t-=dt;if(B.t<=0){B.st='rest';B.t=B.ph===2?1.1:1.4;B.vul=true;}break;
+    case 'btele':bossFace(B);B.t-=dt;if(Math.random()<0.6)part(B.x+B.w/2+B.face*12,B.y+12,B.face*30,-20,0.3,'#ffd27a',1,0);
+      if(B.t<=0){const hx=B.x+B.w/2+B.face*10;bh({t:'flame',x0:B.face>0?hx:G.ax0,x1:B.face>0?G.ax1:hx,y:G.gy-14,dur:0.5});noise(0.5,0.3,1500);B.st='cast';B.t=0.6;}break;
+    case 'rest':B.t-=dt;if(B.t<=0){B.vul=false;B.st='sink';B.t=0.3;}break;
+    case 'sink':B.y+=160*dt;B.t-=dt;if(B.t<0.15)B.ghost=true;if(B.t<=0){ejderPool(B);B.st='under';B.t=B.ph===2?0.6:0.85;}break;
+  }
+}
+function drawKirpi(X,Y,B,t){
+  const hit=B.hitF>0&&Math.floor(t*30)%2===0,f=B.face;const br=hit?'#ffffff':'#8a5a34',dk2=hit?'#ffffff':'#5a3a20',sp=hit?'#ffffff':'#3a2a2a';
+  if(B.st==='roll'||B.st==='rtele'){const cx=X+12,cy=Y+9+(B.st==='rtele'?Math.round(Math.sin(t*60)):0);circ(b,cx,cy,10,HK);circ(b,cx,cy,9,dk2);circ(b,cx,cy,6,br);
+    for(let k=0;k<10;k++){const a=B.a+k*Math.PI/5;rect(b,Math.round(cx+Math.cos(a)*11)-1,Math.round(cy+Math.sin(a)*11)-1,3,3,sp);}
+    rect(b,cx-2,cy-2,2,2,'#e8d0b0');return;}
+  rect(b,X+1,Y+5,22,13,HK);rect(b,X+2,Y+6,20,11,br);rect(b,X+2,Y+14,20,3,dk2);
+  for(let k=0;k<6;k++){const sx=f>0?X+2+k*3:X+20-k*3;rect(b,sx,Y-1+(k%2)*2,2,7,sp);rect(b,sx,Y+(k%2)*2,1,2,'#7a6a6a');}
+  const hx=f>0?X+17:X-3;rect(b,hx,Y+7,10,9,HK);rect(b,hx+1,Y+8,8,7,'#e8c8a0');rect(b,f>0?hx+8:hx-1,Y+10,3,3,HK);
+  const ey=Y+9;if(B.vul){rect(b,hx+(f>0?4:3),ey,1,1,HK);rect(b,hx+(f>0?5:4),ey+1,1,1,HK);rect(b,hx+(f>0?4:3),ey+2,1,1,HK);bStars(X+12,Y-4,t);}
+  else rect(b,hx+(f>0?5:2),ey,2,2,B.st==='qtele'?'#ff3a3a':HK);
+  rect(b,X+5,Y+17,4,2,HK);rect(b,X+15,Y+17,4,2,HK);
+}
+function drawKnight(X,Y,B,t){
+  const hit=B.hitF>0&&Math.floor(t*30)%2===0,f=B.face;const ar=hit?'#ffffff':'#2a2440',ar2=hit?'#ffffff':'#4a4068',gl='#ff4f86';
+  const lf=B.st==='walk'?Math.floor(t*8)%2:0;
+  rect(b,X+2,Y+20,4,6-lf,HK);rect(b,X+8,Y+20+lf,4,6-lf,HK);
+  rect(b,X,Y+8,14,14,HK);rect(b,X+1,Y+9,12,12,ar);rect(b,X+1,Y+9,12,2,ar2);rect(b,X+6,Y+12,2,7,'#6a1a3a');
+  const cpx=f>0?X-4:X+13;rect(b,cpx,Y+9,5,14+Math.round(Math.sin(t*6)),'#6a1a3a');
+  rect(b,X+2,Y,10,9,HK);rect(b,X+3,Y+1,8,7,ar2);rect(b,X+3,Y+4,8,1,HK);rect(b,X+(f>0?7:4),Y+4,3,1,B.vul?'#8a8aa8':gl);rect(b,X+6,Y-3,2,3,gl);
+  const sx=f>0?X+13:X-5;rect(b,sx,Y+10,6,10,HK);rect(b,sx+1,Y+11,4,8,'#8a8ea8');rect(b,sx+2,Y+13,2,3,gl);
+  const hasSword=B.st!=='catch';
+  if(hasSword){if(B.st==='stuck'){const kx=f>0?X+15:X-3;rect(b,kx,Y+14,2,12,'#e6e8f2');rect(b,kx-2,Y+13,6,2,'#ffd23a');bStars(X+7,Y-6,t);}
+    else if(B.st==='ltele'||B.st==='ttele'||B.st==='jtele'){const kx=f>0?X-2:X+12;rect(b,kx,Y-10,2,14,'#e6e8f2');rect(b,kx-2,Y+3,6,2,'#ffd23a');if(Math.floor(t*14)%2)rect(b,kx,Y-11,2,2,'#ffffff');}
+    else{const kx=f>0?X+14:X-14;rect(b,kx,Y+15,14,2,'#e6e8f2');rect(b,f>0?kx-1:kx+13,Y+13,2,6,'#ffd23a');}}
+}
+function drawEjder(X,Y,B,t,cy){
+  if(B.st==='under'||B.st==='intro')return;
+  const hit=B.hitF>0&&Math.floor(t*30)%2===0,f=B.face;const c1=hit?'#ffffff':'#b8301a',c2=hit?'#ffffff':'#e8602a',c3='#ffd27a';
+  const ly=G.gy+4-cy;b.save();b.beginPath();b.rect(0,0,VW,ly);b.clip();
+  rect(b,X+6,Y+14,14,40,HK);rect(b,X+7,Y+14,12,40,c1);for(let k=0;k<5;k++)rect(b,X+9,Y+18+k*6,8,2,c2);
+  rect(b,X,Y+2,26,16,HK);rect(b,X+1,Y+3,24,14,c1);rect(b,X+1,Y+3,24,3,c2);
+  const mx=f>0?X+18:X-6;rect(b,mx,Y+8,14,9,HK);rect(b,mx+1,Y+9,12,7,c1);rect(b,mx+1,Y+13,12,1,HK);
+  if(B.st==='btele'||B.st==='stele'){rect(b,mx+1,Y+13,12,3,Math.floor(t*16)%2?'#ffd27a':'#ff7a2a');}
+  rect(b,f>0?mx+10:mx+1,Y+10,2,1,HK);
+  rect(b,X+3,Y-4,3,7,HK);rect(b,X+4,Y-3,1,6,'#e6d8c0');rect(b,X+19,Y-4,3,7,HK);rect(b,X+20,Y-3,1,6,'#e6d8c0');
+  const ex=X+(f>0?14:6);if(B.vul){rect(b,ex,Y+8,4,1,HK);bStars(X+13,Y-8,t);}else{rect(b,ex,Y+6,4,4,HK);rect(b,ex+1,Y+7,2,2,B.st==='rise'?'#ffffff':c3);}
+  for(let k=0;k<4;k++)rect(b,X+3+k*6,Y+1,2,2,'#7a1a0a');
+  b.restore();
+}
+function drawLava(cx,cy,t){
+  for(const L of G.lava){const X=L.x*TS-cx,Y=L.y*TS-cy;if(X<-16||X>VW)continue;
+    if(L.top){rect(b,X,Y+5,16,11,'#d8401a');for(let i=0;i<16;i++){const w=Math.round(Math.sin((L.x*16+i)*0.45+t*3)*1.2+Math.sin((L.x*16+i)*0.17-t*2));rect(b,X+i,Y+4+w,1,3,'#ff8a2a');rect(b,X+i,Y+4+w,1,1,'#ffe08a');}
+      const bx=Math.floor(((t*7+L.x*5)%14)),by=((t*3+L.x)%1)<0.5;if(by)rect(b,X+1+bx,Y+9,1,1,'#ffd27a');}
+    else{rect(b,X,Y,16,16,'#c8300f');if(hsh(L.x,L.y,3)<0.5)rect(b,X+Math.floor(hsh(L.x,L.y,4)*12),Y+Math.floor(hsh(L.x,L.y,5)*12),3,2,'#a8200a');}}
+  for(const j of G.jets){const X=j.x-cx,Y=j.y-cy;if(X<-20||X>VW+20)continue;const s=jetState(j);
+    if(s.warn){if(Math.random()<0.6)part(j.x+4+Math.random()*8,j.y-2,Math.random()*20-10,-30-Math.random()*30,0.3,'#ffb050',1,0);rect(b,X+5,Y-3,6,3,Math.floor(t*20)%2?'#ffd27a':'#ff7a2a');}
+    if(s.on){const h=Math.min(48,s.on*400);for(let yy=0;yy<h;yy+=2){const w=Math.max(2,Math.round(10-yy/h*6+Math.sin(t*30+yy)*1.5));rect(b,X+8-(w>>1),Y-yy-2,w,2,yy<h*0.3?'#fff0a0':yy<h*0.7?'#ffb02a':'#ff5a1a');}}}
+  for(const u of G.bubbles){const s=bubbleY(u);if(s==null)continue;const X=Math.round(u.x)-cx,Y=Math.round(s.y)-cy;
+    rect(b,X-4,Y-4,8,8,'#7a1a08');rect(b,X-3,Y-3,6,6,'#ff6a2a');rect(b,X-2,Y-2,3,3,'#ffd23a');rect(b,X-1,Y-1,1,1,'#fff6c0');
+    if(s.vy>0)rect(b,X-1,Y-7,2,3,'#ff9a3a');else rect(b,X-1,Y+4,2,3,'#ff9a3a');}
+}
+function jetState(j){const P=G.kab?2.1:2.6,u=((G.mt+j.ph)%P+P)%P;return{warn:u>=P-1.4&&u<P-0.9,on:u>=P-0.9?(u-(P-0.9)):0};}
+function bubbleY(u){const P=G.kab?2.1:2.6,v=380,gr=900,air=2*v/gr;const tt=((G.mt+u.ph)%P+P)%P;if(tt>air)return null;return{y:u.y0-(v*tt-0.5*gr*tt*tt),vy:-v+gr*tt};}
 
 function step(dt){
   G.mt+=dt;
@@ -1554,6 +1998,7 @@ function drawWorld(){
     if(m.ay){b.globalAlpha=0.35;for(let yy=Math.round(m.y0)-cy+8;yy>Y+8;yy-=4)rect(b,X+15,yy,2,2,'#8a8ea8');b.globalAlpha=1;}
     rect(b,X,Y,32,8,HK);rect(b,X+1,Y+1,30,5,T.stone[0]);rect(b,X+1,Y+1,30,1,T.stone[2]);rect(b,X+1,Y+5,30,1,T.stone[1]);
     rect(b,X+3,Y+3,2,1,'#ffd23a');rect(b,X+27,Y+3,2,1,'#ffd23a');rect(b,X+15,Y+2,2,3,T.stone[1]);}
+  if(g.lava.length||g.jets.length)drawLava(cx,cy,t);
   for(const s of g.springs)if(vis(s.x))drawSpring(s.x-cx,s.y-cy,s);
   for(const s of g.signs)if(vis(s.x))drawSign(s.x-cx,s.y-cy);
   if(!g.kab)for(const k of g.checks)if(vis(k.x))drawCheck(k.x-cx,k.y-cy,k,t);
@@ -1591,9 +2036,9 @@ function drawWorld(){
   for(const q of g.parts){const a=Math.min(1,q.life/q.max*1.6);b.globalAlpha=a;rect(b,Math.round(q.x)-cx,Math.round(q.y)-cy,q.s,q.s,q.c);}
   b.globalAlpha=1;
   if(g.chase){const X=Math.round(g.chaseX)-cx;if(X>-20){
-    b.fillStyle='#0a0012';b.fillRect(0,0,Math.max(0,X-6),VH);
-    for(let y=0;y<VH;y+=2){const w=6+Math.round(Math.sin(y*0.15+t*6)*3+Math.sin(y*0.05-t*3)*3);rect(b,X-6,y,w,2,y%4?'#2a0a3a':'#160420');rect(b,X-6+w,y,2,1,'#5a1a6a');}
-    for(let k=0;k<5;k++){const ey=Math.round(((k*47+Math.floor(t))%Math.max(40,VH-20))+10);if(Math.sin(t*3+k*2)>-0.6){rect(b,X-20,ey,3,2,'#ff3a5a');rect(b,X-14,ey,3,2,'#ff3a5a');}}}}
+    const LV=T.style==='lava';b.fillStyle=LV?'#a8200a':'#0a0012';b.fillRect(0,0,Math.max(0,X-6),VH);
+    for(let y=0;y<VH;y+=2){const w=6+Math.round(Math.sin(y*0.15+t*6)*3+Math.sin(y*0.05-t*3)*3);rect(b,X-6,y,w,2,LV?(y%4?'#ff5a1a':'#d8401a'):(y%4?'#2a0a3a':'#160420'));rect(b,X-6+w,y,2,1,LV?'#ffd27a':'#5a1a6a');}
+    if(!LV)for(let k=0;k<5;k++){const ey=Math.round(((k*47+Math.floor(t))%Math.max(40,VH-20))+10);if(Math.sin(t*3+k*2)>-0.6){rect(b,X-20,ey,3,2,'#ff3a5a');rect(b,X-14,ey,3,2,'#ff3a5a');}}}}
   const DK=LEVELS[g.i].dark!=null?LEVELS[g.i].dark:T.dark;
   if(DK>0){
     dk.globalCompositeOperation='source-over';dk.clearRect(0,0,VW,VH);dk.fillStyle=`rgba(4,3,16,${DK})`;dk.fillRect(0,0,VW,VH);
@@ -1673,7 +2118,7 @@ function updateHud(){
   $('hCoins').textContent='◆ '+G.coinsGot+'/'+G.coinsTotal;$('hTime').textContent=fmtTime(G.time);$('hDeaths').textContent='✖ '+G.deaths;
 }
 let cardT=null;
-function levelCard(i){const L=LEVELS[i];$('cardK').textContent='BÖLÜM '+(i+1);$('cardN').textContent=L.name;$('cardL').textContent=L.line;
+function levelCard(i){const L=LEVELS[i];$('cardK').textContent=lvLabel(i);$('cardN').textContent=L.name;$('cardL').textContent=L.line;
   const c=$('card');c.classList.add('on');clearTimeout(cardT);cardT=setTimeout(()=>c.classList.remove('on'),2600);}
 
 function startLevel(i){
@@ -1690,15 +2135,15 @@ function resumeGame(){if(scene!=='play')return;paused=false;inp.jp=inp.dp=false;
 function completeLevel(){
   if(G.done)return;G.done=true;G.doneT=0;G.flag.lit=0.01;SFX.win();setHint('');vib(60);
   if(G.boss)G.starsGot=[true,G.deaths<=3,G.deaths===0];
-  const i=G.i;const prev=save.best[i]||{stars:[false,false,false],coins:0,time:null,deaths:null};
+  const i=G.i,id=LEVELS[i].id;const prev=save.best[id]||{stars:[false,false,false],coins:0,time:null,deaths:null};
   const rec=prev.time==null||G.time<prev.time;
   const nb={stars:[0,1,2].map(k=>!!(prev.stars&&prev.stars[k])||G.starsGot[k]),coins:Math.max(prev.coins||0,G.coinsGot),coinsTotal:G.coinsTotal,
     time:prev.time==null?G.time:Math.min(prev.time,G.time),deaths:prev.deaths==null?G.deaths:Math.min(prev.deaths,G.deaths)};
-  if(G.kab){const pk=save.kb[i];save.kb[i]=pk==null?G.time:Math.min(pk,G.time);}
-  save.best[i]=nb;save.unlocked=Math.max(save.unlocked|0,Math.min(LEVELS.length,i+2));writeSave();
+  if(G.kab){const pk=save.kb[id];save.kb[id]=pk==null?G.time:Math.min(pk,G.time);}
+  save.best[id]=nb;writeSave();
   const gi=G;
   setTimeout(()=>{if(G!==gi)return;scene='done';setPlaying(false);
-    $('dTitle').textContent=gi.goal==='lighthouse'?'FENER YANDI!':gi.goal==='altar'?'ANA YILDIZ KURTARILDI!':gi.boss?'BOSS YENİLDİ!':'BÖLÜM '+(i+1)+' TAMAM!';
+    $('dTitle').textContent=gi.goal==='lighthouse'?'FENER YANDI!':gi.goal==='altar'?'ANA YILDIZ KURTARILDI!':gi.boss?'BOSS YENİLDİ!':(LEVELS[i].world+1)+'-'+(LEVELS[i].wk+1)+' TAMAM!';
     const sp=$('dStars').children;for(let k=0;k<3;k++)sp[k].className='';
     $('dCoins').textContent=gi.coinsGot+'/'+gi.coinsTotal;$('dTime').textContent=fmtTime(gi.time);$('dDeaths').textContent=gi.deaths;$('dBest').textContent=fmtTime(nb.time);
     $('dRec').textContent=gi.kab?'KÂBUS MODUNDA BİTİRDİN!':rec&&prev.time!=null?'YENİ REKOR!':(gi.coinsTotal>0&&gi.coinsGot===gi.coinsTotal?'TÜM KIVILCIMLAR TOPLANDI!':'');
@@ -1725,19 +2170,20 @@ function storyAdvance(){if(scene!=='story')return;SFX.ui();
   if(storyShown<storyFull.length){storyShown=storyFull.length;clearInterval(storyTimer);renderStory();return;}
   storyI++;if(storyI>=storyQ.length){clearInterval(storyTimer);const d=storyDone;storyDone=null;d&&d();}else storyPage();}
 function storySkip(){if(scene!=='story')return;clearInterval(storyTimer);const d=storyDone;storyDone=null;d&&d();}
-const GATE={15:36};
-function gateOK(i){return !GATE[i]||totalStars()>=GATE[i];}
-function gateMsg(i){return 'GÖLGE DİYARI İÇİN '+GATE[i]+' ★ LAZIM (SENDE '+totalStars()+')';}
+const GATE={d1:90};
+function gateOK(i){const g=GATE[LEVELS[i].id];return !g||totalStars()>=g;}
+function gateMsg(i){return 'GÖLGE DİYARI İÇİN '+GATE[LEVELS[i].id]+' ★ LAZIM (SENDE '+totalStars()+')';}
 function goLevel(i){if(!gateOK(i)){goLevels();toast(gateMsg(i));return;}const key=LEVELS[i].story;if(key&&STORY[key]&&!save.seen[key]){startStory(key,()=>{save.seen[key]=true;writeSave();startLevel(i);});}else startLevel(i);}
 function goTitle(){hideBossbar();G=null;scene='title';paused=false;menuTheme=0;setPlaying(false);setHint('');show('s-title');setSong(0);}
 function goLevels(){hideBossbar();G=null;scene='levels';paused=false;menuTheme=0;setPlaying(false);setHint('');buildGrid();show('s-levels');setSong(0);}
 function buildGrid(){
   const gEl=$('lvGrid');gEl.innerHTML='';
-  LEVELS.forEach((L,i)=>{const locked=i>=save.unlocked||!gateOK(i);const bst=save.best[i];const el=document.createElement('button');
+  const md=maxDone();LEVELS.forEach((L,i)=>{if(L.wk===0){const h=document.createElement('div');h.className='wh w'+L.theme;h.textContent=(L.world+1)+'. DÜNYA · '+WORLDS[L.world].n;gEl.appendChild(h);}
+    const open=i<=md+1,locked=!open||!gateOK(i);const bst=save.best[L.id];const el=document.createElement('button');
     el.className='card w'+L.theme+(L.boss?' boss':'')+(locked?' locked':'');el.setAttribute('aria-label','Bölüm '+(i+1)+' '+L.name+(locked?' kilitli':''));
     const st=bst?bst.stars.map(v=>v?'★':'☆').join(''):'☆☆☆';
-    el.innerHTML=`<span class="n">${L.boss?'☠ ':''}${i+1}</span><span class="t">${L.name}</span><span class="s">${!gateOK(i)?'★'+GATE[i]+' GEREKLİ':locked?'KİLİTLİ':st}</span><span class="tm">${bst&&bst.time!=null?'⏱ '+fmtTime(bst.time):'&nbsp;'}</span>${save.kb[i]!=null?'<span class="kb">KÂBUS ✓</span>':''}`;
-    el.addEventListener('click',()=>{if(locked){SFX.ui();toast(i>=save.unlocked?'ÖNCE '+(i)+'. BÖLÜMÜ BİTİR':gateMsg(i));return;}SFX.ui();goLevel(i);});
+    el.innerHTML=`<span class="n">${L.boss?'☠ BOSS':(L.world+1)+'-'+(L.wk+1)}</span><span class="t">${L.name}</span><span class="s">${!gateOK(i)?'★'+GATE[L.id]+' GEREKLİ':locked?'KİLİTLİ':st}</span><span class="tm">${bst&&bst.time!=null?'⏱ '+fmtTime(bst.time):'&nbsp;'}</span>${save.kb[L.id]!=null?'<span class="kb">KÂBUS ✓</span>':''}`;
+    el.addEventListener('click',()=>{if(locked){SFX.ui();toast(!open?'ÖNCE ÖNCEKİ BÖLÜMÜ BİTİR':gateMsg(i));return;}SFX.ui();goLevel(i);});
     gEl.appendChild(el);});
   $('lvTotal').textContent='★ '+totalStars()+'/'+(LEVELS.length*3);kabusUI();
 }
@@ -1746,8 +2192,8 @@ function kabusUI(){$('lvKabus').textContent='KÂBUS: '+(save.kabus?'AÇIK':'KAPA
 function playPressed(){
   SFX.ui();
   if(!save.seen.intro){startStory('intro',()=>{save.seen.intro=true;writeSave();startLevel(0);});return;}
-  const n=Math.min(save.unlocked,LEVELS.length)-1;
-  if(save.best[LEVELS.length-1])goLevels();else goLevel(n);
+  const m=maxDone();
+  if(m>=LEVELS.length-1)goLevels();else goLevel(m+1);
 }
 function nextPressed(){
   SFX.ui();if(!G)return goLevels();const i=G.i;
