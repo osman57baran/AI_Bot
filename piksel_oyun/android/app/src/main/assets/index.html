@@ -522,7 +522,7 @@ const NEWLV={
   K(['...K....',...g4(F(8))],3),
   K([Bn(18),Bn(18),'v'.repeat(18),E(18),'..c..C..c..C..c...','.....C.....C......',...g4(F(18))]),
   K(['.......*......',E(14),'....D...D.....',E(14),E(14),E(14),...g4('##..........##')],3),
-  K(['..........*...','.......#######',...R('...B...#######',7),'.......#######',...g4(F(14))]),
+  K(['.......*......',E(14),'.......#######',...R('...B...#######',5),'.......#######',...g4(F(14))],3),
   K(['.......c......','......BBB.....',E(14),'..---.........','..c.......c...','...e.....e....',...g4(F(14))],3),
   K(['......F.....',...g4(F(12))],3),
  ]},
@@ -1103,7 +1103,7 @@ const SPR={};
 
 /* ================= SEVİYE ================= */
 let G=null;
-function tileAt(tx,ty){if(tx<0||tx>=G.W)return 2;if(ty<0||ty>=G.H)return 0;const k=ty*G.W+tx,v=G.t[k];if(v===9||v===10)return ((v===9)===G.blinkA&&!G.bskip.has(k))?12:0;return v;}
+function tileAt(tx,ty){if(tx<0||tx>=G.W)return 2;if(ty<0){const v=G.t[tx];return (v===1||v===2)?1:0;}if(ty>=G.H)return 0;const k=ty*G.W+tx,v=G.t[k];if(v===9||v===10)return ((v===9)===G.blinkA&&!G.bskip.has(k))?12:0;return v;}
 const isSolid=tt=>tt===1||tt===2||tt===6||tt===7||tt===12||tt===13||tt===17;
 function isSolidRaw(g,x,y){const v=g.t[y*g.W+x];return v===1||v===2||v===16;}
 function buildLevel(i){
