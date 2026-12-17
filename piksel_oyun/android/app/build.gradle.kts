@@ -14,8 +14,8 @@ android {
         applicationId = "com.kivi.yildiz"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = 2
+        versionName = "1.1"
     }
     signingConfigs {
         if (keyProps.getProperty("storeFile") != null) {
