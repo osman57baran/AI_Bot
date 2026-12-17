@@ -1,0 +1,39 @@
+// Her yeni bölüm için özgün parçalar üretir ve her parçayı botla (normal + KÂBUS) doğrular.
+// Kullanım: node verify.js id1 id2 ...   -> tools/out/<id>.json
+const {chromium}=require('playwright');const fs=require('fs');const path=require('path');
+const G=require('./gen.js');
+const META={c3:[0,0,2],c4:[0,0,3],c5:[0,0,4],c6:[0,0,5],m3:[1,1,2],m4:[1,1,3],m5:[1,1,4],m6:[1,1,5],g3:[2,2,2],g4:[2,2,3],g5:[2,2,4],g6:[2,2,5],
+ n2:[3,3,1],n3:[3,3,2],n4:[3,3,3],n5:[3,3,4],s5:[4,4,4],s6:[4,4,5],l1:[6,5,0],l2:[6,5,1],l3:[6,5,2],l4:[6,5,3],l5:[6,5,4],l6:[6,5,5],d4:[5,6,3],d5:[5,6,4]};
+const OUT=path.resolve(__dirname,'out');const norm=c=>c.join('|').replace(/[c*]/g,'.');
+const BUD=+(process.env.BUD||7000);
+function hash(s){let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;}
+(async()=>{
+ const br=await chromium.launch();const pg=await br.newPage({viewport:{width:480,height:270}});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
+ await pg.goto('file://'+path.resolve(__dirname,'../dist/index.html'));await pg.waitForTimeout(400);
+ await pg.addScriptTag({path:path.resolve(__dirname,'search.js')});
+ const test=async(rows3,theme,kab,seed)=>pg.evaluate(([rows3,theme,kab,seed,bud])=>{const K=window.__kivi;
+   const L={id:'T',name:'T',theme,line:'',signs:[],chunks:rows3,world:0,wk:0};K.LEVELS.push(L);const idx=K.LEVELS.length-1;
+   try{return window.__solve(idx,kab,bud,seed);}finally{K.LEVELS.pop();}},[rows3,theme,kab,seed,BUD]);
+ for(const id of process.argv.slice(2)){
+  const [theme,w,k]=META[id];const ceil=theme===1?3:0;const d=Math.min(1,0.3+w*0.11+k*0.03);const r=G.rng(hash(id)*7+13);
+  const pool=G.POOLS[theme].filter(n=>!(id==='l5'&&n==='shaft'));for(let i=pool.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
+  const used=new Set();const names=[];for(const n of pool){if(!used.has(n)){used.add(n);names.push(n);}if(names.length===8)break;}
+  while(names.length<8){const n=G.pick(r,pool);if(names[names.length-1]!==n)names.push(n);}
+  const starAt=new Set([G.ri(r,0,2),G.ri(r,3,5),G.ri(r,6,7)]);
+  const seen=new Set();for(const f of fs.existsSync(OUT)?fs.readdirSync(OUT):[])if(f!==id+'.json')for(const c of JSON.parse(fs.readFileSync(path.join(OUT,f))))seen.add(norm(c));
+  const chunks=[];const log=[];
+  for(let ci=0;ci<8;ci++){let ok=null;const cand=[names[ci],...pool.filter(n=>n!==names[ci])];
+    outer:for(const nm of cand){for(let t=0;t<6;t++){const seed=hash(id+':'+ci+':'+nm+':'+t);const rows=G.genChunk(nm,seed,d,theme,ceil,starAt.has(ci));if(seen.has(norm(rows))){log.push(`${ci} ${nm} t${t} tekrar`);continue;}
+        const tl=[G.flat(6,'P',1,ceil),rows,G.flat(8,'F',4,ceil)];
+        const a=await test(tl,theme,false,t);if(!a.ok){log.push(`${ci} ${nm} t${t} N fail mx${a.maxX}/${a.W} f${a.flag} s${a.found}`);continue;}
+        const b=await test(tl,theme,true,t+1);if(!b.ok){log.push(`${ci} ${nm} t${t} K fail mx${b.maxX}/${b.W}`);continue;}
+        log.push(`${ci} ${nm} t${t} OK ${a.sec}s/${b.sec}s`);ok=rows;seen.add(norm(rows));break outer;}}
+    if(!ok)throw new Error(id+' parça '+ci+' çözülemedi');chunks.push(ok);
+  }
+  // başlangıç, kontrol noktası, bayrak
+  const all=[G.flat(8,'P',1,ceil),...chunks.slice(0,4),G.flat(8,'K',3,ceil),...chunks.slice(4),G.flat(10,'F',6,ceil)];
+  fs.mkdirSync(path.resolve(__dirname,'out'),{recursive:true});
+  fs.writeFileSync(path.resolve(__dirname,'out',id+'.json'),JSON.stringify(all));
+  console.log(id,'OK',names.join(','));console.log('  '+log.join('\n  '));
+ }
+ console.log('errors',errs.slice(0,5));await br.close();})().catch(e=>{console.error('HATA',e.message);process.exit(1);});
