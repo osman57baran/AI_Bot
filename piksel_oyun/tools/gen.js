@@ -95,6 +95,8 @@ const POOLS={
   4:['saws','blink','cannon','shaft','crumble','platforms','moverH','saws','blink'],
   5:['saws','blink','cannon','shaft','crystal','crumble','moverH','flyers','spikes','ceilSpike','moverU'],
   6:['lavaPool','jets','crystal','moverH','crumble','platforms','shaft','lavaPool','jets','saws'],
+  7:['gaps','spikes','walkers','crumble','platforms','crystal','stairs','flyers','saws','moverH','updash'],
+  8:['platforms','springWall','moverH','moverU','flyers','crystal','updash','gaps','blink','crumble','cannon'],
 };
 // tek parça üret
 function genChunk(name,seed,d,theme,ceil,withStar){const r=rng(seed);const lava=theme===6&&name!=='shaft'&&name!=='jets'&&name!=='saws';
