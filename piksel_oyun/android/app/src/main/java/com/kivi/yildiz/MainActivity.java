@@ -118,6 +118,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean canPublish() { return BuildConfig.COMM_TOKEN.length() > 10; }
         @JavascriptInterface public String repo() { return BuildConfig.COMM_REPO; }
         @JavascriptInterface public void publish(String title, String body) { publishLevel(title, body); }
+        @JavascriptInterface public void post(String id, String url, String body) { httpPost(id, url, body); }
     }
 
     private static String jstr(String v) {
@@ -153,6 +154,32 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) {
             }
             js2("__kiviPub", st);
+        }).start();
+    }
+
+    /** Tarayıcı kısıtı (CORS / null origin) olmadan POST; sonucu window.__kiviHttp(id, kod, metin) ile döner. */
+    private void httpPost(String id, String url, String body) {
+        new Thread(() -> {
+            int code = 0;
+            String text = "";
+            try {
+                if (!url.startsWith("https://ntfy.sh/")) throw new Exception("izin yok");
+                HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+                c.setRequestMethod("POST");
+                c.setDoOutput(true);
+                c.setConnectTimeout(8000);
+                c.setReadTimeout(15000);
+                c.setRequestProperty("Content-Type", "text/plain; charset=utf-8");
+                c.getOutputStream().write(body.getBytes(StandardCharsets.UTF_8));
+                code = c.getResponseCode();
+                InputStream in = code < 400 ? c.getInputStream() : c.getErrorStream();
+                if (in != null) text = readAll(in);
+                c.disconnect();
+            } catch (Exception e) {
+                text = String.valueOf(e.getMessage());
+            }
+            final String js = "window.__kiviHttp&&window.__kiviHttp(" + org.json.JSONObject.quote(id) + "," + code + "," + org.json.JSONObject.quote(text.length() > 2000 ? text.substring(0, 2000) : text) + ")";
+            runOnUiThread(() -> web.evaluateJavascript(js, null));
         }).start();
     }
 

@@ -1,4 +1,4 @@
-<!doctype html><!--KIVI_BUILD:1797937068-->
+<!doctype html><!--KIVI_BUILD:1797937420-->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -4413,10 +4413,16 @@ async function edPublish(){if(edCount('P')!==1||edCount('F')!==1){toast('BAŞLAN
   let nick=save.nick;if(!nick){nick=clean(prompt('Adın ne? (Bölümün altında "Yapan" olarak yazacak)','')||'',20);if(!nick)return;save.nick=nick;writeSave();}
   const name=clean(prompt('Bölümüne bir ad ver:',ED.name||'')||'',28);if(!name)return;ED.name=name;
   const code=edEncode();if(code.length>3600){toast('BÖLÜM ÇOK BÜYÜK/KARMAŞIK, BİRAZ KÜÇÜLT');return;}
-  toast('GÖNDERİLİYOR...');
-  try{const r=await fetch('https://ntfy.sh/'+COMM_TOPIC,{method:'POST',body:JSON.stringify({v:1,n:name,by:nick,code})});
-    if(r.ok){try{const j=await r.json();save.myPub=(save.myPub||[]).concat(j.id).slice(-50);writeSave();}catch(e){}toast('YAYINLANDI ✓ HERKES "YAPILANLAR"DA GÖREBİLİR');COMM=[];commLoad(true);}else toast('GÖNDERİLEMEDİ ('+r.status+')');}
-  catch(e){toast('GÖNDERİLEMEDİ · İNTERNETİ KONTROL ET');}}
+  toast('GÖNDERİLİYOR...');const url='https://ntfy.sh/'+COMM_TOPIC,body=JSON.stringify({v:1,n:name,by:nick,code});let code0=0,txt='';
+  try{if(window.KiviApp&&KiviApp.post){const r=await nativePost(url,body);code0=r.code;txt=r.text;}
+    else{const r=await fetch(url,{method:'POST',body});code0=r.status;txt=await r.text();}}catch(e){code0=-1;txt=String(e&&e.message||e);}
+  if(code0===200){try{const j=JSON.parse(txt);save.myPub=(save.myPub||[]).concat(j.id).slice(-50);writeSave();}catch(e){}longToast('YAYINLANDI ✓ HERKES "YAPILANLAR"DA GÖREBİLİR');COMM=[];commLoad(true);}
+  else if(code0===-1&&!(window.KiviApp&&KiviApp.post))longToast('GÖNDERİLEMEDİ · UYGULAMAYI v2.0\'A GÜNCELLE (YENİ APK)');
+  else longToast('GÖNDERİLEMEDİ (KOD '+code0+') · BİRAZ SONRA TEKRAR DENE');}
+const HTTPCB={};
+function nativePost(url,body){return new Promise(res=>{const id='h'+Date.now()+Math.floor(Math.random()*1e6);HTTPCB[id]=res;try{KiviApp.post(id,url,body);}catch(e){delete HTTPCB[id];res({code:-1,text:String(e)});return;}
+  setTimeout(()=>{if(HTTPCB[id]){delete HTTPCB[id];res({code:0,text:'zaman aşımı'});}},20000);});}
+window.__kiviHttp=(id,code,text)=>{const f=HTTPCB[id];if(f){delete HTTPCB[id];f({code,text});}};
 
 /* ---- canlı topluluk akışı: yeni bölüm anında tüm telefonlara ---- */
 function commUnseen(){const seen=new Set(save.commSeen||[]),mine=new Set(save.myPub||[]);return COMM.filter(c=>c.num&&!seen.has(c.num)&&!mine.has(c.num));}
