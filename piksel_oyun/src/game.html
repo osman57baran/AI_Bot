@@ -2314,7 +2314,7 @@ function updatePlayer(dt){
     const l=Math.hypot(dx,dy);p.ddx=dx/l;p.ddy=dy/l;p.dashT=DASH_T*(perkOn('uzundash')?1.25:1);p.canDash=!!adm('dash');p.dashCD=0.3;p.ride=null;
     if(dx)p.face=dx>0?1:-1;G.freeze=0.03;G.shake=Math.max(G.shake,2);SFX.dash();p.wallLock=0;
     burst(p.x+4,p.y+6,8,['#ffffff','#6ef0ff'],80,0.3,0);
-    if(THEMES[G.theme].style==='neon'){G.chip=0.24;G.chipH=(G.chipH||0)+1;tone(1400,0.12,'sawtooth',0.04);tone(700,0.18,'square',0.03);}
+    if(THEMES[G.theme].style==='neon'||G.i===-2){G.chip=0.24;G.chipH=(G.chipH||0)+1;tone(1400,0.12,'sawtooth',0.04);tone(700,0.18,'square',0.03);}
   }
   p.sliding=false;
   if(p.dashT>0){
@@ -4446,6 +4446,7 @@ $('commNick').onclick=()=>{SFX.ui();const n=clean(prompt('Adın:',save.nick||'')
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'2.1',d:'22.12.2026',t:'Renkli dash',i:['⏱ YAPILANLAR ve Atölye bölümlerinde dash artık Zaman Çipi: zaman yavaşlar, gökkuşağı izler']},
  {v:'2.0',d:'22.12.2026',t:'Topluluk: YAPILANLAR',i:['⚡ Biri bölüm yayınlayınca tüm telefonlarda anında YENİ BÖLÜM bildirimi','🌍 YAPILANLAR: oyuncuların yaptığı bölümleri oyna, kimin yaptığı altta yazar','🌍 Atölyede YAYINLA: bitirdiğin bölümü tek tuşla herkese gönder (hesap gerekmez)','📜 Ana ekranda yama notları']},
  {v:'1.9',d:'22.12.2026',t:'Bölüm Atölyesi',i:['🛠 Kendi bölümünü tasarla: 22 araç, 11 tema, 300 kareye kadar','⧉ Bölüm kodu ile paylaş / yükle','🕶 Neon Şehir’e özel siber kostüm']},
  {v:'1.8',d:'22.12.2026',t:'Neon Şehir yenilendi',i:['🤖 Yeni boss: DEMİR KOLOS','⏱ Zaman Çipi: Neon Şehir’de dash zamanı yavaşlatır','🏨 Oteller, kapsül otel, hologramlar, sokak karakterleri','⟳ Ayarlara GÜNCELLE butonu']},
