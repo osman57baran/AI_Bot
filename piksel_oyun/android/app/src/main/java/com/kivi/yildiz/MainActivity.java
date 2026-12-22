@@ -10,6 +10,7 @@ import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -31,9 +32,13 @@ public class MainActivity extends Activity {
     // Oyun bu adresten otomatik güncellenir; APK'yı yeniden kurmak gerekmez.
     private static final String UPDATE_URL =
             "https://raw.githubusercontent.com/osman57baran/AI_Bot/ccr-c2267eed-aletwb/piksel_oyun/android/app/src/main/assets/index.html";
+    // GitHub API önbelleksiz (anında) güncel dosyayı verir; olmazsa raw adrese düşülür.
+    private static final String API_URL =
+            "https://api.github.com/repos/osman57baran/AI_Bot/contents/piksel_oyun/android/app/src/main/assets/index.html?ref=ccr-c2267eed-aletwb";
     private static final String BASE = "file:///android_asset/index.html";
     private static final Pattern BUILD = Pattern.compile("<!--KIVI_BUILD:(\\d+)-->");
     private long curBuild = 0;
+    private long loadedBuild = 0;
     private long startMs = 0;
     private volatile boolean checking = false;
 
@@ -58,12 +63,13 @@ public class MainActivity extends Activity {
         web.setHapticFeedbackEnabled(false);
         web.setWebViewClient(new WebViewClient());
         web.setWebChromeClient(new WebChromeClient());
+        web.addJavascriptInterface(new Bridge(), "KiviApp");
         setContentView(web);
         hideBars();
         startMs = System.currentTimeMillis();
         if (state == null || web.restoreState(state) == null) loadBest();
-        else curBuild = Math.max(buildOf(readAsset()), buildOf(readCache()));
-        checkUpdate();
+        else { curBuild = Math.max(buildOf(readAsset()), buildOf(readCache())); loadedBuild = curBuild; }
+        checkUpdate(false);
     }
 
     private File cacheFile() { return new File(getFilesDir(), "game.html"); }
@@ -100,46 +106,87 @@ public class MainActivity extends Activity {
         long ba = buildOf(a), bc = buildOf(c);
         String html = bc > ba ? c : a;
         curBuild = Math.max(ba, bc);
+        loadedBuild = curBuild;
         if (html == null) web.loadUrl(BASE);
         else web.loadDataWithBaseURL(BASE, html, "text/html", "utf-8", null);
     }
 
-    /** Arka planda yeni sürümü indirir; açılışın ilk saniyelerindeyse hemen uygular, değilse sonraki açılışta. */
-    private void checkUpdate() {
-        if (checking) return;
+    /** Oyundan çağrılır: ayarlar > GÜNCELLE. */
+    private class Bridge {
+        @JavascriptInterface public void update() { runOnUiThread(() -> checkUpdate(true)); }
+        @JavascriptInterface public String build() { return String.valueOf(loadedBuild); }
+    }
+
+    private void js(String status) {
+        runOnUiThread(() -> web.evaluateJavascript("window.__kiviUpd&&window.__kiviUpd('" + status + "')", null));
+    }
+
+    private void apply(String html, long b) {
+        curBuild = b;
+        loadedBuild = b;
+        web.loadDataWithBaseURL(BASE, html, "text/html", "utf-8", null);
+        Toast.makeText(this, "Oyun güncellendi!", Toast.LENGTH_SHORT).show();
+    }
+
+    private String fetch(String url, boolean api) {
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL(url + (api ? "&t=" : "?t=") + System.currentTimeMillis()).openConnection();
+            c.setConnectTimeout(7000);
+            c.setReadTimeout(20000);
+            c.setUseCaches(false);
+            c.setRequestProperty("Cache-Control", "no-cache");
+            if (api) c.setRequestProperty("Accept", "application/vnd.github.raw");
+            String html = null;
+            if (c.getResponseCode() == 200) html = readAll(c.getInputStream());
+            c.disconnect();
+            return html;
+        } catch (Exception e) { return null; }
+    }
+
+    /** Yeni sürümü indirir. Elle istenirse ya da açılışın ilk saniyelerindeyse hemen uygular. */
+    private void checkUpdate(boolean manual) {
+        if (manual) {
+            // daha önce indirilmiş ama henüz açılmamış sürüm varsa hemen yükle
+            String c = readCache();
+            long bc = buildOf(c);
+            if (bc > loadedBuild && c != null && c.length() > 50000) { apply(c, bc); return; }
+        }
+        if (checking) { if (manual) js("busy"); return; }
         checking = true;
         new Thread(() -> {
+            String status = "err";
             try {
-                HttpURLConnection c = (HttpURLConnection) new URL(UPDATE_URL + "?t=" + System.currentTimeMillis()).openConnection();
-                c.setConnectTimeout(6000);
-                c.setReadTimeout(15000);
-                c.setUseCaches(false);
-                if (c.getResponseCode() == 200) {
-                    String html = readAll(c.getInputStream());
+                long best = 0;
+                String bestHtml = null;
+                for (int i = 0; i < 2; i++) {
+                    String html = fetch(i == 0 ? API_URL : UPDATE_URL, i == 0);
                     long b = buildOf(html);
-                    if (b > curBuild && html.length() > 50000 && html.contains("__kivi")) {
-                        File tmp = new File(getFilesDir(), "game.tmp");
-                        FileOutputStream fo = new FileOutputStream(tmp);
-                        fo.write(html.getBytes(StandardCharsets.UTF_8));
-                        fo.close();
-                        if (tmp.renameTo(cacheFile())) {
-                            final boolean early = System.currentTimeMillis() - startMs < 12000;
-                            runOnUiThread(() -> {
-                                if (early) {
-                                    curBuild = b;
-                                    web.loadDataWithBaseURL(BASE, html, "text/html", "utf-8", null);
-                                    Toast.makeText(this, "Oyun güncellendi!", Toast.LENGTH_SHORT).show();
-                                } else {
-                                    Toast.makeText(this, "Güncelleme indirildi, sonraki açılışta aktif.", Toast.LENGTH_SHORT).show();
-                                }
-                            });
-                        }
+                    if (html != null && html.length() > 50000 && html.contains("__kivi") && b > best) { best = b; bestHtml = html; }
+                    if (best > curBuild) break;
+                }
+                if (bestHtml == null) status = "err";
+                else if (best <= curBuild) status = "none";
+                else {
+                    File tmp = new File(getFilesDir(), "game.tmp");
+                    FileOutputStream fo = new FileOutputStream(tmp);
+                    fo.write(bestHtml.getBytes(StandardCharsets.UTF_8));
+                    fo.close();
+                    if (tmp.renameTo(cacheFile())) {
+                        status = "new";
+                        final String h = bestHtml;
+                        final long b = best;
+                        final boolean now = manual || System.currentTimeMillis() - startMs < 12000;
+                        curBuild = b;
+                        runOnUiThread(() -> {
+                            if (now) apply(h, b);
+                            else Toast.makeText(this, "Güncelleme hazır! Ayarlar > GÜNCELLE ile hemen yükle.", Toast.LENGTH_LONG).show();
+                        });
                     }
                 }
-                c.disconnect();
             } catch (Exception ignored) {
             } finally {
                 checking = false;
+                if (manual && !"new".equals(status)) js(status);
             }
         }).start();
     }
@@ -185,6 +232,7 @@ public class MainActivity extends Activity {
         super.onResume();
         web.onResume();
         hideBars();
+        if (System.currentTimeMillis() - startMs > 600000) { startMs = System.currentTimeMillis() - 20000; checkUpdate(false); }
     }
 
     @Override

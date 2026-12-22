@@ -1,4 +1,4 @@
-<!doctype html><!--KIVI_BUILD:1797931905-->
+<!doctype html><!--KIVI_BUILD:1797932118-->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -229,6 +229,7 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
       <button class="btn small" id="oKeys">⌨ TUŞLARI DEĞİŞTİR</button>
       <button class="btn small" id="oTouch">✋ DOKUNMATİK DÜZEN</button>
       <button class="btn small" id="oAdmin" style="grid-column:1/-1"></button>
+      <button class="btn small" id="oUpd" style="grid-column:1/-1"></button>
     </div>
     <div class="help" style="margin:12px auto 0">Çift zıplama: havadayken zıplaya bir daha bas. Yere, duvara değince, yayda ve kristalde yenilenir.</div>
     <div class="row" style="margin-top:12px"><button class="btn primary" id="oBack">◀ GERİ</button></div>
@@ -3768,7 +3769,7 @@ $('aBack').onclick=()=>{SFX.ui();optUI();show('s-opts');};
 $('aReset').onclick=()=>{SFX.ui();save.adm={};writeSave();admUI();if(G&&G.p)admResize(G.p);};
 let optsFrom='title';
 function optUI(){const o=save.opt;$('oJump').textContent='ZIPLAMA: '+(o.jumpHold?'BASILI TUT = YÜKSEK':'HEP TAM YÜKSEK');
-  $('oFun').textContent='🎉 EĞLENCE MODU: '+(o.fun?'AÇIK':'KAPALI');$('oGhost').textContent='HAYALET (EN İYİN): '+(o.ghost?'AÇIK':'KAPALI');$('oShake').textContent='EKRAN SARSINTISI: '+(o.shake?'AÇIK':'KAPALI');
+  updUI();$('oFun').textContent='🎉 EĞLENCE MODU: '+(o.fun?'AÇIK':'KAPALI');$('oGhost').textContent='HAYALET (EN İYİN): '+(o.ghost?'AÇIK':'KAPALI');$('oShake').textContent='EKRAN SARSINTISI: '+(o.shake?'AÇIK':'KAPALI');
   $('oVibr').textContent='TİTREŞİM: '+(o.vibr?'AÇIK':'KAPALI');
   const ok=adminOK();$('oAdmin').textContent=ok?'☠ ADMİN PANELİ'+(admActive()?' (AKTİF)':''):'🔒 ADMİN PANELİ — tüm bölümleri KÂBUS\'ta bitir ('+LEVELS.filter(L=>save.kb[L.id]!=null).length+'/'+LEVELS.length+')';
   $('oAdmin').classList.toggle('primary',ok);}
@@ -3802,6 +3803,13 @@ $('oFun').onclick=()=>{save.opt.fun=!save.opt.fun;writeSave();optUI();SFX.ui();t
 $('oGhost').onclick=()=>{save.opt.ghost=!save.opt.ghost;writeSave();optUI();SFX.ui();};
 $('oShake').onclick=()=>{save.opt.shake=!save.opt.shake;writeSave();optUI();SFX.ui();};
 $('oVibr').onclick=()=>{save.opt.vibr=!save.opt.vibr;writeSave();optUI();SFX.ui();vib(40);};
+function updVer(){try{if(window.KiviApp){const n=+KiviApp.build();if(n>0){const d=new Date(n*1000),z=v=>String(v).padStart(2,'0');return z(d.getDate())+'.'+z(d.getMonth()+1)+' '+z(d.getHours())+':'+z(d.getMinutes());}}}catch(e){}return '';}
+let updBusy=false;
+function updUI(){const v=updVer();$('oUpd').textContent=updBusy?'⟳ KONTROL EDİLİYOR...':'⟳ GÜNCELLE'+(v?' (SÜRÜM '+v+')':'');}
+window.__kiviUpd=st=>{updBusy=false;updUI();toast(st==='none'?'ZATEN EN GÜNCEL SÜRÜMDESİN ✓':st==='busy'?'ZATEN KONTROL EDİLİYOR...':'GÜNCELLEMEYE ULAŞILAMADI · İNTERNETİ KONTROL ET');};
+$('oUpd').onclick=()=>{SFX.ui();if(updBusy)return;
+  if(window.KiviApp&&KiviApp.update){updBusy=true;updUI();try{KiviApp.update();}catch(e){window.__kiviUpd('err');}setTimeout(()=>{if(updBusy)window.__kiviUpd('err');},30000);}
+  else{toast('SAYFA YENİLENİYOR...');setTimeout(()=>location.reload(),400);}};
 $('oKeys').onclick=()=>{SFX.ui();buildKeys();show('s-keys');};
 $('kBack').onclick=()=>{capture=null;SFX.ui();show('s-opts');};
 $('kReset').onclick=()=>{capture=null;save.opt.keys=JSON.parse(JSON.stringify(DEFKEYS));rebuildKeymap();writeSave();buildKeys();updateHelp();SFX.ui();};
