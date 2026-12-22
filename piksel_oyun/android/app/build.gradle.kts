@@ -20,8 +20,8 @@ android {
         applicationId = "com.kivi.yildiz"
         minSdk = 24
         targetSdk = 35
-        versionCode = 12
-        versionName = "2.0"
+        versionCode = 13
+        versionName = "2.1"
         buildConfigField("String", "COMM_TOKEN", "\"" + (commProps.getProperty("token") ?: "") + "\"")
         buildConfigField("String", "COMM_REPO", "\"" + (commProps.getProperty("repo") ?: "osman57baran/kivi-bolumler") + "\"")
     }

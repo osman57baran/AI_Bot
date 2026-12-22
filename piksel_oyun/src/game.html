@@ -3871,6 +3871,7 @@ function updUI(){const v=updVer();$('oUpd').textContent=updBusy?'⟳ KONTROL ED�
 window.__kiviUpd=st=>{updBusy=false;updUI();toast(st==='none'?'ZATEN EN GÜNCEL SÜRÜMDESİN ✓':st==='busy'?'ZATEN KONTROL EDİLİYOR...':'GÜNCELLEMEYE ULAŞILAMADI · İNTERNETİ KONTROL ET');};
 $('oUpd').onclick=()=>{SFX.ui();if(updBusy)return;
   if(window.KiviApp&&KiviApp.update){updBusy=true;updUI();try{KiviApp.update();}catch(e){window.__kiviUpd('err');}setTimeout(()=>{if(updBusy)window.__kiviUpd('err');},30000);}
+  else if(location.protocol==='file:'){longToast('ESKİ UYGULAMA: OYUNU TAMAMEN KAPATIP AÇ ya da YENİ APK’YI (v2.1) KUR');}
   else{toast('SAYFA YENİLENİYOR...');setTimeout(()=>location.reload(),400);}};
 $('oKeys').onclick=()=>{SFX.ui();buildKeys();show('s-keys');};
 $('kBack').onclick=()=>{capture=null;SFX.ui();show('s-opts');};

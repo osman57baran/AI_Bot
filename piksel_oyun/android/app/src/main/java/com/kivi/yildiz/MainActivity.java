@@ -39,6 +39,7 @@ public class MainActivity extends Activity {
     private static final Pattern BUILD = Pattern.compile("<!--KIVI_BUILD:(\\d+)-->");
     private long curBuild = 0;
     private long loadedBuild = 0;
+    private boolean expectData = false;
     private long startMs = 0;
     private volatile boolean checking = false;
 
@@ -61,7 +62,15 @@ public class MainActivity extends Activity {
         web.setVerticalScrollBarEnabled(false);
         web.setHorizontalScrollBarEnabled(false);
         web.setHapticFeedbackEnabled(false);
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public void onPageStarted(WebView v, String url, android.graphics.Bitmap fav) {
+                super.onPageStarted(v, url, fav);
+                // Sayfa yenilenirse gömülü eski dosya açılmasın: en yeni sürümü yeniden yükle
+                if (expectData) { expectData = false; return; }
+                if (BASE.equals(url) && buildOf(readCache()) > buildOf(readAsset())) v.post(() -> loadBest());
+            }
+        });
         web.setWebChromeClient(new WebChromeClient());
         web.addJavascriptInterface(new Bridge(), "KiviApp");
         setContentView(web);
@@ -108,7 +117,7 @@ public class MainActivity extends Activity {
         curBuild = Math.max(ba, bc);
         loadedBuild = curBuild;
         if (html == null) web.loadUrl(BASE);
-        else web.loadDataWithBaseURL(BASE, html, "text/html", "utf-8", null);
+        else { expectData = true; web.loadDataWithBaseURL(BASE, html, "text/html", "utf-8", null); }
     }
 
     /** Oyundan çağrılır: ayarlar > GÜNCELLE. */
@@ -194,6 +203,7 @@ public class MainActivity extends Activity {
     private void apply(String html, long b) {
         curBuild = b;
         loadedBuild = b;
+        expectData = true;
         web.loadDataWithBaseURL(BASE, html, "text/html", "utf-8", null);
         Toast.makeText(this, "Oyun güncellendi!", Toast.LENGTH_SHORT).show();
     }
