@@ -1,4 +1,4 @@
-<!doctype html><!--KIVI_BUILD:1797931252-->
+<!doctype html><!--KIVI_BUILD:1797931360-->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -223,6 +223,7 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
     <div class="opts">
       <button class="btn small" id="oJump"></button>
       <button class="btn small" id="oGhost"></button>
+      <button class="btn small" id="oFun"></button>
       <button class="btn small" id="oShake"></button>
       <button class="btn small" id="oVibr"></button>
       <button class="btn small" id="oKeys">⌨ TUŞLARI DEĞİŞTİR</button>
@@ -1585,7 +1586,8 @@ function writeSave(){try{localStorage.setItem(SKEY,JSON.stringify(save));}catch(
 function maxDone(){let m=-1;LEVELS.forEach((L,i)=>{if(save.best[L.id])m=i;});return m;}
 function full3(i){const L=LEVELS[i];const b=L&&save.best[L.id];return !!(b&&b.stars&&b.stars.every(Boolean));}
 function maxFull(){let m=-1;for(let i=0;i<LEVELS.length;i++){if(full3(i))m=i;else break;}return m;}
-function isOpen(i){if(i>=LEVELS.length)return false;return i<=maxFull()+1||!!save.best[LEVELS[i].id];}
+function funOn(){return !!(save.opt&&save.opt.fun);}
+function isOpen(i){if(i>=LEVELS.length)return false;if(funOn()&&!LEVELS[i].boss)return true;return i<=maxFull()+1||!!save.best[LEVELS[i].id];}
 function lvLabel(i){const L=LEVELS[i];return 'DÜNYA '+(L.world+1)+(L.boss?' · BOSS':' · BÖLÜM '+(L.wk+1));}
 function wallet(){let n=0;for(const L of LEVELS){const b=save.best[L.id];if(!b)continue;n+=b.coins||0;if(b.stars&&b.stars.every(Boolean))n+=10;if(save.kb[L.id]!=null)n+=15;}return n+(save.bonus||0)-(save.spent||0);}
 function totalStars(){let n=0;for(const k in save.best){const b=save.best[k];if(b&&b.stars)n+=b.stars.filter(Boolean).length;}return n;}
@@ -3602,7 +3604,7 @@ function storyAdvance(){if(scene!=='story')return;SFX.ui();
   storyI++;if(storyI>=storyQ.length){clearInterval(storyTimer);const d=storyDone;storyDone=null;d&&d();}else storyPage();}
 function storySkip(){if(scene!=='story')return;clearInterval(storyTimer);const d=storyDone;storyDone=null;d&&d();}
 const GATE={d1:90};
-function gateOK(i){const g=GATE[LEVELS[i].id];return !g||totalStars()>=g;}
+function gateOK(i){const g=GATE[LEVELS[i].id];return !g||(funOn()&&!LEVELS[i].boss)||totalStars()>=g;}
 function gateMsg(i){return 'GÖLGE DİYARI İÇİN '+GATE[LEVELS[i].id]+' ★ LAZIM (SENDE '+totalStars()+')';}
 function goLevel(i){if(!gateOK(i)){goLevels();toast(gateMsg(i));return;}const key=LEVELS[i].story;if(key&&STORY[key]&&!save.seen[key]){startStory(key,()=>{save.seen[key]=true;writeSave();startLevel(i);});}else startLevel(i);}
 function goTitle(){hideBossbar();G=null;scene='title';paused=false;menuTheme=0;setPlaying(false);setHint('');show('s-title');setSong(0);shopInit();$('tWallet').textContent='◆ '+wallet()+'   ★ '+totalStars()+'/'+(LEVELS.length*3);}
@@ -3718,7 +3720,7 @@ $('aBack').onclick=()=>{SFX.ui();optUI();show('s-opts');};
 $('aReset').onclick=()=>{SFX.ui();save.adm={};writeSave();admUI();if(G&&G.p)admResize(G.p);};
 let optsFrom='title';
 function optUI(){const o=save.opt;$('oJump').textContent='ZIPLAMA: '+(o.jumpHold?'BASILI TUT = YÜKSEK':'HEP TAM YÜKSEK');
-  $('oGhost').textContent='HAYALET (EN İYİN): '+(o.ghost?'AÇIK':'KAPALI');$('oShake').textContent='EKRAN SARSINTISI: '+(o.shake?'AÇIK':'KAPALI');
+  $('oFun').textContent='🎉 EĞLENCE MODU: '+(o.fun?'AÇIK':'KAPALI');$('oGhost').textContent='HAYALET (EN İYİN): '+(o.ghost?'AÇIK':'KAPALI');$('oShake').textContent='EKRAN SARSINTISI: '+(o.shake?'AÇIK':'KAPALI');
   $('oVibr').textContent='TİTREŞİM: '+(o.vibr?'AÇIK':'KAPALI');
   const ok=adminOK();$('oAdmin').textContent=ok?'☠ ADMİN PANELİ'+(admActive()?' (AKTİF)':''):'🔒 ADMİN PANELİ — tüm bölümleri KÂBUS\'ta bitir ('+LEVELS.filter(L=>save.kb[L.id]!=null).length+'/'+LEVELS.length+')';
   $('oAdmin').classList.toggle('primary',ok);}
@@ -3748,6 +3750,7 @@ $('tOpts').onclick=()=>{SFX.ui();openOpts('title');};
 $('pOpts').onclick=()=>{SFX.ui();openOpts('pause');};
 $('oBack').onclick=closeOpts;
 $('oJump').onclick=()=>{save.opt.jumpHold=!save.opt.jumpHold;writeSave();optUI();SFX.ui();};
+$('oFun').onclick=()=>{save.opt.fun=!save.opt.fun;writeSave();optUI();SFX.ui();toast(save.opt.fun?'EĞLENCE MODU AÇIK · BOSSLAR HARİÇ HER ŞEY AÇIK':'EĞLENCE MODU KAPALI');};
 $('oGhost').onclick=()=>{save.opt.ghost=!save.opt.ghost;writeSave();optUI();SFX.ui();};
 $('oShake').onclick=()=>{save.opt.shake=!save.opt.shake;writeSave();optUI();SFX.ui();};
 $('oVibr').onclick=()=>{save.opt.vibr=!save.opt.vibr;writeSave();optUI();SFX.ui();vib(40);};
