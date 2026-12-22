@@ -4345,8 +4345,8 @@ function drawAbla(t){const cut=scene==='story',S=cut?1:2,CX=Math.round(VW/2)+(cu
   /* kuyruk */
   const sw=Math.sin(t*2.2)*2.5;for(let i=0;i<15;i++){const k=i/14,x=25+Math.sin(k*2.4)*9+sw*k,w=Math.round(4+Math.sin(k*Math.PI)*7);P(Math.round(x-w/2)-1,46-Math.round(k*22),w+2,3,HK);}
   for(let i=0;i<15;i++){const k=i/14,x=25+Math.sin(k*2.4)*9+sw*k,w=Math.round(4+Math.sin(k*Math.PI)*7);P(Math.round(x-w/2),46-Math.round(k*22),w,2,k>0.7?'#fff0e0':'#f07a1a');}
-  /* bacaklar + botlar */
-  P(10,44,6,12,HK);P(18,44,6,12,HK);P(11,44,4,8,'#4a5a8a');P(19,44,4,8,'#4a5a8a');P(9,51,7,5,HK);P(18,51,7,5,HK);P(10,52,5,3,'#8a4a2a');P(19,52,5,3,'#8a4a2a');P(10,52,5,1,'#c08850');P(19,52,5,1,'#c08850');
+  /* bacaklar, yalın ayak */
+  P(10,44,6,12,HK);P(18,44,6,12,HK);P(11,44,4,8,'#4a5a8a');P(19,44,4,8,'#4a5a8a');P(9,51,7,5,HK);P(18,51,7,5,HK);P(10,52,5,3,'#ffd8b8');P(19,52,5,3,'#ffd8b8');P(10,54,5,1,'#f0b898');P(19,54,5,1,'#f0b898');
   const b0=bob>0?1:0;
   /* gövde: bol yeşil kapüşonlu */
   P(7,28+b0,20,18-b0,HK);P(8,29+b0,18,16-b0,'#3aa86a');P(8,29+b0,3,16-b0,'#5ac88a');P(8,43,18,2,'#24704a');P(12,37,10,5,'#2e8a58');P(12,37,10,1,'#24704a');P(14,30+b0,1,5,'#e8f0e8');P(19,30+b0,1,4,'#e8f0e8');
