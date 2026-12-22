@@ -921,7 +921,7 @@ const NEWLV={
  a5:{name:'Çatı Kaçışı',theme:11,line:'Çatıdan çatıya. Aşağı bakma.',signs:[],chunks:[]},
  a6:{name:'Uyanış Meydanı',theme:11,line:'Robotlar bir bir uyanıyor. Yıldızlar onların umudu.',signs:[],chunks:[]},
  o1:{name:'Yaprak Yolu',theme:12,line:'Turuncu yapraklar yolu gösteriyor. Biri seni izliyor...',signs:[],chunks:[]},
- o2:{name:'Ağaç Ev Köyü',theme:12,line:'Pencereden bakan kim? Bleh!',signs:[],chunks:[]},
+ o2:{name:'Mantar Tepesi',theme:12,line:'Ortadaki kim? Sana dil çıkarıyor. Bleh!',signs:[],chunks:[]},
  o3:{name:'Turunç Abla\'nın Parkuru',theme:12,line:'“Bunu bitirirsen sana saygı duyarım!” — Turunç Abla',signs:[],chunks:[]},
  muhafiz:{name:'Muhafız Prototipi',theme:11,boss:'muhafiz',line:BLINE,chunks:[ARENA('#......................#','#....----......----....#')]},
  krom:{name:'Demir Kolos',theme:9,boss:'kolos',line:BLINE,chunks:[ARENA('#......................#','#...----.........----..#')]},
@@ -1692,7 +1692,7 @@ const STORY={
   yonetici:{h:'Test Yöneticisi',p:['Laboratuvarın kalbinde tavandan sarkan dev bir yapay zekâ uyandı: Test Yöneticisi!','Lazer tarar, füze atar, kutu yağdırır. Tamir için yere indiğinde tepesine zıpla!']},
   android:{h:'Android Şehri',p:['Test Yöneticisi sustu. Laboratuvarın arka kapısı karlı, bembeyaz bir şehre açıldı.','Sokaklarda göğsünde mavi altıgen ışık taşıyan robotlar sessizce çalışıyordu. Kıvı yaklaşınca biri durdu ve fısıldadı: “Yıldızlar... onları görünce düşünmeye başlıyoruz.”']},
   muhafiz:{h:'Muhafız Prototipi',p:['Meydanda robotlar yıldızların ışığıyla bir bir uyanırken beyaz zırhlı bir dev belirdi: Muhafız Prototipi!','Enerji copuyla saldırır, coplu bumerangını fırlatır. Duvara çarpınca ya da yere sert inince kilitlenir: o an tepesine zıpla!']},
-  orman:{h:'Turunç Ormanı',p:['Muhafız Prototipi diz çöktü; robotlar özgürce gökyüzüne baktı. Şehrin arkasında kar eridi, turuncu bir orman başladı.','Ağaç evin penceresinden tilki kulaklı biri dil çıkardı: “Ben Turunç Abla! Yıldızları mı arıyorsun? Önce benim parkurumu geç bakalım!”']},
+  orman:{h:'Turunç Ormanı',p:['Muhafız Prototipi diz çöktü; robotlar özgürce gökyüzüne baktı. Şehrin arkasında kar eridi, turuncu bir orman başladı.','Yaprak tepesinin üstünde tilki kulaklı biri dil çıkardı: “Ben Turunç Abla! Yıldızları mı arıyorsun? Önce benim parkurumu geç bakalım!”']},
   shadow:{h:'Gölge Diyarı',p:['Turunç Abla güldü: “Helal olsun ufaklık!” Sonra ormanın en karanlık köşesini gösterdi. Orada kapkara bir kapı vardı: Gölge Diyarı.','Burada gölgeler canlıydı. Kıvı adımını attığı an peşine düştüler. Durmak yok!']},
   king:{h:'Gölge Kral',p:['Ana Yıldız tahtın üstünde parlıyordu... ama taht boş değildi.','“Bu ışık artık benim!” Gölge Kral her saldırıdan sonra yorulur. O an vur!']},
   end:{h:'Işık Geri Döndü',p:[
@@ -2135,7 +2135,7 @@ function makeBG(ti){
     layer(0.14,x=>{hills(x,H0,66,[[12,2,1],[6,5,2]],['#c8683a','#a8502c','#8a3e24','#f0a050']);
       for(let k=0;k<26;k++){const tx=Math.floor(R(k,9,402)*BGW),h=Math.round(ridge(tx,66,[[12,2,1],[6,5,2]])),c=[['#d8702a','#f0a04a','#a84a1a'],['#c84a2a','#e8704a','#8a2e1a'],['#e8a030','#ffc85a','#b87420']][k%3];roundTree(x,tx,H0-h+3,6+Math.floor(R(k,8,402)*5),c[0],c[1],c[2]);}});
     layer(0.3,x=>{hills(x,H0,34,[[7,3,2],[4,7,1]],['#8a4424','#6e341c','#562816','#c87030']);
-      for(let k=0;k<9;k++){const tx=Math.floor(k*BGW/9+R(k,1,403)*24),w=7+Math.floor(R(k,2,403)*4),top=40+Math.floor(R(k,3,403)*30);if(tx>195&&tx<370)continue; /* ağaç evin önü açık */
+      for(let k=0;k<9;k++){const tx=Math.floor(k*BGW/9+R(k,1,403)*24),w=7+Math.floor(R(k,2,403)*4),top=40+Math.floor(R(k,3,403)*30);
         rect(x,tx-1,top,w+2,H0-top,'#3a1c10');rect(x,tx,top,w,H0-top,'#6a3c22');rect(x,tx,top,2,H0-top,'#8a5432');for(let j=top+8;j<H0;j+=13)rect(x,tx+2+(j%3),j,3,1,'#4a2814');
         const c=[['#e07a2a','#ffae50','#a8481a'],['#d0502a','#f0805a','#8a2e1a'],['#eaa636','#ffd070','#b87420']][k%3];
         for(const[a,q,r]of[[-13,6,13],[w+11,8,12],[w/2,-8,17]])for(const o of[-BGW,0,BGW]){const X=Math.round(tx+a+o),Y=top+q;circ(x,X,Y,r,c[2]);circ(x,X-1,Y-2,r-2,c[0]);circ(x,X-4,Y-5,Math.floor(r/3),c[1]);}}
@@ -3345,7 +3345,7 @@ function drawBG(ti,cx,cy,mapH){
     const off=((Math.round(cx*l.f)%BGW)+BGW)%BGW;
     const y=VH-l.c.height+Math.round((my-cy)*l.f*0.6);
     b.drawImage(l.c,-off,y);if(BGW-off<VW)b.drawImage(l.c,BGW-off,y);
-    if(l===L[1])bgLife(st,cx);
+    if(l===L[1])bgLife(st,cx);if(st==='tilki'&&l===L[L.length-1])drawAbla(menuT);
   }
   if(st==='neon')rect(b,0,0,VW,VH,'rgba(8,2,20,.28)');
   if(st==='lava'){const a=0.08+0.05*Math.sin(menuT*2.2);for(let i=0;i<6;i++)rect(b,0,VH-6-i*6,VW,6,'rgba(255,90,30,'+(a*(6-i)/6).toFixed(3)+')');}
@@ -4329,49 +4329,46 @@ function neonProp(x,tx,ty,px,py){const h=hsh(tx,ty,46);const c=['#ff2a8a','#00f0
 }
 /* ---- neon hareketli arka plan ---- */
 function ormanLife(cx){const t=menuT;
-  /* ağaç ev + Turunç Abla */
-  for(const o of[0,BGW]){const X=250+o-Math.floor(((cx*0.3)%BGW+BGW)%BGW),Y=Math.round(VH*0.26);if(X>-130&&X<VW+50){
-    rect(b,X+22,Y+62,18,VH,'#3a1c10');rect(b,X+24,Y+62,14,VH,'#6a3c22');rect(b,X+24,Y+62,3,VH,'#8a5432');for(let j=Y+76;j<VH;j+=12){rect(b,X+16,j,30,3,'#3a1c10');rect(b,X+17,j,28,2,'#c08850');}
-    for(let i=0;i<26;i++)rect(b,X-14+i*2-2,Y-4-i,92-i*4,2,i%4===3?'#8a2e1a':'#c84a2a');
-    rect(b,X-12,Y-4,86,68,'#3a1c10');rect(b,X-10,Y-3,82,65,'#9a6238');for(let j=Y+6;j<Y+60;j+=10)rect(b,X-10,j,82,1,'#6a3e20');rect(b,X-18,Y+62,98,5,'#3a1c10');rect(b,X-17,Y+62,96,3,'#c08850');
-    drawAbla(X+1,Y+2,t,true);
-    const lx=X+76,ly=Y+8+Math.round(Math.sin(t*2));rect(b,lx,Y-2,1,10,'#3a1c10');b.globalAlpha=0.25+0.08*Math.sin(t*5);circ(b,lx,ly+5,9,'#ffd27a');b.globalAlpha=1;rect(b,lx-3,ly+1,7,8,'#8a2e1a');rect(b,lx-2,ly+2,5,6,'#ffe08a');}}
   /* düşen yapraklar */
   for(let k=0;k<22;k++){const sp=12+hsh(k,1,411)*16,W=VW+20,x=((hsh(k,2,411)*W+Math.sin(t*1.2+k)*14-cx*0.4-t*6)%W+W)%W-10,y=(hsh(k,3,411)*VH+t*sp)%(VH+10)-5,f=Math.floor(t*4+k)%2;rect(b,Math.round(x),Math.round(y),f?3:2,f?1:2,['#f08a2a','#d8502a','#ffc85a'][k%3]);}}
 WSKIN.tilki={c:'#8a4a2a',f:(r,fr,t)=>{ // yürüyen kestane
   r(1,0,10,10,HK);r(2,1,8,8,'#8a4a2a');r(2,6,8,3,'#d8a870');r(3,2,2,2,'#c07a4a');r(5,-2,2,2,'#5a3018');r(6,4,1,2,'#ffffff');r(9,4,1,2,'#ffffff');r(7,4,1,2,HK);r(3,-1,1,1,'#5a3018');r(8,-1,1,1,'#5a3018');legs(r,fr,'#5a3018');}};
 FSKIN.tilki={c:'#f08a2a',f:(r,up,t)=>{ // yaprak kanatlı kuş
   r(2,2,8,7,HK);r(3,3,6,5,'#d8502a');r(3,6,5,2,'#ffd8a0');r(7,4,1,1,'#ffffff');r(8,4,1,1,HK);r(10,5,2,2,'#ffd23a');if(up){r(1,-1,4,4,'#f08a2a');r(2,0,2,1,'#ffc85a');}else{r(1,6,4,4,'#f08a2a');r(2,8,2,1,'#ffc85a');}}};
-function drawAbla(X,Y,t,ev){const S=2,P=(x,y,w,h,c)=>rect(b,X+x*S,Y+y*S,w*S,h*S,c);
-  const cyc=t%7,tongue=cyc>5.2&&cyc<6.6,blink=!tongue&&(t%3.3)<0.12,twitch=(t%4.1)<0.25,bob=Math.round(Math.sin(t*1.6)*0.6);
-  /* pencere */
-  if(ev){P(-2,-2,34,30,'#4a2814');P(0,0,30,26,'#6a3a5a');P(0,0,30,3,'#e8dcc0');for(let i=0;i<30;i+=6)P(i,3,3,1,'#e8dcc0');}else{P(-2,-2,34,30,'#05020c');P(0,0,30,26,'#3a1a4a');P(0,0,30,3,'#5a2a6a');for(let i=0;i<30;i+=6)P(i,3,3,1,'#ff9ad8');}
-  b.globalAlpha=0.25;P(0,0,30,26,'#ffb070');b.globalAlpha=1;
-  const y0=bob;
-  /* kulaklar */
-  const ey=twitch?1:0;P(7,3+y0+ey,4,5,'#ff7a1a');P(8,4+y0+ey,2,3,'#fff0e0');P(6,4+y0+ey,1,3,'#c8500a');
-  P(19,3+y0,4,5,'#ff7a1a');P(20,4+y0,2,3,'#fff0e0');P(23,4+y0,1,3,'#c8500a');P(7,2+y0+ey,2,1,'#ffffff');P(21,2+y0,2,1,'#ffffff');
-  /* saç arkası + omuzlar (yeşil kapüşonlu) */
-  P(6,7+y0,18,14,'#e8601a');P(4,20,22,6,'#2e8a58');P(5,20,20,2,'#3aa86a');P(13,21,4,5,'#24704a');P(14,22,1,3,'#e8f0e8');P(15,22,1,3,'#e8f0e8');
-  /* yüz */
-  P(9,9+y0,12,10,'#ffd8b8');P(9,18+y0,12,1,'#f0b898');
-  /* kakül */
-  P(8,7+y0,14,3,'#ff7a1a');P(9,10+y0,3,1,'#ff7a1a');P(13,10+y0,2,2,'#ff7a1a');P(18,10+y0,3,1,'#ff7a1a');P(10,7+y0,4,1,'#ffa050');
-  P(7,9+y0,2,9,'#ff7a1a');P(21,9+y0,2,9,'#ff7a1a');
-  /* gözler */
-  if(blink){P(11,13+y0,3,1,'#3a2a1a');P(16,13+y0,3,1,'#3a2a1a');}
-  else if(tongue){P(11,12+y0,3,3,'#3a2a1a');P(11,12+y0,1,1,'#ffffff');P(16,13+y0,3,1,'#3a2a1a');P(17,12+y0,1,1,'#3a2a1a');}
-  else{P(11,12+y0,3,3,'#3a2a1a');P(16,12+y0,3,3,'#3a2a1a');P(11,12+y0,1,1,'#ffffff');P(16,12+y0,1,1,'#ffffff');P(12,14+y0,1,1,'#4ab07a');P(17,14+y0,1,1,'#4ab07a');}
-  /* yanak + ağız */
-  b.globalAlpha=0.55;P(10,15+y0,2,1,'#ff7a9a');P(18,15+y0,2,1,'#ff7a9a');b.globalAlpha=1;
-  if(tongue){P(14,16+y0,3,1,'#6a1a2a');P(14,17+y0,2,2,'#ff6a8a');P(14,17+y0,1,1,'#ff9ab0');}else P(14,16+y0,2,1,'#c8604a');
-  /* pencere pervazı + eller */
-  P(-2,24,34,3,ev?'#7a4a2a':'#2a2440');P(-2,24,34,1,ev?'#c08850':'#5a5480');P(7,22,4,3,'#ffd8b8');P(19,22,4,3,'#ffd8b8');P(7,22,4,1,'#2e8a58');P(19,22,4,1,'#2e8a58');
-  if(tongue&&cyc<5.6){pxText(b,'BLEH',X+64,Y+6,'#ff9ad8');}
+/* Turunç Abla: arka planın ortasında sabit durur; el sallar, göz kırpıp dil çıkarır, kıkırdar, gözleriyle oyuncuyu izler */
+function drawAbla(t){const cut=scene==='story',S=cut?1:2,CX=Math.round(VW/2)+(cut?62:0),cyc=t%15,wave=cyc>3&&cyc<5.4,tongue=cyc>7.4&&cyc<9.2,shy=cyc>11.2&&cyc<13.6;
+  const bob=shy?Math.floor(t*7)%2:Math.round(Math.sin(t*1.8)*0.6),blink=!tongue&&!shy&&(t%3.3)<0.12,tw=(t%4.1)<0.25?1:0;
+  const X=CX-17*S,Y=Math.round(VH*0.68)-58*S+(cut?15:0),P=(x,y,w,h,c)=>rect(b,X+x*S,Y+y*S,w*S,h*S,c);
+  const look=G&&G.p&&scene==='play'?clamp(Math.round((G.p.x-G.cx-VW/2)/90),-1,1):0;
+  /* üstünde durduğu yaprak tepesi */
+  for(let i=0;i<60;i++){const w=Math.round(Math.sqrt(i/60)*75*S);rect(b,CX-w,Y+55*S+i,w*2,1,i<1?'#c87030':i<10?'#8a4424':i<26?'#6e341c':'#562816');}rect(b,CX-75*S,Y+55*S+60,150*S,VH,'#562816');
+  /* kuyruk */
+  const sw=Math.sin(t*2.2)*2.5;for(let i=0;i<15;i++){const k=i/14,x=25+Math.sin(k*2.4)*9+sw*k,w=Math.round(4+Math.sin(k*Math.PI)*7);P(Math.round(x-w/2)-1,46-Math.round(k*22),w+2,3,HK);}
+  for(let i=0;i<15;i++){const k=i/14,x=25+Math.sin(k*2.4)*9+sw*k,w=Math.round(4+Math.sin(k*Math.PI)*7);P(Math.round(x-w/2),46-Math.round(k*22),w,2,k>0.7?'#fff0e0':'#f07a1a');}
+  /* bacaklar + botlar */
+  P(10,44,6,12,HK);P(18,44,6,12,HK);P(11,44,4,8,'#4a5a8a');P(19,44,4,8,'#4a5a8a');P(9,51,7,5,HK);P(18,51,7,5,HK);P(10,52,5,3,'#8a4a2a');P(19,52,5,3,'#8a4a2a');P(10,52,5,1,'#c08850');P(19,52,5,1,'#c08850');
+  const b0=bob>0?1:0;
+  /* gövde: bol yeşil kapüşonlu */
+  P(7,28+b0,20,18-b0,HK);P(8,29+b0,18,16-b0,'#3aa86a');P(8,29+b0,3,16-b0,'#5ac88a');P(8,43,18,2,'#24704a');P(12,37,10,5,'#2e8a58');P(12,37,10,1,'#24704a');P(14,30+b0,1,5,'#e8f0e8');P(19,30+b0,1,4,'#e8f0e8');
+  /* kollar */
+  const arm=(x,y,h)=>{P(x,y,5,h,HK);P(x+1,y+1,3,h-2,'#3aa86a');};
+  const sag=()=>{if(wave){const wx=Math.round(Math.sin(t*11)*2);arm(27,22,10);P(27+wx,16,6,7,HK);P(28+wx,17,4,5,'#ffd8b8');}else if(!shy){arm(26,30+b0,12);P(27,41+b0,3,3,'#ffd8b8');}};
+  if(!shy){arm(3,30+b0,12);P(4,41+b0,3,3,'#ffd8b8');}sag();
+  /* baş */
+  const h=(x,y,w,hh,c)=>P(x,y+bob,w,hh,c);
+  h(5,2+tw,8,9,HK);h(21,2,8,9,HK);h(6,3+tw,6,8,'#ff7a1a');h(22,3,6,8,'#ff7a1a');h(8,5+tw,3,5,'#fff0e0');h(23,5,3,5,'#fff0e0');h(6,3+tw,2,2,'#fff6e8');h(26,3,2,2,'#fff6e8');
+  h(4,8,26,22,HK);h(5,9,24,20,'#e8601a');h(6,9,22,5,'#ff7a1a');h(9,9,8,2,'#ffa050');
+  h(8,14,18,13,'#ffd8b8');h(9,27,16,1,'#f0b898');
+  h(8,13,18,2,'#ff7a1a');h(8,15,5,2,'#ff7a1a');h(15,15,3,2,'#ff7a1a');h(21,15,5,2,'#ff7a1a');h(5,14,3,17,'#ff7a1a');h(26,14,3,17,'#ff7a1a');h(5,14,1,15,'#ffa050');
+  const E='#3a2a1a',eye=x=>{h(x,18,4,5,E);h(x+1+(look>0?1:0)-(look<0?1:0),20,2,2,'#4ab07a');h(x+(look>0?2:0),18,2,2,'#ffffff');};
+  const gul=x=>{h(x,20,1,1,E);h(x+1,19,2,1,E);h(x+3,20,1,1,E);};
+  if(shy){gul(10);gul(20);}else if(blink){h(10,21,4,1,E);h(20,21,4,1,E);}else{eye(10);if(tongue)gul(20);else eye(20);}
+  b.globalAlpha=shy?0.9:0.5;h(8,23,3,2,'#ff7a9a');h(23,23,3,2,'#ff7a9a');b.globalAlpha=1;
+  if(tongue){h(15,23,4,1,'#6a1a2a');h(16,24,3,3,'#ff6a8a');h(17,24,1,2,'#d84a6a');}else if(shy||wave){h(15,23,4,2,'#8a2a3a');h(16,24,2,1,'#ff8a9a');}else{h(15,24,1,1,'#c8604a');h(16,25,2,1,'#c8604a');h(18,24,1,1,'#c8604a');}
+  if(shy){P(5,24+bob,5,9,HK);P(6,28+bob,3,5,'#3aa86a');P(6,25+bob,3,4,'#ffd8b8');P(24,24+bob,5,9,HK);P(25,28+bob,3,5,'#3aa86a');P(25,25+bob,3,4,'#ffd8b8');}
+  if(tongue&&cyc<8.6)pxText(b,'BLEH',X+33*S,Y+17*S,'#fff0e0',S);if(wave)pxText(b,'SELAM',X+36*S,Y+9*S,'#fff0e0',S);if(shy)pxText(b,'HI HI',X+34*S,Y+(15+bob)*S,'#fff0e0',S);
 }
 function neonLife(cx){const t=menuT;
-  /* Turunç Abla: pencereden bize bakar, ara sıra dil çıkarır */
-  {const W=VW+520;const wx=Math.round(((260-cx*0.3)%W+W)%W-140),wy=Math.round(VH*0.30);if(wx>-80&&wx<VW+20)drawAbla(wx,wy,t);}
   /* projektörler */
   for(let k=0;k<2;k++){const bx=((k*300+180-cx*0.08)%600+600)%600-60,by=VH;const a=-Math.PI/2+Math.sin(t*0.4+k*2)*0.5;b.globalAlpha=0.07;b.fillStyle=k?'#00f0ff':'#ff7ac8';
     b.beginPath();b.moveTo(bx,by);b.lineTo(bx+Math.cos(a-0.06)*VH*1.4,by+Math.sin(a-0.06)*VH*1.4);b.lineTo(bx+Math.cos(a+0.06)*VH*1.4,by+Math.sin(a+0.06)*VH*1.4);b.fill();b.globalAlpha=1;}
@@ -4730,10 +4727,10 @@ $('reqSend').onclick=()=>{SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
- {v:'2.6',d:'22.12.2026',t:'Turunç Ormanı',i:['🦊 Turunç Abla\'nın kendi dünyası: 3 bölümlük Turunç Ormanı','🍂 Ağaç evler, düşen yapraklar, yürüyen kestaneler','🎵 Yeni şarkı, sonsuz modda ve atölyede yeni tema']},
+ {v:'2.6',d:'22.12.2026',t:'Turunç Ormanı',i:['🦊 Turunç Abla\'nın kendi dünyası: 3 bölümlük Turunç Ormanı','😛 Arka planda durup seni izliyor: el sallar, göz kırpar, dil çıkarır','🎵 Yeni şarkı, sonsuz modda ve atölyede yeni tema']},
  {v:'2.5',d:'22.12.2026',t:'Uygulama kendini güncelliyor',i:['⟳ Ayarlar > GÜNCELLE artık uygulamanın yeni sürümünü de indirip kuruyor','📲 Yeni uygulama sürümü çıkınca açılışta haber veriyor','🚫 Küfür filtresi: küfürlü ad, bölüm ve istek gönderilemez, listede görünmez','ℹ️ v2.5 uygulamasını bir kez elle kurmak gerekiyor']},
  {v:'2.4',d:'22.12.2026',t:'İstek kutusu',i:['💡 Ana ekranda İSTEK: oyuna ne eklensin istiyorsan yaz, gönder','🛠 İstekler düzenli okunur; yapılanlar listede ✓ YAPILDI olarak görünür']},
- {v:'2.3',d:'22.12.2026',t:'Turunç Abla',i:['🦊 Neon Şehir’de pencereden bakan yeni karakter: Turunç Abla','😛 Ara sıra göz kırpıp dil çıkarıyor']},
+ {v:'2.3',d:'22.12.2026',t:'Turunç Abla',i:['🦊 Yeni arka plan karakteri: Turunç Abla','😛 Ara sıra göz kırpıp dil çıkarıyor']},
  {v:'2.2',d:'22.12.2026',t:'Yeni dünya: Android Şehri',i:['🤖 12. dünya: karlı Android Şehri, 6 yeni bölüm','🛡 Yeni boss: MUHAFIZ PROTOTİPİ','🎵 Yeni şarkı ve hikâye ara sahneleri']},
  {v:'2.1',d:'22.12.2026',t:'Renkli dash',i:['⏱ YAPILANLAR ve Atölye bölümlerinde dash artık Zaman Çipi: zaman yavaşlar, gökkuşağı izler']},
  {v:'2.0',d:'22.12.2026',t:'Topluluk: YAPILANLAR',i:['⚡ Biri bölüm yayınlayınca tüm telefonlarda anında YENİ BÖLÜM bildirimi','🌍 YAPILANLAR: oyuncuların yaptığı bölümleri oyna, kimin yaptığı altta yazar','🌍 Atölyede YAYINLA: bitirdiğin bölümü tek tuşla herkese gönder (hesap gerekmez)','📜 Ana ekranda yama notları']},
