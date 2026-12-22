@@ -115,6 +115,49 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface public void update() { runOnUiThread(() -> checkUpdate(true)); }
         @JavascriptInterface public String build() { return String.valueOf(loadedBuild); }
+        @JavascriptInterface public boolean canPublish() { return BuildConfig.COMM_TOKEN.length() > 10; }
+        @JavascriptInterface public String repo() { return BuildConfig.COMM_REPO; }
+        @JavascriptInterface public void publish(String title, String body) { publishLevel(title, body); }
+    }
+
+    private static String jstr(String v) {
+        StringBuilder o = new StringBuilder("\"");
+        for (char ch : v.toCharArray()) {
+            if (ch == '"' || ch == '\\') o.append('\\').append(ch);
+            else if (ch == '\n') o.append("\\n");
+            else if (ch < 32) o.append(' ');
+            else o.append(ch);
+        }
+        return o.append('"').toString();
+    }
+
+    /** Atölye bölümünü topluluk reposuna issue olarak gönderir. */
+    private void publishLevel(String title, String body) {
+        if (BuildConfig.COMM_TOKEN.length() <= 10) { js2("__kiviPub", "notoken"); return; }
+        new Thread(() -> {
+            String st = "err";
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL("https://api.github.com/repos/" + BuildConfig.COMM_REPO + "/issues").openConnection();
+                c.setRequestMethod("POST");
+                c.setDoOutput(true);
+                c.setConnectTimeout(8000);
+                c.setReadTimeout(15000);
+                c.setRequestProperty("Authorization", "Bearer " + BuildConfig.COMM_TOKEN);
+                c.setRequestProperty("Accept", "application/vnd.github+json");
+                c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                String json = "{\"title\":" + jstr(title) + ",\"body\":" + jstr(body) + "}";
+                c.getOutputStream().write(json.getBytes(StandardCharsets.UTF_8));
+                int code = c.getResponseCode();
+                st = code == 201 ? "ok" : ("err" + code);
+                c.disconnect();
+            } catch (Exception ignored) {
+            }
+            js2("__kiviPub", st);
+        }).start();
+    }
+
+    private void js2(String fn, String status) {
+        runOnUiThread(() -> web.evaluateJavascript("window." + fn + "&&window." + fn + "('" + status + "')", null));
     }
 
     private void js(String status) {

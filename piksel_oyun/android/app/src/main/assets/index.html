@@ -1,4 +1,4 @@
-<!doctype html><!--KIVI_BUILD:1797935645-->
+<!doctype html><!--KIVI_BUILD:1797936751-->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -30,6 +30,17 @@ body.full #c{box-shadow:none}
 .edrow .btn.small{padding:4px 7px;font-size:11px;min-height:0}
 .edt{display:flex;align-items:center;gap:3px}.edt canvas{width:16px;height:16px;image-rendering:pixelated}.edt.sel{outline:2px solid #ffd23a;background:#4a3a8a}
 .edlab{color:#ffd23a;font-size:11px;min-width:84px}
+.pnote{font:inherit;font-size:11px;color:#fff6c0;background:rgba(20,16,40,.85);border:2px solid #000;box-shadow:0 0 0 2px #5a4a9a;padding:4px 10px;cursor:pointer;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pnote b{color:#4affb0}.pnote .nw{background:#e8364a;color:#fff;padding:0 4px;margin-right:6px}
+#s-notes{justify-content:flex-start;padding-top:14px}#s-notes h2{margin:0}
+#notesList{width:min(94vw,640px);overflow-y:auto;flex:1;text-align:left;display:flex;flex-direction:column;gap:8px;touch-action:pan-y;padding:4px}
+.pn{background:#1a1630;border:2px solid #000;box-shadow:0 0 0 2px #2c2459;padding:8px 10px}.pn h3{margin:0 0 4px;font-size:13px;color:#ffd23a}.pn h3 span{color:#8a84b8;font-size:10px;margin-left:6px}
+.pn ul{margin:0;padding-left:16px;font-size:11px;line-height:1.5}
+#s-comm{justify-content:flex-start;padding-top:14px;overflow:hidden}#s-comm h2{margin:0}.csub{margin:0;font-size:11px;opacity:.75}
+#commList{display:grid;align-content:start;grid-auto-rows:min-content;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px;width:min(96vw,900px);overflow-y:auto;padding:4px 4px 40px;flex:1;touch-action:pan-y}
+.ccard{background:#1a1630;border:2px solid #000;box-shadow:0 0 0 2px #2c2459;padding:8px;text-align:left;display:flex;flex-direction:column;gap:3px}
+.ccard .cn{font-size:14px;color:#fff}.ccard .ci{font-size:10px;opacity:.75}.ccard .cby{font-size:11px;color:#ffd23a;border-top:1px dashed #3a3460;padding-top:3px;margin-top:2px}
+.crow{display:flex;gap:4px;margin-top:4px}.crow .btn{flex:1}.cmsg{grid-column:1/-1;opacity:.8;font-size:12px}
 #edTools{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;max-width:100%;padding-bottom:2px;scrollbar-width:thin}#edTools .btn{flex:0 0 auto}
 .screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:14px;text-align:center;
   padding:calc(var(--sat) + 14px) calc(var(--sar) + 16px) calc(var(--sab) + 14px) calc(var(--sal) + 16px);overflow:auto}
@@ -172,12 +183,13 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
 <section class="screen" id="s-title">
   <div class="logo">KIVI</div>
   <div class="sub">ve Kayıp Yıldızlar</div>
+  <button class="pnote" id="tNotes"></button>
   <div class="row" style="margin-top:10px">
     <button class="btn primary" id="tPlay">OYNA</button>
     <button class="btn" id="tLevels">BÖLÜMLER</button>
     <button class="btn gold" id="tShop">◆ DÜKKÂN</button>
   </div>
-  <div class="row"><button class="btn endb" id="tEndless">∞ SONSUZ MACERA</button><button class="btn endb" id="tEdit" style="background:#2a8a5a">🛠 BÖLÜM ATÖLYESİ</button></div>
+  <div class="row"><button class="btn endb" id="tEndless">∞ SONSUZ MACERA</button><button class="btn endb" id="tEdit" style="background:#2a8a5a">🛠 BÖLÜM ATÖLYESİ</button><button class="btn endb" id="tComm" style="background:#2a5aa8">🌍 YAPILANLAR</button></div>
   <div class="tot" id="tWallet"></div>
   <div class="row">
     <button class="btn small" id="tMusic">MÜZİK: AÇIK</button>
@@ -244,8 +256,18 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
 
 <section class="screen" id="s-edit">
   <div class="edrow"><button class="btn small" id="edBack">◀ ÇIK</button><button class="btn small" id="edTheme"></button><button class="btn small" id="edMinus">−</button><span id="edWid" class="edlab"></span><button class="btn small" id="edPlus">+</button>
-  <button class="btn small" id="edCode">⧉ KOD PAYLAŞ</button><button class="btn small" id="edLoad">⤓ KOD YÜKLE</button><button class="btn small" id="edClear">🗑 TEMİZLE</button><button class="btn primary small" id="edPlay">▶ OYNA</button></div>
+  <button class="btn small" id="edCode">⧉ KOD PAYLAŞ</button><button class="btn small" id="edLoad">⤓ KOD YÜKLE</button><button class="btn small" id="edClear">🗑 TEMİZLE</button><button class="btn small" id="edPub" style="background:#2a5aa8">🌍 YAYINLA</button><button class="btn primary small" id="edPlay">▶ OYNA</button></div>
   <div class="edrow" id="edTools"></div>
+</section>
+<section class="screen" id="s-comm">
+  <h2>🌍 YAPILANLAR</h2><p class="csub">Oyuncuların Bölüm Atölyesi'nde yapıp yayınladığı bölümler</p>
+  <div class="row"><button class="btn small" id="commBack">◀ GERİ</button><button class="btn small" id="commRef">⟳ YENİLE</button><button class="btn small" id="commNick">✎ ADIM</button></div>
+  <div id="commList"></div>
+</section>
+<section class="screen" id="s-notes">
+  <h2>📜 YAMA NOTLARI</h2>
+  <div id="notesList"></div>
+  <div class="row"><button class="btn primary" id="notesBack">◀ GERİ</button></div>
 </section>
 <section class="screen" id="s-admin">
   <div class="panel">
@@ -3610,7 +3632,7 @@ function frame(now){
 }
 
 /* ================= ARAYÜZ ================= */
-const screens=['s-edit','s-title','s-story','s-levels','s-pause','s-done','s-opts','s-keys','s-tedit','s-shop','s-endmenu','s-end','s-admin'];
+const screens=['s-notes','s-comm','s-edit','s-title','s-story','s-levels','s-pause','s-done','s-opts','s-keys','s-tedit','s-shop','s-endmenu','s-end','s-admin'];
 function show(id){for(const s of screens)$(s).classList.toggle('on',s===id);document.querySelectorAll('.kf').forEach(e=>e.classList.remove('kf'));
   const on=id?$(id):null;if(on){const pr=on.querySelector('.btn.primary:not([disabled]),.card:not(.locked),.btn');if(pr&&!isTouch)try{pr.focus({preventScroll:true});}catch(e){}}else if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
 function setPlaying(v){document.body.classList.toggle('playing',v);$('hud').classList.toggle('on',v);}
@@ -3641,7 +3663,7 @@ function startLevel(i){
   scene='play';paused=false;acc=0;inp.jp=inp.dp=false;hudCache='';hintCur=null;$('hint').classList.remove('on');
   updateCamera(0,true);show(null);setPlaying(true);levelCard(i);setSong(LEVELS[i].boss?6:THEMES[g.theme].song);
 }
-function restartLevel(){if(G&&G.i===-2){edPlay();return;}if(G&&G.i===-1){startEndless(ERUN.daily);return;}if(G)startLevel(G.i);}
+function restartLevel(){if(G&&G.i===-2&&EDLAST){const e=EDLAST;edPlayRows(e.rows,e.th,e.src,e.name,e.by);EDLAST.num=e.num;return;}if(G&&G.i===-1){startEndless(ERUN.daily);return;}if(G)startLevel(G.i);}
 function hideBossbar(){$('bossbar').classList.remove('on');$('hKab').classList.remove('on');}
 function pauseGame(){if(scene!=='play'||!G||G.done)return;paused=true;setHint('');show('s-pause');setPlaying(false);$('hud').classList.add('on');}
 function resumeGame(){if(scene!=='play')return;paused=false;inp.jp=inp.dp=false;show(null);setPlaying(true);}
@@ -3696,7 +3718,7 @@ const GATE={d1:90};
 function gateOK(i){const g=GATE[LEVELS[i].id];return !g||(funOn()&&!LEVELS[i].boss)||totalStars()>=g;}
 function gateMsg(i){return 'GÖLGE DİYARI İÇİN '+GATE[LEVELS[i].id]+' ★ LAZIM (SENDE '+totalStars()+')';}
 function goLevel(i){if(!gateOK(i)){goLevels();toast(gateMsg(i));return;}const key=LEVELS[i].story;if(key&&STORY[key]&&!save.seen[key]){startStory(key,()=>{save.seen[key]=true;writeSave();startLevel(i);});}else startLevel(i);}
-function goTitle(){hideBossbar();G=null;scene='title';paused=false;menuTheme=0;setPlaying(false);setHint('');show('s-title');setSong(0);shopInit();$('tWallet').textContent='◆ '+wallet()+'   ★ '+totalStars()+'/'+(LEVELS.length*3);}
+function goTitle(){try{notesUI();}catch(e){}hideBossbar();G=null;scene='title';paused=false;menuTheme=0;setPlaying(false);setHint('');show('s-title');setSong(0);shopInit();$('tWallet').textContent='◆ '+wallet()+'   ★ '+totalStars()+'/'+(LEVELS.length*3);}
 function goLevels(){hideBossbar();G=null;scene='levels';paused=false;menuTheme=0;setPlaying(false);setHint('');buildGrid();show('s-levels');setSong(0);}
 function buildGrid(){
   const gEl=$('lvGrid');gEl.innerHTML='';
@@ -3755,7 +3777,7 @@ $('s-story').addEventListener('click',e=>{if(e.target.closest('button'))return;s
 $('pauseBtn').onclick=()=>{SFX.ui();pauseGame();};
 $('pResume').onclick=()=>{SFX.ui();resumeGame();};
 $('pRestart').onclick=()=>{SFX.ui();restartLevel();};
-$('pLevels').onclick=()=>{SFX.ui();if(G&&G.i===-2){edOpen();return;}goLevels();};
+$('pLevels').onclick=()=>{SFX.ui();if(G&&G.i===-2){EDSRC==='comm'?commOpen():edOpen();return;}goLevels();};
 $('dRetry').onclick=()=>{SFX.ui();restartLevel();};
 $('dLevels').onclick=()=>{SFX.ui();goLevels();};
 $('dNext').onclick=nextPressed;
@@ -4315,42 +4337,102 @@ function edCellAt(cx0,cy0){const{ez,y0,cr}=edGeom();const bx=(cx0-cr.left)/cr.wi
 function edPaint(tx,ty){const k=ED.tool;if(k==='pan')return;const cur=ED.rows[ty][tx];if(cur===k)return;
   if(k==='*'&&edCount('*')>=3){if(!ED.warn){toast('EN FAZLA 3 YILDIZ');ED.warn=1;setTimeout(()=>ED&&(ED.warn=0),1500);}return;}
   if(k==='P'||k==='F'){for(const r of ED.rows)for(let i=0;i<r.length;i++)if(r[i]===k)r[i]='.';}
-  ED.rows[ty][tx]=k;ED.dirty=true;ED.changed=true;if(Math.random()<0.5)tone(600+ty*20,0.03,'square',0.02);}
+  ED.rows[ty][tx]=k;ED.dirty=true;ED.changed=true;ED.ok=false;if(Math.random()<0.5)tone(600+ty*20,0.03,'square',0.02);}
 function edPointer(e,type){if(scene!=='edit'||!ED)return;const h=edCellAt(e.clientX,e.clientY);
   if(type==='down'){ED.down=true;ED.px=e.clientX;ED.pcx=ED.cx;if(h&&ED.tool!=='pan')edPaint(h[0],h[1]);}
   else if(type==='move'){if(h){ED.hx=h[0];ED.hy=h[1];}else ED.hx=-1;if(ED.down){if(ED.tool==='pan'){const{ez,cr}=edGeom();ED.cx=ED.pcx-(e.clientX-ED.px)/cr.width*VW/ez;}else if(h)edPaint(h[0],h[1]);}}
   else{ED.down=false;if(ED.changed){ED.changed=false;edSave();}}}
 function edResize(d){let W=edW();const nW=clamp(W+d,30,300);if(nW===W)return;
   for(let y=0;y<ROWS;y++){const r=ED.rows[y];if(nW>W){for(let i=W;i<nW;i++)r.push(y>=12?'#':'.');}else r.length=nW;}
-  if(!edCount('F'))ED.rows[11][nW-4]='F';if(!edCount('P'))ED.rows[11][2]='P';ED.dirty=true;edSave();edUI();}
+  ED.ok=false;if(!edCount('F'))ED.rows[11][nW-4]='F';if(!edCount('P'))ED.rows[11][2]='P';ED.dirty=true;edSave();edUI();}
 /* kod: tema|satırlar (RLE) → base64 */
 function edEncode(){const s=ED.rows.map(r=>r.join('').replace(/(.)\1{2,}/g,m=>m[0]+m.length)).join('/');return 'KIVI1-'+btoa(unescape(encodeURIComponent(ED.th+'|'+s)));}
 function edDecode(code){code=(code||'').trim().replace(/\s+/g,'');const m=code.match(/KIVI1-([A-Za-z0-9+/=]+)/);if(!m)return null;
   try{const s=decodeURIComponent(escape(atob(m[1])));const[th,body]=s.split('|');const rows=body.split('/').map(r=>{let o='';for(let i=0;i<r.length;i++){const c=r[i];let j=i+1,n='';while(j<r.length&&/[0-9]/.test(r[j]))n+=r[j++];o+=n?c.repeat(+n):c;i=j-1;}return o.split('');});
     if(rows.length!==ROWS)return null;const W=rows[0].length;if(W<20||W>300||rows.some(r=>r.length!==W))return null;
     const ok=new Set(EDTOOLS.map(t=>t[0]));for(const r of rows)for(const c of r)if(!ok.has(c))return null;return{th:clamp(th|0,0,THEMES.length-1),rows};}catch(e){return null;}}
-function edPlay(){if(edCount('P')!==1||edCount('F')!==1){toast('BAŞLANGIÇ VE BAYRAK GEREKLİ');return;}edSave();
+function edPlay(){if(edCount('P')!==1||edCount('F')!==1){toast('BAŞLANGIÇ VE BAYRAK GEREKLİ');return;}edSave();edPlayRows(ED.rows,ED.th,'ed');}
+function edPlayOld(){
   EDLV={id:'ATOLYE',name:'Atölye Bölümü',theme:ED.th,line:'Kendi tasarımın! Bayrağa ulaş.',signs:[],chunks:[ED.rows.map(r=>r.join(''))]};
   ensureAudio();const g=buildLevel(-2);g.static=renderStatic(g);g.p=newPlayer(g);g.rec=null;G=g;makeBG(g.theme);makeTileSprites(g.theme);
   scene='play';paused=false;acc=0;inp.jp=inp.dp=false;hudCache='';hintCur=null;$('hint').classList.remove('on');updateCamera(0,true);show(null);setPlaying(true);
   $('cardK').textContent='BÖLÜM ATÖLYESİ';$('cardN').textContent=EDLV.name;$('cardL').textContent=EDLV.line;setSong(THEMES[g.theme].song);}
 function edWin(){if(G.done)return;G.done=true;G.doneT=0;G.flag.lit=0.01;SFX.win();vib(60);const st=G.starsGot.filter(Boolean).length;
-  setTimeout(()=>{toast('TAMAMLANDI ✓ '+fmtTime(G?G.time:0)+' · ★'+st+' · ✖'+(G?G.deaths:0));edOpen();},1300);}
+  const src=EDSRC,num=EDLAST&&EDLAST.num;if(src==='ed'&&ED)ED.ok=true;if(src==='comm'&&num){save.commDone=save.commDone||{};save.commDone[num]=1;writeSave();}
+  setTimeout(()=>{toast('TAMAMLANDI ✓ '+fmtTime(G?G.time:0)+' · ★'+st+' · ✖'+(G?G.deaths:0)+(src==='ed'?' · ARTIK YAYINLAYABİLİRSİN':''));src==='comm'?commOpen():edOpen();},1300);}
 
 $('tEdit').onclick=()=>{SFX.ui();ensureAudio();edOpen();};
 $('edBack').onclick=()=>{SFX.ui();edSave();goTitle();};
-$('edTheme').onclick=()=>{SFX.ui();ED.th=(ED.th+1)%THEMES.length;ED.dirty=true;makeBG(ED.th);edSave();edUI();setSong(THEMES[ED.th].song);};
+$('edTheme').onclick=()=>{SFX.ui();ED.th=(ED.th+1)%THEMES.length;ED.dirty=true;ED.ok=false;makeBG(ED.th);edSave();edUI();setSong(THEMES[ED.th].song);};
 $('edMinus').onclick=()=>{SFX.ui();edResize(-10);};$('edPlus').onclick=()=>{SFX.ui();edResize(10);};
 $('edPlay').onclick=()=>{SFX.ui();edPlay();};
-$('edClear').onclick=()=>{SFX.ui();if(!confirm('Bölüm temizlensin mi?'))return;ED.rows=edBlank(edW());ED.cx=0;ED.dirty=true;edSave();};
+$('edClear').onclick=()=>{SFX.ui();if(!confirm('Bölüm temizlensin mi?'))return;ED.rows=edBlank(edW());ED.cx=0;ED.dirty=true;ED.ok=false;edSave();};
 $('edCode').onclick=()=>{SFX.ui();const c=edEncode();try{navigator.clipboard&&navigator.clipboard.writeText(c).then(()=>toast('KOD KOPYALANDI ✓ ARKADAŞINA GÖNDER'),()=>{});}catch(e){}prompt('Bölüm kodun (kopyala, arkadaşına gönder):',c);};
-$('edLoad').onclick=()=>{SFX.ui();const c=prompt('Bölüm kodunu yapıştır:','');if(!c)return;const d=edDecode(c);if(!d){toast('KOD GEÇERSİZ');return;}ED.th=d.th;ED.rows=d.rows;ED.cx=0;ED.dirty=true;makeBG(ED.th);edSave();edUI();toast('BÖLÜM YÜKLENDİ ✓');};
+$('edLoad').onclick=()=>{SFX.ui();const c=prompt('Bölüm kodunu yapıştır:','');if(!c)return;const d=edDecode(c);if(!d){toast('KOD GEÇERSİZ');return;}ED.th=d.th;ED.rows=d.rows;ED.cx=0;ED.dirty=true;ED.ok=false;makeBG(ED.th);edSave();edUI();toast('BÖLÜM YÜKLENDİ ✓');};
 cvs.addEventListener('pointerdown',e=>{if(scene==='edit'){e.preventDefault();try{cvs.setPointerCapture(e.pointerId);}catch(_){}edPointer(e,'down');}});
 cvs.addEventListener('pointermove',e=>{if(scene==='edit')edPointer(e,'move');});
 cvs.addEventListener('pointerup',e=>{if(scene==='edit')edPointer(e,'up');});
 cvs.addEventListener('pointercancel',e=>{if(scene==='edit')edPointer(e,'up');});
 cvs.addEventListener('wheel',e=>{if(scene==='edit'&&ED){ED.cx+=(e.deltaY+e.deltaX)*0.6;e.preventDefault();}},{passive:false});
 window.addEventListener('keydown',e=>{if(scene!=='edit'||!ED)return;if(e.code==='ArrowRight'||e.code==='KeyD')ED.cx+=48;if(e.code==='ArrowLeft'||e.code==='KeyA')ED.cx-=48;});
+
+/* ================= YAPILANLAR (topluluk bölümleri) ================= */
+const COMM_REPO_DEF='osman57baran/kivi-bolumler';
+function commRepo(){try{if(window.KiviApp&&KiviApp.repo)return KiviApp.repo()||COMM_REPO_DEF;}catch(e){}return COMM_REPO_DEF;}
+let EDSRC='ed',EDLAST=null,COMM=[];
+function clean(s,n){return String(s||'').replace(/[\r\n\t<>`]/g,' ').replace(/\s+/g,' ').trim().slice(0,n);}
+function edPlayRows(rows,th,src,name,by){EDSRC=src;EDLAST={rows,th,src,name,by};
+  EDLV={id:'ATOLYE',name:name||'Atölye Bölümü',theme:th,line:by?'Yapan: '+by:'Kendi tasarımın! Bayrağa ulaş.',signs:[],chunks:[rows.map(r=>r.join(''))]};
+  ensureAudio();const g=buildLevel(-2);g.static=renderStatic(g);g.p=newPlayer(g);g.rec=null;G=g;makeBG(g.theme);makeTileSprites(g.theme);
+  scene='play';paused=false;acc=0;inp.jp=inp.dp=false;hudCache='';hintCur=null;$('hint').classList.remove('on');updateCamera(0,true);show(null);setPlaying(true);
+  $('cardK').textContent=src==='comm'?'🌍 YAPILANLAR':'BÖLÜM ATÖLYESİ';$('cardN').textContent=EDLV.name;$('cardL').textContent=EDLV.line;setSong(THEMES[g.theme].song);}
+function commOpen(){hideBossbar();G=null;scene='comm';paused=false;menuTheme=9;setPlaying(false);setHint('');show('s-comm');setSong(0);
+  if(!COMM.length)commLoad();else commRender();}
+async function commLoad(){const L=$('commList');L.innerHTML='<p class="cmsg">YÜKLENİYOR...</p>';
+  try{const r=await fetch('https://api.github.com/repos/'+commRepo()+'/issues?state=open&per_page=80&t='+Date.now(),{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
+    if(r.status===404){L.innerHTML='<p class="cmsg">TOPLULUK DEPOSU HENÜZ KURULMADI.</p>';return;}
+    if(!r.ok){L.innerHTML='<p class="cmsg">LİSTE ALINAMADI ('+r.status+'). BİRAZ SONRA DENE.</p>';return;}
+    const js=await r.json();COMM=[];
+    for(const it of js){if(it.pull_request)continue;const bd=it.body||'';const m=bd.match(/KIVI1-[A-Za-z0-9+/=]+/);if(!m)continue;const d=edDecode(m[0]);if(!d)continue;
+      const nm=(bd.match(/^ad: (.*)$/m)||[])[1],by=(bd.match(/^yapan: (.*)$/m)||[])[1];
+      COMM.push({n:clean(nm||it.title,28),by:clean(by||'?',20),d,code:m[0],date:(it.created_at||'').slice(0,10),num:it.number});}
+    commRender();}catch(e){L.innerHTML='<p class="cmsg">İNTERNETE BAĞLANILAMADI.</p>';}}
+function commRender(){const L=$('commList');L.innerHTML='';if(!COMM.length){L.innerHTML='<p class="cmsg">HENÜZ BÖLÜM YOK. İLK SEN YAP! (BÖLÜM ATÖLYESİ → 🌍 YAYINLA)</p>';return;}
+  const done=save.commDone||{};
+  for(const c of COMM){const el=document.createElement('div');el.className='ccard w'+c.d.th;
+    el.innerHTML=`<div class="cn">${done[c.num]?'✓ ':''}${c.n}</div><div class="ci">${WNAME[c.d.th]} · ${c.d.rows[0].length} kare · ${edCountRows(c.d.rows,'*')}★</div><div class="cby">Yapan: <b>${c.by}</b> · ${c.date}</div>`;
+    const bp=document.createElement('button');bp.className='btn small primary';bp.textContent='▶ OYNA';bp.onclick=()=>{SFX.ui();edPlayRows(c.d.rows.map(r=>r.slice()),c.d.th,'comm',c.n,c.by);EDLAST.num=c.num;};
+    const be=document.createElement('button');be.className='btn small';be.textContent='🛠 ATÖLYEDE AÇ';be.onclick=()=>{SFX.ui();if(!ED)edOpen();ED.th=c.d.th;ED.rows=c.d.rows.map(r=>r.slice());ED.cx=0;ED.dirty=true;ED.ok=false;edSave();edOpen();toast('KOPYASI ATÖLYEDE AÇILDI');};
+    const row=document.createElement('div');row.className='crow';row.append(bp,be);el.appendChild(row);L.appendChild(el);}}
+function edCountRows(rows,ch){let n=0;for(const r of rows)for(const c of r)if(c===ch)n++;return n;}
+function edPublish(){if(edCount('P')!==1||edCount('F')!==1){toast('BAŞLANGIÇ VE BAYRAK GEREKLİ');return;}
+  if(!ED.ok){toast('ÖNCE BÖLÜMÜNÜ ▶ OYNA İLE BİTİR, SONRA YAYINLA');return;}
+  if(!(window.KiviApp&&KiviApp.publish)){toast('YAYINLAMA SADECE ANDROID UYGULAMADA');return;}
+  try{if(KiviApp.canPublish&&!KiviApp.canPublish()){toast('YAYINLAMA HENÜZ AÇILMADI (ANAHTAR YOK)');return;}}catch(e){}
+  let nick=save.nick;if(!nick){nick=clean(prompt('Adın ne? (Bölümün altında "Yapan" olarak yazacak)','')||'',20);if(!nick)return;save.nick=nick;writeSave();}
+  const name=clean(prompt('Bölümüne bir ad ver:',ED.name||'')||'',28);if(!name)return;ED.name=name;
+  const code=edEncode();const body='Kıvı Atölye bölümü\nad: '+name+'\nyapan: '+nick+'\ntema: '+WNAME[ED.th]+'\nkod: '+code+'\n';
+  toast('GÖNDERİLİYOR...');KiviApp.publish('🎮 '+name+' — '+nick,body);}
+window.__kiviPub=st=>{if(st==='ok'){toast('YAYINLANDI ✓ HERKES "YAPILANLAR"DA GÖREBİLİR');COMM=[];}else if(st==='notoken')toast('YAYINLAMA HENÜZ AÇILMADI');else toast('GÖNDERİLEMEDİ ('+st+') · İNTERNETİ KONTROL ET');};
+$('tComm').onclick=()=>{SFX.ui();ensureAudio();commOpen();};
+$('commBack').onclick=()=>{SFX.ui();goTitle();};
+$('commRef').onclick=()=>{SFX.ui();COMM=[];commLoad();};
+$('edPub').onclick=()=>{SFX.ui();edPublish();};
+$('commNick').onclick=()=>{SFX.ui();const n=clean(prompt('Adın:',save.nick||'')||'',20);if(n){save.nick=n;writeSave();toast('ADIN: '+n);}};
+
+/* ================= YAMA NOTLARI (en yeni en üstte) ================= */
+const PATCH=[
+ {v:'2.0',d:'22.12.2026',t:'Topluluk: YAPILANLAR',i:['🌍 YAPILANLAR: oyuncuların yaptığı bölümleri oyna, kimin yaptığı altta yazar','🌍 Atölyede YAYINLA: bitirdiğin bölümü herkese gönder','📜 Ana ekranda yama notları']},
+ {v:'1.9',d:'22.12.2026',t:'Bölüm Atölyesi',i:['🛠 Kendi bölümünü tasarla: 22 araç, 11 tema, 300 kareye kadar','⧉ Bölüm kodu ile paylaş / yükle','🕶 Neon Şehir’e özel siber kostüm']},
+ {v:'1.8',d:'22.12.2026',t:'Neon Şehir yenilendi',i:['🤖 Yeni boss: DEMİR KOLOS','⏱ Zaman Çipi: Neon Şehir’de dash zamanı yavaşlatır','🏨 Oteller, kapsül otel, hologramlar, sokak karakterleri','⟳ Ayarlara GÜNCELLE butonu']},
+ {v:'1.6',d:'22.12.2026',t:'İki yeni dünya',i:['🌃 Neon Şehir ve 🧪 Test Laboratuvarı (portallar!)','🎉 Ayarlara eğlence modu']},
+];
+function notesUI(){const L=PATCH[0];const seen=save.seenNote===L.v;$('tNotes').innerHTML=(seen?'':'<span class="nw">YENİ</span>')+'📜 SON GÜNCELLEME v'+L.v+': <b>'+L.t+'</b> — '+L.i[0].replace(/^\S+\s/,'')+' ▸';}
+function notesOpen(){save.seenNote=PATCH[0].v;writeSave();notesUI();const box=$('notesList');box.innerHTML='';
+  for(const n of PATCH){const el=document.createElement('div');el.className='pn';el.innerHTML='<h3>v'+n.v+' · '+n.t+'<span>'+n.d+'</span></h3><ul>'+n.i.map(x=>'<li>'+x+'</li>').join('')+'</ul>';box.appendChild(el);}
+  show('s-notes');}
+$('tNotes').onclick=()=>{SFX.ui();notesOpen();};
+$('notesBack').onclick=()=>{SFX.ui();goTitle();};
 
 window.__kivi={LEVELS,levelRows,buildLevel,startLevel,startStory,storyAdvance,get G(){return G;},setG(g){G=g;},inp,KB,step,DT,get scene(){return scene;},save:()=>save,goTitle,completeLevel:()=>completeLevel(),
   back(){
@@ -4359,7 +4441,7 @@ window.__kivi={LEVELS,levelRows,buildLevel,startLevel,startStory,storyAdvance,ge
     if(scene==='play'){if(paused)resumeGame();else if(G&&!G.done)pauseGame();return 'ok';}
     if(scene==='story'){storySkip();return 'ok';}
     if(scene==='levels'){goTitle();return 'ok';}
-    if(scene==='edit'){goTitle();return 'ok';}
+    if(scene==='edit'||scene==='comm'){goTitle();return 'ok';}
     goLevels();return 'ok';}};
 
 function boot(data){
