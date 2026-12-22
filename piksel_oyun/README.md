@@ -1,6 +1,6 @@
 # Kıvı ve Kayıp Yıldızlar
 
-9 dünya, 63 bölümlük (9 boss dövüşü; Lav Dağı, Buz Diyarı, Bulut Krallığı + KÂBUS modu, sonsuz mod, bölgeye özel canavarlar, KÂBUS sonrası admin paneli), hikâyeli piksel platform oyunu (tek HTML dosyası + Android WebView kabuğu).
+11 dünya, 77 bölümlük (11 boss dövüşü; Lav Dağı, Buz Diyarı, Bulut Krallığı, Neon Şehir, Test Laboratuvarı (portallar) + KÂBUS modu, sonsuz mod, bölgeye özel canavarlar, KÂBUS sonrası admin paneli), hikâyeli piksel platform oyunu (tek HTML dosyası + Android WebView kabuğu).
 
 - Oyun kaynağı: `src/game.html`
 - Derleme: `python3 build.py` → `dist/index.html` ve `android/app/src/main/assets/index.html`
