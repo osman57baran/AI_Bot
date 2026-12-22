@@ -110,6 +110,7 @@ body.touch #hint{bottom:auto;top:calc(var(--sat) + 54px)}
 #card .ln{font-size:clamp(13px,2.8vmin,17px);color:var(--gold);margin-top:6px;text-shadow:2px 2px 0 var(--edge)}
 #touch{position:absolute;inset:0;pointer-events:none;display:none}
 body.touch.playing #touch{display:block}
+body.touch.home:not(.homep) #touch{display:block;z-index:30}body.home #bDash{display:none}
 #stick{position:absolute;left:calc(var(--sal) + 18px);bottom:calc(var(--sab) + 18px);width:132px;height:132px;border-radius:50%;pointer-events:auto;touch-action:none;
   background:radial-gradient(circle,rgba(255,255,255,.08) 0 40%,rgba(255,255,255,.04) 41% 100%);box-shadow:0 0 0 3px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,255,255,.12)}
 #knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,246,224,.22);box-shadow:0 0 0 3px rgba(0,0,0,.45),inset 0 -4px 0 rgba(0,0,0,.25)}
@@ -930,7 +931,7 @@ const NEWLV={
  a4:{name:'Gece Treni',theme:11,line:'Son tren kalkıyor. Muhafız dronları peşinde.',signs:[],chunks:[]},
  a5:{name:'Çatı Kaçışı',theme:11,line:'Çatıdan çatıya. Aşağı bakma.',signs:[],chunks:[]},
  a6:{name:'Uyanış Meydanı',theme:11,line:'Robotlar bir bir uyanıyor. Yıldızlar onların umudu.',signs:[],chunks:[]},
- u1:{name:'Çekim Çizgisi',theme:13,line:'Ortadaki çizgiyi geç: dünya ters döner!',signs:['Ortadaki ÇİZGİYİ geç: çekim döner, tavan zemin olur! (çift zıpla)','Şimdi tavandasın. Geri dönmek için yine çizgiyi geç.'],chunks:[["################################################....................##################################################################################################","################################################....................##################################################################################################","################################################....................##################################################################################################","...................c.c.c.c.c.............T..c.....................................c..cc..............BB............vv....c....................c.c.c.c..*..............",".....................................................................................................BB...............................................................",".............c.......................................................................................BB...............................................................","..........................*..........................................................................BB...............................................................",".....................................................................................................BB...............................................................","...........c.........................................................................BB...................o...........................................................",".....................................................................................BB...............................................................................",".........c...........................................................................BB...............................................................................",".....................................................................................BB................................*..............................................","..P..T..............................................c.c.c.c^^...........K............BB...c.......c.c.c.c....................................^^^^^^^^^^...........F...","################....................##########################################################################..................######################################","################....................##########################################################################..................######################################","################....................##########################################################################..................######################################"]]},
+ u1:{name:'Çekim Çizgisi',theme:13,line:'Ortadaki çizgiyi geç: tepetaklak ol!',signs:['Ortadaki ÇİZGİYİ geç: çekim döner, tavan zemin olur! (çift zıpla)','Şimdi tavandasın. Geri dönmek için yine çizgiyi geç.'],chunks:[["################################################....................##################################################################################################","################################################....................##################################################################################################","################################################....................##################################################################################################","...................c.c.c.c.c.............T..c.....................................c..cc..............BB............vv....c....................c.c.c.c..*..............",".....................................................................................................BB...............................................................",".............c.......................................................................................BB...............................................................","..........................*..........................................................................BB...............................................................",".....................................................................................................BB...............................................................","...........c.........................................................................BB...................o...........................................................",".....................................................................................BB...............................................................................",".........c...........................................................................BB...............................................................................",".....................................................................................BB................................*..............................................","..P..T..............................................c.c.c.c^^...........K............BB...c.......c.c.c.c....................................^^^^^^^^^^...........F...","################....................##########################################################################..................######################################","################....................##########################################################################..................######################################","################....................##########################################################################..................######################################"]]},
  u2:{name:'Ters İstasyon',theme:13,line:'Yukarısı neresi? Aşağısı neresi?',signs:[],chunks:[["####################################..................################################################################....................########################################","####################################..................################################################################....................########################################","####################################..................################################################################....................########################################","..................vv..c..vv.........................................cc.......BB............c.....BB...c.c........K......................................c...vvvvvvv*..........F...",".............................................................................BB..................BB...............................................................................",".............................................*...............................BB..................BB...............................................................................",".............................................................................BB...................................................................................................",".............................................................................BB...................................................................................................",".........c..........................................................BB.............Q.......................................................................c......................","....................................................................BB............................................................................................................","....................................................................BB.........................................................BB.................................................","....................................................................BB........................*................................BB.................................................","..P......................................^^..c..^^........K.........BB.......cc...........................................c....BB...^^...............^^^^^^^...c..................","############..................#########################################################......................#####################################################################","############..................#########################################################......................#####################################################################","############..................#########################################################......................#####################################################################"]]},
  u3:{name:'Yıldız Kapısı',theme:13,line:'İki yüzlü yolun sonu. Başın dönmesin.',signs:[],chunks:[["################################................##############################################################....#######....#####################################....................############","################################................##############################################################XXXX#######XXXX#####################################....................############","################################................##############################################################....#######....#####################################....................############","....................c......................................vv....................cccc.....BB..v......................c.........c.......K.......vvvvvvvvvvvvvvv....................................","..........................................................................................BB......................................................................................................","..........................................................................................BB...............................................................................---....................",".........................f................................................................BB................................................................................*.....................","..........................................................................................BB......................................................................................................","..................................................................................BB..............BB...Q..........................................................................................",".............................................f....................................BB..............BB.................*................................................c...........c...............","..................................................................................BB..............BB.................................................................---.........---..............","..................................................................................BB..............BB..............................................................................................","..P.....................................c...............*...............K.........BB..^..cccc.....BB...........................................^^^c.^^^^c.^^^.................................F...","############................########################................#######################################........................###############################....................############","############................########################................#######################################........................###############################....................############","############................########################................#######################################........................###############################....................############"]]},
  o1:{name:'Kum Yolu',theme:12,line:'Deniz, kum, güneş... Biri seni izliyor.',signs:[],chunks:[]},
@@ -1706,7 +1707,7 @@ const STORY={
   yonetici:{h:'Test Yöneticisi',p:['Laboratuvarın kalbinde tavandan sarkan dev bir yapay zekâ uyandı: Test Yöneticisi!','Lazer tarar, füze atar, kutu yağdırır. Tamir için yere indiğinde tepesine zıpla!']},
   android:{h:'Android Şehri',p:['Test Yöneticisi sustu. Laboratuvarın arka kapısı karlı, bembeyaz bir şehre açıldı.','Sokaklarda göğsünde mavi altıgen ışık taşıyan robotlar sessizce çalışıyordu. Kıvı yaklaşınca biri durdu ve fısıldadı: “Yıldızlar... onları görünce düşünmeye başlıyoruz.”']},
   muhafiz:{h:'Muhafız Prototipi',p:['Meydanda robotlar yıldızların ışığıyla bir bir uyanırken beyaz zırhlı bir dev belirdi: Muhafız Prototipi!','Enerji copuyla saldırır, coplu bumerangını fırlatır. Duvara çarpınca ya da yere sert inince kilitlenir: o an tepesine zıpla!']},
-  uzay:{h:'Uzay İstasyonu',p:['Turunç Abla kumsaldaki eski roketi gösterdi: “Bir yıldız da yukarıya kaçtı!” Kıvı bindi, geri sayım başladı...','İstasyonda çekim makinesi bozulmuştu. Ortadaki parlak çizginin altında aşağı, üstünde yukarı düşülüyordu! Çizgiyi geçince dünya ters döner.']},
+  uzay:{h:'Uzay İstasyonu',p:['Turunç Abla kumsaldaki eski roketi gösterdi: “Bir yıldız da yukarıya kaçtı!” Kıvı bindi, geri sayım başladı...','İstasyonda çekim makinesi bozulmuştu. Ortadaki parlak çizginin altında aşağı, üstünde yukarı düşülüyordu! Çizgiyi geçen tepetaklak oluyordu.']},
   orman:{h:'Turunç Sahili',p:['Muhafız Prototipi diz çöktü; robotlar özgürce gökyüzüne baktı. Şehrin arkasında kar eridi, masmavi bir deniz göründü.','Kumsalda tilki kulaklı biri dil çıkardı: “Ben Turunç Abla! Yıldızları mı arıyorsun? Önce benim parkurumu geç bakalım!”']},
   shadow:{h:'Gölge Diyarı',p:['Turunç Abla güldü: “Helal olsun ufaklık!” Sonra kayalıkların arkasındaki mağarayı gösterdi. Orada kapkara bir kapı vardı: Gölge Diyarı.','Burada gölgeler canlıydı. Kıvı adımını attığı an peşine düştüler. Durmak yok!']},
   king:{h:'Gölge Kral',p:['Ana Yıldız tahtın üstünde parlıyordu... ama taht boş değildi.','“Bu ışık artık benim!” Gölge Kral her saldırıdan sonra yorulur. O an vur!']},
@@ -1909,6 +1910,7 @@ window.addEventListener('keydown',e=>{
     if(e.code==='KeyR'&&!e.repeat&&G&&!G.done){restartLevel();}
     return;
   }
+  if(homeWalk()){if(e.code==='Escape'){if(!e.repeat)homeBack();return;}if(KEYMAP[e.code]){e.preventDefault();return;}}
   menuKey(e);
 },{passive:false});
 window.addEventListener('keyup',e=>{const k=KEYMAP[e.code];if(k!==undefined){KB[k]=0;combine();}});
@@ -1948,10 +1950,10 @@ function pollGamepad(){
   const ax=gp.axes[0]||0,ay=gp.axes[1]||0,bt=i=>!!(gp.buttons[i]&&gp.buttons[i].pressed);
   GP.l=(ax<-0.4||bt(14))?1:0;GP.r=(ax>0.4||bt(15))?1:0;GP.u=(ay<-0.5||bt(12))?1:0;GP.d=(ay>0.5||bt(13))?1:0;
   GP.j=bt(0)?1:0;GP.da=(bt(2)||bt(1)||bt(5)||bt(7))?1:0;const st=bt(9)?1:0;
-  if(GP.j&&!gpPrev.j){inp.jp=true;ensureAudio();if(scene!=='play'||paused)menuActivate();}
+  if(GP.j&&!gpPrev.j){inp.jp=true;ensureAudio();if((scene!=='play'||paused)&&!homeWalk())menuActivate();}
   if(GP.da&&!gpPrev.da)inp.dp=true;
-  if(st&&!gpPrev.st){if(scene==='play'&&!paused&&G&&!G.done)pauseGame();else if(paused)resumeGame();}
-  if(scene!=='play'||paused){if(GP.l&&!gpPrev.l)menuMove(-1);if(GP.r&&!gpPrev.r)menuMove(1);}
+  if(st&&!gpPrev.st){if(scene==='play'&&!paused&&G&&!G.done)pauseGame();else if(paused)resumeGame();else if(scene==='home')homeBack();}
+  if((scene!=='play'||paused)&&!homeWalk()){if(GP.l&&!gpPrev.l)menuMove(-1);if(GP.r&&!gpPrev.r)menuMove(1);}
   gpPrev={j:GP.j,da:GP.da,st,l:GP.l,r:GP.r};combine();
 }
 
@@ -2519,7 +2521,7 @@ function updatePlayer(dt){
   const p=G.p;
   if(p.dead){p.deadT-=dt;if(p.deadT<=0)respawn();return;}
   if(G.done){p.vx*=0.88;p.dashT=0;p.vy=Math.min(p.vy+GRAV*dt,MAXFALL);moveX(p,p.vx*dt);const r=moveY(p,p.vy*dt,true);if(r===1){p.vy=0;p.onGround=true;}scarfStep(p);return;}
-  const ix=(inp.r?1:0)-(inp.l?1:0),iy=(inp.d?1:0)-(inp.u?1:0);
+  const ix=(inp.r?1:0)-(inp.l?1:0),iy=((inp.d?1:0)-(inp.u?1:0))*(G.fl?-1:1);
   if(inp.jp)p.jumpBuf=JBUF;else p.jumpBuf=Math.max(0,p.jumpBuf-dt);
   p.dashCD=Math.max(0,p.dashCD-dt);p.dropT=Math.max(0,p.dropT-dt);p.coyote=Math.max(0,p.coyote-dt);p.wallCoyote=Math.max(0,p.wallCoyote-dt);
   p.sx=approach(p.sx,1,dt*4);p.sy=approach(p.sy,1,dt*4);
@@ -2826,16 +2828,20 @@ function flipWorld(g){const FH=ROWS*TS,m=(o,h)=>{o.y=FH-o.y-h;};g.fl=!g.fl;
   for(const q of g.mons)m(q,q.h);for(const q of g.parts){m(q,q.s||1);q.vy=-q.vy;}for(const q of g.ghosts)m(q,12);
   g.resp.y=FH-g.resp.y-12;const p=g.p;m(p,p.h);p.vy=-p.vy;p.ddy=-p.ddy;p.ride=null;p.onGround=false;p.coyote=0;for(const q of p.scarf||[])q.y=FH-q.y;
   if(g.static&&g.static.alt)g.static=g.static.alt;g.cy=g.H*TS-VH-g.cy;}
+const FLT=0.3;
 function flipCheck(){const g=G,p=g.p;if(!g.flip||p.dead||g.done||p.y+p.h/2>=MIDY)return;
-  flipWorld(g);g.flT=0.34;g.freeze=Math.max(g.freeze,0.2);p.dashT=Math.min(p.dashT,0.06);p.sx=1.25;p.sy=0.8;tone(g.fl?420:640,0.16,'sine',0.07);tone(g.fl?840:320,0.22,'triangle',0.05);vib(20);
+  flipWorld(g);g.flT=FLT;tone(g.fl?420:640,0.16,'sine',0.07);tone(g.fl?840:320,0.22,'triangle',0.05);vib(20);
   burst(p.x+4,p.y+6,14,['#8af0ff','#ffffff','#b08aff'],90,0.4,0);}
-function flipStatic(g){const A=g.static,t0=g.t,n=new Uint8Array(t0.length);for(let y=0;y<g.H;y++)for(let x=0;x<g.W;x++){const v=t0[(g.H-1-y)*g.W+x];n[y*g.W+x]=v===4?5:v===5?4:v;}g.t=n;const B=renderStatic(g);g.t=t0;A.alt=B;B.alt=A;}
+function flipStatic(g){const A=g.static,t0=g.t,n=new Uint8Array(t0.length);for(let y=0;y<g.H;y++)for(let x=0;x<g.W;x++){const v=t0[(g.H-1-y)*g.W+x];n[y*g.W+x]=v===4?5:v===5?4:v;}g.t=n;const B=renderStatic(g);g.t=t0;
+  /* iki yarı da kendi zeminine göre çizilir; iki resim birbirinin tam aynası */
+  const W=g.W*TS,H=g.H*TS,mix=(P,Q)=>{const[c,x]=mk(W,H);x.drawImage(P,0,H/2,W,H/2,0,H/2,W,H/2);x.save();x.translate(0,H);x.scale(1,-1);x.drawImage(Q,0,H/2,W,H/2,0,H/2,W,H/2);x.restore();return c;};
+  const S=mix(A,B),U=mix(B,A);S.alt=U;U.alt=S;g.static=S;}
+/* ters yarıdayken ekranda hep dik duran nesneler */
+function upr(yc,cy,fn){if(!G.fl){fn();return;}b.save();b.translate(0,2*(Math.round(yc)-cy));b.scale(1,-1);fn();b.restore();}
 /* uzak yarıdaki nesneler baş aşağı çizilir */
 function upd(y,cy,fn){if(!G.flip||y+8>=MIDY){fn();return;}b.save();b.translate(0,2*(y-cy)+TS);b.scale(1,-1);fn();b.restore();}
 function drawMidline(cx,cy,t){const Y=MIDY-cy;b.globalAlpha=0.10;rect(b,0,Y-5,VW,10,'#8af0ff');b.globalAlpha=0.2;rect(b,0,Y-2,VW,4,'#8af0ff');b.globalAlpha=0.85;for(let x=-((cx+Math.floor(t*24))%12+12)%12;x<VW;x+=12)rect(b,x,Y,7,1,'#e8fdff');
   b.globalAlpha=0.4;for(let k=0;k<9;k++){const x=((k*53-cx)%(VW+20)+VW+20)%(VW+20)-10,u=(t*0.7+k*0.37)%1,d=6+u*26;b.globalAlpha=0.45*(1-u);for(const q of[-1,1]){const yy=Math.round(Y+q*d);rect(b,x-2,yy-q,2,1,'#8af0ff');rect(b,x,yy,1,1,'#ffffff');rect(b,x+1,yy-q,2,1,'#8af0ff');}}b.globalAlpha=1;}
-function blitGame(){const T=G&&G.flT>0&&scene==='play'?G.flT/0.34:0;if(T<=0){ctx.drawImage(buf,0,0,VW*SC,VH*SC);return;}
-  const k=Math.cos(Math.PI*ease(T)),h=VH*SC;ctx.fillStyle='#05040f';ctx.fillRect(0,0,VW*SC,h);ctx.save();ctx.translate(0,h/2);ctx.scale(1,Math.abs(k)<0.03?0.03:k);ctx.drawImage(buf,0,-h/2,VW*SC,h);ctx.restore();}
 function updateCamera(dt,snap){
   const p=G.p;G.look=approach(G.look,p.face*24,(snap?999:50)*dt||999);
   let tx=p.x+p.w/2-VW/2+G.look,ty=p.y+p.h/2-VH*0.56;
@@ -3634,10 +3640,10 @@ function drawWorld(){
   const vis=(x,m)=>x>cx-(m||32)&&x<cx+VW+(m||32);
   const spr=makeTileSprites(g.theme);
   for(const c of g.crack)if(!c.broken&&vis(c.x*TS))b.drawImage(spr.crack,c.x*TS-cx,c.y*TS-cy);
-  for(const c of g.crumble){if(!vis(c.x*TS))continue;const X=c.x*TS-cx,Y=c.y*TS-cy;
+  for(const c of g.crumble){if(!vis(c.x*TS))continue;const X=c.x*TS-cx,Y=c.y*TS-cy;upd(c.y*TS,cy,()=>{
     if(c.st===0){if(c.fade>0)b.globalAlpha=1-c.fade/0.3;b.drawImage(spr.crumble,X,Y);b.globalAlpha=1;}
     else if(c.st===1){b.drawImage(spr.crumble,X+Math.round(Math.random()*2-1),Y+Math.round(Math.random()*2-1));}
-    else{b.globalAlpha=0.22;for(let i=0;i<16;i+=3){rect(b,X+i,Y,2,1,'#ffffff');rect(b,X+i,Y+15,2,1,'#ffffff');rect(b,X,Y+i,1,2,'#ffffff');rect(b,X+15,Y+i,1,2,'#ffffff');}b.globalAlpha=1;}}
+    else{b.globalAlpha=0.22;for(let i=0;i<16;i+=3){rect(b,X+i,Y,2,1,'#ffffff');rect(b,X+i,Y+15,2,1,'#ffffff');rect(b,X,Y+i,1,2,'#ffffff');rect(b,X+15,Y+i,1,2,'#ffffff');}b.globalAlpha=1;}});}
   for(const m of g.movers){if(!vis(m.x,48))continue;const X=Math.round(m.x)-cx,Y=Math.round(m.y)-cy;
     if(m.ay){b.globalAlpha=0.35;for(let yy=Math.round(m.y0)-cy+8;yy>Y+8;yy-=4)rect(b,X+15,yy,2,2,'#8a8ea8');b.globalAlpha=1;}
     rect(b,X,Y,32,8,HK);rect(b,X+1,Y+1,30,5,T.stone[0]);rect(b,X+1,Y+1,30,1,T.stone[2]);rect(b,X+1,Y+5,30,1,T.stone[1]);
@@ -3661,16 +3667,16 @@ function drawWorld(){
   {const fr=Math.floor(t*20)%4;for(const s of g.saws){if(!vis(s.x0,64))continue;
     if(s.ax||s.ay){b.globalAlpha=0.35;for(let k=-40;k<=40;k+=4)rect(b,Math.round(s.x0+s.ax*k)-cx,Math.round(s.y0+s.ay*k)-cy,1,1,'#c8ccd8');b.globalAlpha=1;}
     b.drawImage(SPR.saw[fr],Math.round(s.x)-cx-9,Math.round(s.y)-cy-9);}}
-  for(const c of g.coins)if(!c.taken&&vis(c.x))drawCoin(c.x-cx,c.y-cy,c,t);
+  for(const c of g.coins)if(!c.taken&&vis(c.x))upr(c.y,cy,()=>drawCoin(c.x-cx,c.y-cy,c,t));
   for(const s of g.stars)if(!s.taken&&vis(s.x)){const X=s.x-cx,Y=s.y-cy+Math.round(Math.sin(t*2.5+s.x)*2);
-    b.globalAlpha=0.16+0.08*Math.sin(t*4);b.fillStyle='#ffd23a';b.beginPath();b.arc(X,Y,10,0,7);b.fill();b.globalAlpha=1;b.drawImage(SPR.star,X-6,Y-6);
+    b.globalAlpha=0.16+0.08*Math.sin(t*4);b.fillStyle='#ffd23a';b.beginPath();b.arc(X,Y,10,0,7);b.fill();b.globalAlpha=1;upr(Y+cy,cy,()=>b.drawImage(SPR.star,X-6,Y-6));
     if(Math.sin(t*3+s.x)>0.9){rect(b,X+5,Y-7,1,3,'#ffffff');rect(b,X+4,Y-6,3,1,'#ffffff');}}
   for(const c of g.crystals){if(!vis(c.x))continue;const X=c.x-cx,Y=c.y-cy+Math.round(Math.sin(t*3+c.x)*1.5);
-    if(c.cd>0){b.globalAlpha=0.3;b.drawImage(SPR.crystal,X-5,Y-6);b.globalAlpha=1;}
-    else{b.globalAlpha=0.2;b.fillStyle='#ff5fd8';b.beginPath();b.arc(X,Y,9,0,7);b.fill();b.globalAlpha=1;b.drawImage(SPR.crystal,X-5,Y-6);}}
+    if(c.cd>0){b.globalAlpha=0.3;upr(Y+cy,cy,()=>b.drawImage(SPR.crystal,X-5,Y-6));b.globalAlpha=1;}
+    else{b.globalAlpha=0.2;b.fillStyle='#ff5fd8';b.beginPath();b.arc(X,Y,9,0,7);b.fill();b.globalAlpha=1;upr(Y+cy,cy,()=>b.drawImage(SPR.crystal,X-5,Y-6));}}
   {const q=mtrait();TN=q.h?q:null;}
   for(const w of g.walkers)if(vis(w.x))upd(w.y-6,cy,()=>drawWalker(Math.round(w.x)-cx,Math.round(w.y)-cy,w,t));
-  for(const f of g.flyers)if(vis(f.x))drawFlyer(Math.round(f.x)-cx,Math.round(f.y)-cy,f,t);
+  for(const f of g.flyers)if(vis(f.x))upr(f.y+5,cy,()=>drawFlyer(Math.round(f.x)-cx,Math.round(f.y)-cy,f,t));
   TN=null;
   drawMons(cx,cy,t);
   drawBoss(cx,cy,t);
@@ -3681,7 +3687,8 @@ function drawWorld(){
   if(!p.dead){
     let pose='idle';if(p.dashT>0)pose='dash';else if(p.sliding)pose='slide';else if(!p.onGround)pose=p.vy<0?'jump':'fall';else if(Math.abs(p.vx)>10)pose='run';
     const f=p.sliding?-p.wall:p.face;
-    drawHero(Math.round(p.x+p.w/2)-cx,Math.round(p.y+p.h)-cy,f,pose,pose==='run'?p.runT:(g.pt||t),p.sx*adm('size'),p.sy*adm('size'),p.canDash?PAL.scarf:'#6a7fb8',p.scarf,cx,cy);
+    const spin=g.flT>0,HX=Math.round(p.x+p.w/2)-cx,HY=Math.round(p.y+p.h)-cy;if(spin){b.save();b.translate(HX,HY-6);b.rotate(Math.PI*ease(g.flT/FLT)*f);b.translate(-HX,6-HY);}
+    drawHero(HX,HY,f,pose,pose==='run'?p.runT:(g.pt||t),p.sx*adm('size'),p.sy*adm('size'),p.canDash?PAL.scarf:'#6a7fb8',spin?null:p.scarf,cx,cy);if(spin)b.restore();
     if(g.flip){const hx=Math.round(p.x+p.w/2)-cx,hy=Math.round(p.y+p.h)-cy-10;b.globalAlpha=0.22;circ(b,hx,hy,7,'#8af0ff');b.globalAlpha=0.9;for(let k=0;k<20;k++){const a=k/20*6.283;rect(b,Math.round(hx+Math.cos(a)*7),Math.round(hy+Math.sin(a)*7),1,1,'#c8f6ff');}rect(b,hx-4,hy-4,2,1,'#ffffff');rect(b,hx-5,hy-3,1,2,'#ffffff');b.globalAlpha=1;}
     if(adm('god')&&Math.floor(t*6)%2){b.globalAlpha=0.35;rect(b,Math.round(p.x)-cx-2,Math.round(p.y)-cy-2,p.w+4,p.h+4,'#ffd23a');b.globalAlpha=1;}
     if(p.airJ>0&&!p.onGround&&p.dashT<=0){b.globalAlpha=0.55+0.25*Math.sin(t*14);rect(b,Math.round(p.x)-cx-2,Math.round(p.y+p.h)-cy+1,p.w+4,1,'#ffe9a8');b.globalAlpha=1;}
@@ -3706,10 +3713,11 @@ function drawWorld(){
     if(vis(g.flag.x,80))light(g.flag.x+8-cx,g.flag.y-24-cy,50,0.7);
     dk.globalCompositeOperation='source-over';b.drawImage(darkCv,0,0);
   }
+  if(g.fl){dk.save();dk.globalCompositeOperation='copy';dk.drawImage(buf,0,0);dk.restore();b.save();b.setTransform(1,0,0,-1,0,VH);b.drawImage(darkCv,0,0);b.restore();} /* ekran hiç dönmez */
   if(g.boss)drawBossFX(cx,cy,t);
   if(g.kupa!=null){const u=Math.min(1,(menuT-g.kupa)/0.7),bo=u<1?0:Math.abs(Math.sin((menuT-g.kupa)*4))*3;drawKupa(Math.round(g.p.x+4)-cx-7,Math.round(lerp(-20,g.p.y-26-cy,u*u)-bo),LEVELS[g.i].boss,g.starsGot,menuT);}
   if(g.chip>0)drawChip(g.chip);
-  drawAmbient(g.theme,cx,cy);
+  drawAmbient(g.theme,cx,g.fl?g.H*TS-VH-cy:cy);
   if(g.flash>0){b.globalAlpha=Math.min(0.6,g.flash);b.fillStyle='#fff6d0';b.fillRect(0,0,VW,VH);b.globalAlpha=1;}
 }
 const amb=[];for(let i=0;i<40;i++)amb.push({x:hsh(i,1,21),y:hsh(i,2,21),ph:hsh(i,3,21)*6,s:0.5+hsh(i,4,21)});
@@ -3914,14 +3922,15 @@ function frame(now){
       if(!paused){acc+=dt*adm('slow');let n=0;while(acc>=DT&&n<14){step(DT);acc-=DT;n++;}if(n>=14)acc=0;}
       drawWorld();updateHud();
     }else if(scene==='edit')drawEditor();else if(scene==='home')drawHome();else drawMenuScene();
-    if(scene==='story'&&CUT.key&&CUT.vw)ctx.drawImage(buf,0,0,CUT.vw,CUT.vh,0,0,VW*SC,VH*SC);else blitGame();
+    if(scene==='story'&&CUT.key&&CUT.vw)ctx.drawImage(buf,0,0,CUT.vw,CUT.vh,0,0,VW*SC,VH*SC);else ctx.drawImage(buf,0,0,VW*SC,VH*SC);
   }catch(err){console.error(err);}
 }
 
 /* ================= ARAYÜZ ================= */
 const screens=['s-home','s-req','s-notes','s-comm','s-edit','s-title','s-story','s-levels','s-pause','s-done','s-opts','s-keys','s-tedit','s-shop','s-endmenu','s-end','s-admin'];
-function show(id){for(const s of screens)$(s).classList.toggle('on',s===id);document.querySelectorAll('.kf').forEach(e=>e.classList.remove('kf'));
+function show(id){document.body.classList.toggle('home',id==='s-home');for(const s of screens)$(s).classList.toggle('on',s===id);document.querySelectorAll('.kf').forEach(e=>e.classList.remove('kf'));
   const on=id?$(id):null;if(on){const pr=on.querySelector('.btn.primary:not([disabled]),.card:not(.locked),.btn');if(pr&&!isTouch)try{pr.focus({preventScroll:true});}catch(e){}}else if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
+const homeWalk=()=>scene==='home'&&!HM.mode;
 function setPlaying(v){document.body.classList.toggle('playing',v);$('hud').classList.toggle('on',v);}
 let toastT=null;function toast(s){const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1300);}
 let hintCur=null;
@@ -4565,8 +4574,8 @@ function updMonX(m,dt){const p=G.p,T=m.t;
     else m.lock=0;return true;}
   return false;}
 function drawMonX(m,X,Y,t,r){
-  if(m.k==='yorunge'){const f=Math.floor(t*8);r(4,-1,8,12,HK);r(2,1,12,8,HK);r(5,0,6,10,'#6a4ac8');r(3,2,10,6,'#6a4ac8');r(4,1,5,2,'#a08af0');r(7,3,6,4,'#ffffff');r(9,3,3,4,'#36c0ff');r(10,4,2,2,HK);
-    for(let k=0;k<14;k++){const a=k/14*6.283+t*3,px2=Math.round(8+Math.cos(a)*12),py2=Math.round(5+Math.sin(a)*4);if(Math.sin(a)>-0.3||Math.abs(Math.cos(a))>0.6)r(px2,py2,2,1,(k+f)%4?'#8af0ff':'#ffffff');}return;}
+  if(m.k==='yorunge'){upr(Y+5,0,()=>{const f=Math.floor(t*8);r(4,-1,8,12,HK);r(2,1,12,8,HK);r(5,0,6,10,'#6a4ac8');r(3,2,10,6,'#6a4ac8');r(4,1,5,2,'#a08af0');r(7,3,6,4,'#ffffff');r(9,3,3,4,'#36c0ff');r(10,4,2,2,HK);
+    for(let k=0;k<14;k++){const a=k/14*6.283+t*3,px2=Math.round(8+Math.cos(a)*12),py2=Math.round(5+Math.sin(a)*4);if(Math.sin(a)>-0.3||Math.abs(Math.cos(a))>0.6)r(px2,py2,2,1,(k+f)%4?'#8af0ff':'#ffffff');}});return;}
   if(m.k==='onarim'){const f=Math.floor(t*30)%2;for(const q of[-2,9]){r(q+(f?0:2),-2,f?7:3,1,'#a8b8c8');r(q+3,-1,1,3,HK);}
     r(1,1,12,8,HK);r(2,2,10,6,'#e8f0f8');r(2,6,10,2,'#a8b8c8');r(7,3,5,3,HK);r(8,4,3,1,m.warn||m.dive?'#ff3a3a':'#4aa8ff');r(3,3,2,2,'#ffb04a');r(5,9,4,m.dive?5:3,HK);r(6,9,2,m.dive?4:2,'#8a98a8');
     if(m.warn&&f){b.globalAlpha=0.35;rect(b,X+5,Y+12,4,54,'#ff5a4a');b.globalAlpha=1;}return;}
@@ -4848,6 +4857,7 @@ $('reqSend').onclick=()=>{SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'3.1',d:'23.12.2026',t:'Akıcı çekim ve evde gezinti (Osman istedi)',i:['🔄 Uzayda çizgiyi geçince artık ekran dönmez, sadece Kıvı takla atıp döner; oyun hiç durmaz','🏠 Evimde joystick veya tuşlarla kendin yürü ve zıpla','🚪 Dolabın ya da yatağın yanında yukarı bas: gardırop açılır, Kıvı uyur']},
  {v:'3.0',d:'23.12.2026',t:'Uzay İstasyonu (ersin istedi)',i:['🚀 Yeni dünya: Uzay İstasyonu, 3 bölüm','🔄 Çekim çizgisi: ekranın ortasını geçince dünya ters döner, tavanda koşarsın','👁 Yeni canavar: Yörünge Gözcüsü, yeni müzik ve hikâye','🛠 Atölyede UZAY temasını seçersen senin bölümünde de çekim döner']},
  {v:'2.9',d:'22.12.2026',t:'Evim güzel evim (Osman istedi)',i:['🏠 Ana ekranda EVİM: kendi odan, dokununca Kıvı içinde gezer','👕 Gardırop: saç, kıyafet, atkı rengi ve 8 şapka','🏆 Yendiğin her boss kupa düşürür, rafta sergilenir (hiç ölmeden yenersen altın)','🛋 Duvar, zemin, yatak, lamba, poster ve evcil dost: ◆ ile döşe']},
  {v:'2.8',d:'22.12.2026',t:'Canavar yenilemesi (VETTEL istedi)',i:['👾 Her bölümün kendi canavarı var: Boynuzlu, Zehirli, Elektrikli, Alevli, Kraliyet...','🚁 Yeni canavarlar: Pike Dronu (Android Şehri), İnci Topçusu (Turunç Sahili)','⏱ Zaman Çipi düzeldi: dash atınca sadece dünya yavaşlar, sen tam hızda kalırsın']},
@@ -4902,10 +4912,11 @@ function drawKupa(X,Y,k,st,t){const n=(st||[]).filter(Boolean).length,A=n>=3?['#
   r(-1,1,16,6,HK);r(0,2,14,4,A[2]);r(2,3,10,2,HK);r(2,-1,10,10,HK);r(3,0,8,7,A[0]);r(3,0,2,7,A[1]);r(4,7,6,1,A[2]);r(5,8,4,4,HK);r(6,8,2,3,A[0]);r(3,11,8,4,HK);r(4,12,6,2,'#5a3a2a');
   const c=KUPAC[k]||'#ffffff';r(5,2,4,3,HK);r(6,2,2,3,c);r(5,3,4,1,c);if(Math.sin(t*2+X*0.13)>0.93){r(11,-2,1,3,'#ffffff');r(10,-1,3,1,'#ffffff');}}
 const HM={x:120,tx:120,face:1,px:150,say:null,sayT:0,mode:null,tab:'hair',zz:false,idle:0,box:[]};
-function homeOpen(){G=null;scene='home';HM.mode=null;HM.zz=false;HM.x=HM.tx=Math.round(VW*0.45);HM.px=HM.x+30;setPlaying(false);setHint('');homeUI();show('s-home');homeSay('Evim güzel evim!');}
+function homeOpen(){G=null;scene='home';HM.mode=null;HM.zz=false;HM.x=HM.tx=Math.round(VW*0.45);HM.px=HM.x+30;HM.y=HM.vy=0;inp.jp=inp.dp=false;setPlaying(false);setHint('');homeUI();show('s-home');if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();homeSay('Evim güzel evim!');}
+function homeUse(){if(HM.x<72){HM.mode='look';HM.tab='hair';SFX.ui();homeUI();}else if(HM.x>VW-86){HM.tx=VW-56;HM.zz=true;SFX.ui();}}
 function homeSay(s){HM.say=s;HM.sayT=2.6;}
 function homeBack(){SFX.ui();if(HM.mode){HM.mode=null;homeUI();}else goTitle();}
-function homeUI(){$('hWallet').textContent='🏠 EVİM · ◆ '+wallet()+' · 🏆 '+kupaSay()+'/'+BOSSLV().length;const P=$('hPanel');P.classList.toggle('on',!!HM.mode);if(!HM.mode)return;
+function homeUI(){$('hWallet').textContent='🏠 EVİM · ◆ '+wallet()+' · 🏆 '+kupaSay()+'/'+BOSSLV().length;const P=$('hPanel');P.classList.toggle('on',!!HM.mode);document.body.classList.toggle('homep',!!HM.mode);if(!HM.mode)return;
   const look=HM.mode==='look',tabs=look?[['hair','SAÇ'],['cloth','KIYAFET'],['pants','KEMER'],['scarf','ATKI'],['hat','ŞAPKA'],['skin','KOSTÜM']]:Object.keys(HOMEI).map(k=>[k,HOMEI[k].n]);
   if(!tabs.some(q=>q[0]===HM.tab))HM.tab=tabs[0][0];const T=$('hTabs'),g=$('hGrid');T.innerHTML='';g.innerHTML='';
   for(const[k,n]of tabs){const e=document.createElement('button');e.className='btn small'+(k===HM.tab?' primary':'');e.textContent=n;e.onclick=()=>{SFX.ui();HM.tab=k;homeUI();};T.appendChild(e);}
@@ -4968,15 +4979,20 @@ function drawHome(){const t=menuT,H=homeS(),fy=VH-60,r=(x,y,w,h,c)=>rect(b,Math.
     else if(Pl===2){r(qx+6,qy-32,3,23,'#8a5e34');for(const d of[-1,1])for(let i=0;i<13;i++){r(qx+7+d*i,qy-34+i*i*0.09,1,4,'#2a9a5a');r(qx+7+d*i*0.7,qy-37+i*0.2,1,3,'#3aba6a');}}
     else for(const[a,h,c]of[[2,14,'#8ad8ff'],[5,24,'#c89aff'],[9,17,'#ff9ae0']]){r(qx+a-1,qy-10-h,5,h+1,HK);r(qx+a,qy-9-h,3,h,c);r(qx+a,qy-9-h,1,h,'#ffffff');}}
   /* kahraman */
-  const dx=HM.tx-HM.x,sp2=70*dt,mv=Math.abs(dx)>1.5;if(mv){HM.x+=clamp(dx,-sp2,sp2);HM.face=dx>0?1:-1;HM.idle=0;}else{HM.idle+=dt;if(!HM.mode&&!HM.zz&&HM.idle>7){HM.idle=0;HM.tx=70+Math.random()*(VW-190);}}
-  const sleep=HM.zz&&!mv,hx=Math.round(HM.x),hy=sleep?by+1:fy+22;const sc=[];for(let i=0;i<5;i++)sc.push({x:hx-HM.face*(2+i*(mv?2.6:0.8)),y:hy-7+i*(mv?0.4:1.2)});
+  {const ix=HM.mode?0:(inp.r?1:0)-(inp.l?1:0),up=!HM.mode&&!!inp.u;
+    if(ix){HM.zz=false;HM.idle=0;HM.tx=clamp(HM.x+ix*8,16,VW-16);}else if(HM.ix)HM.tx=HM.x;HM.ix=ix;
+    if(up&&!HM.up)homeUse();HM.up=up;
+    if(inp.jp&&!HM.mode&&!HM.y){HM.vy=-190;HM.y=-0.01;HM.idle=0;if(HM.zz){HM.zz=false;HM.tx=HM.x;}SFX.jump();}inp.jp=inp.dp=false;
+    if(HM.y<0){HM.vy+=620*dt;HM.y=Math.min(0,HM.y+HM.vy*dt);if(!HM.y)HM.vy=0;}}
+  const dx=HM.tx-HM.x,sp2=(HM.ix?105:70)*dt,mv=Math.abs(dx)>1.5;if(mv){HM.x+=clamp(dx,-sp2,sp2);HM.face=dx>0?1:-1;HM.idle=0;}else{HM.idle+=dt;if(!HM.mode&&!HM.zz&&HM.idle>7){HM.idle=0;HM.tx=70+Math.random()*(VW-190);}}
+  const sleep=HM.zz&&!mv,hx=Math.round(HM.x),hy=sleep?by+1:fy+22+Math.round(HM.y||0);const sc=[];for(let i=0;i<5;i++)sc.push({x:hx-HM.face*(2+i*(mv?2.6:0.8)),y:hy-7+i*(mv?0.4:1.2)});
   /* dost */
   const Pt=H.pet|0;if(Pt){const tx=HM.x-HM.face*24,d=tx-HM.px,pm=Math.abs(d)>6;if(pm)HM.px+=clamp(d,-55*dt,55*dt);const f=pm?(d>0?1:-1):HM.face,X=Math.round(HM.px),Y=fy+24,st=pm?Math.floor(t*9)%2:0;const q=(x,y,w,h,c)=>r(f>0?X+x:X-x-w,Y+y,w,h,c);
     if(Pt===1){q(-7,-8,11,7,HK);q(-6,-7,9,5,'#f0a04a');q(-4,-7,1,3,'#c8702a');q(-1,-7,1,3,'#c8702a');q(2,-12,8,8,HK);q(3,-11,6,6,'#f0a04a');q(3,-13,2,2,HK);q(7,-13,2,2,HK);q(5,-9,1,2,HK);q(8,-9,1,2,HK);q(-9,-12+Math.round(Math.sin(t*4)),2,7,HK);q(-5+st,-2,2,2,HK);q(1-st,-2,2,2,HK);}
     else if(Pt===2){q(-7,-8,14,8,HK);q(-6,-7,9,6,'#7a5030');for(let k=0;k<4;k++)q(-6+k*3,-10+(k%2),2,3,'#c89060');q(3,-6,4,4,'#f0d0a0');q(4,-5,1,1,HK);q(7,-4,1,1,HK);q(-4+st,-1,2,1,'#f0d0a0');q(2-st,-1,2,1,'#f0d0a0');}
     else{const u=Math.round(Math.sin(t*4));q(-5,-14+u,11,9,HK);q(-4,-13+u,9,7,'#e8ecf2');q(-1,-11+u,5,3,HK);q(0,-10+u,1,1,'#00f0ff');q(2,-10+u,1,1,'#00f0ff');q(0,-17+u,1,3,HK);q(-1,-18+u,3,2,'#ff3a5a');q(-2,-4+u,5,2,'#ffb04a');}}
   if(sleep){drawHero(bx+12,by+2,1,'idle',0,1,1,PAL.scarf,null,0,0);r(bx+4,by-2,54,12,HK);r(bx+5,by-1,52,10,['#3d6fd6','#b8d0ff','#3a4a8a'][Bd]);r(bx+5,by-1,52,2,'#ffffff');for(let k=0;k<3;k++){const u=(t*0.5+k/3)%1;b.globalAlpha=1-u;pxText(b,'Z',Math.round(bx+20+u*14+k*2),Math.round(by-16-u*24),'#ffffff',1);b.globalAlpha=1;}}
-  else drawHero(hx,hy,HM.face,mv?'run':'idle',t,1,1,PAL.scarf,sc,0,0);
+  else drawHero(hx,hy,HM.face,HM.y<0?(HM.vy<0?'jump':'fall'):mv?'run':'idle',t,1,1,PAL.scarf,sc,0,0);
   if(HM.sayT>0){HM.sayT-=dt;const w=HM.say.length*4+20;bubble(clamp(hx,Math.round(w/2),VW-Math.round(w/2)),hy-18,HM.say,1);}
 }
 $('tHome').onclick=()=>{SFX.ui();homeOpen();};
