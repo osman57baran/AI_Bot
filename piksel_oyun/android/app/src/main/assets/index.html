@@ -1,4 +1,4 @@
-<!doctype html><!--KIVI_BUILD:1797939953-->
+<!doctype html><!--KIVI_BUILD:1797939996-->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -4336,27 +4336,7 @@ function neonProp(x,tx,ty,px,py){const h=hsh(tx,ty,46);const c=['#ff2a8a','#00f0
   else if(h<0.38){/* antenli kutu */rect(x,px+3,py-7,10,7,'#3a3a52');rect(x,px+4,py-6,8,5,'#22222e');rect(x,px+6,py-5,4,3,'#4a4a62');rect(x,px+11,py-13,1,6,'#4a4a62');rect(x,px+11,py-14,1,1,'#ff3a3a');}
 }
 /* ---- neon hareketli arka plan ---- */
-/* Cankurtaran Deniz: yetişkin, kulesinde nöbette; dürbünle bakar, düdük çalar */
-function drawCankurtaran(X,gy,t){const c=t%12,durbun=c>3&&c<7,duduk=c>8.5&&c<10,r=(x,y,w,h,k)=>rect(b,X+x,gy+y,w,h,k);
-  /* kule */
-  for(let i=0;i<46;i++){const d=Math.round(i*0.16);r(-14-d,-46+i,4,1,HK);r(-13-d,-46+i,2,1,'#d8a468');r(11+d,-46+i,4,1,HK);r(12+d,-46+i,2,1,'#b8824a');}
-  for(let i=0;i<5;i++)r(-16,-38+i*8,32,2,'#b8824a');r(-20,-50,40,5,HK);r(-19,-49,38,3,'#e8b878');r(-19,-49,38,1,'#ffe0a8');
-  /* can simidi + bayrak */
-  circ(b,-9+X,gy-40,5,HK);circ(b,-9+X,gy-40,4,'#ff5a4a');r(-10,-44,2,2,'#ffffff');r(-10,-38,2,2,'#ffffff');circ(b,-9+X,gy-40,1,'#2ab0c8');
-  r(17,-88,2,39,'#e8e0d0');const f=Math.floor(t*4)%2;r(19,-88,12,4,'#ff5a4a');r(19,-84+f,12,4,'#ffd23a');
-  /* bacaklar, şort */
-  r(-5,-68,4,18,HK);r(1,-68,4,18,HK);r(-4,-67,3,16,'#b87a50');r(1,-67,3,16,'#a86a44');r(-5,-51,5,2,'#8a5434');r(1,-51,5,2,'#8a5434');r(-6,-72,12,8,HK);r(-5,-71,10,6,'#c82a2a');r(-5,-71,10,1,'#ffffff');
-  /* gövde: kırmızı cankurtaran mayosu */
-  r(-6,-88,12,17,HK);r(-5,-87,10,16,'#e83a34');r(-5,-87,10,2,'#b87a50');r(-4,-87,2,3,'#e83a34');r(2,-87,2,3,'#e83a34');r(1,-81,3,1,'#ffffff');r(2,-82,1,3,'#ffffff');r(3,-87,2,16,'#c02a2a');
-  /* baş, kısa koyu saç, siperlik */
-  r(-2,-90,4,3,'#a86a44');r(-5,-100,10,11,HK);r(-4,-98,8,8,'#c08458');r(-4,-99,8,3,'#2a1e2a');r(-5,-97,2,6,'#2a1e2a');r(3,-97,2,5,'#2a1e2a');r(-5,-97,12,2,'#ffffff');r(5,-97,3,2,'#c82a2a');
-  if(!durbun){r(0,-94,1,2,HK);r(3,-94,1,2,HK);}r(0,-91,3,1,'#7a3a2a');
-  /* kollar */
-  if(durbun){r(-7,-87,3,7,'#b87a50');r(-6,-88+5,9,3,'#b87a50');r(3,-92,3,9,'#a86a44');r(-1,-95,7,4,HK);r(5,-95,3,4,HK);r(7,-94,1,2,'#8ae0ff');}
-  else{r(-8,-87,3,15,HK);r(-7,-86,2,14,'#b87a50');if(duduk){r(5,-87,3,3,'#a86a44');r(6,-90,2,5,'#a86a44');r(3,-91,3,2,'#ffd23a');pxText(b,'DUUT',X+12,gy-104,'#a02a3a');}else{r(5,-87,3,15,HK);r(5,-86,2,14,'#a86a44');}}
-}
 function ormanLife(cx){const t=menuT;
-  for(const o of[-BGW,0,BGW]){const X=345+o-((Math.round(cx*0.3)%BGW)+BGW)%BGW;if(X>-50&&X<VW+50)drawCankurtaran(X,Math.round(VH*0.68)-2,t);}
   /* denizde parıltı, martılar, sahil topu */
   for(let k=0;k<16;k++){if(Math.sin(t*2.4+k*1.9)<0.2)continue;const x=((hsh(k,2,411)*VW-cx*0.12)%VW+VW)%VW;rect(b,Math.round(x),Math.round(VH*0.46+hsh(k,3,411)*VH*0.16),3,1,'#ffffff');}
   for(let k=0;k<5;k++){const W=VW+60,x=Math.round(((hsh(k,4,411)*W+t*(9+k*2)-cx*0.06)%W+W)%W-30),y=Math.round(VH*0.1+k*9+Math.sin(t+k)*5),f=Math.floor(t*4+k)%2;rect(b,x-4,y-(f?2:0),4,1,'#ffffff');rect(b,x+1,y-(f?2:0),4,1,'#ffffff');rect(b,x-1,y-(f?1:-1),3,1,'#e8eef4');}}
@@ -4761,7 +4741,7 @@ $('reqSend').onclick=()=>{SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
- {v:'2.7',d:'22.12.2026',t:'Yaz geldi: Turunç Sahili',i:['🏖 Turunç Abla\'nın dünyası sahile taşındı: deniz, palmiyeler, şemsiyeler','👒 Turunç Abla yazlık giyindi: çiçekli tişört, şort, hasır şapka','🛟 Kulesinde nöbet tutan cankurtaran Deniz','🦀 Yeni düşman görünümleri: yengeç ve martı']},
+ {v:'2.7',d:'22.12.2026',t:'Yaz geldi: Turunç Sahili',i:['🏖 Turunç Abla\'nın dünyası sahile taşındı: deniz, palmiyeler, şemsiyeler','👒 Turunç Abla yazlık giyindi: çiçekli tişört, şort, hasır şapka','🦀 Yeni düşman görünümleri: yengeç ve martı']},
  {v:'2.6',d:'22.12.2026',t:'Turunç Ormanı',i:['🦊 Turunç Abla\'nın kendi dünyası: 3 bölümlük Turunç Ormanı','😛 Arka planda durup seni izliyor: el sallar, göz kırpar, dil çıkarır','🎵 Yeni şarkı, sonsuz modda ve atölyede yeni tema']},
  {v:'2.5',d:'22.12.2026',t:'Uygulama kendini güncelliyor',i:['⟳ Ayarlar > GÜNCELLE artık uygulamanın yeni sürümünü de indirip kuruyor','📲 Yeni uygulama sürümü çıkınca açılışta haber veriyor','🚫 Küfür filtresi: küfürlü ad, bölüm ve istek gönderilemez, listede görünmez','ℹ️ v2.5 uygulamasını bir kez elle kurmak gerekiyor']},
  {v:'2.4',d:'22.12.2026',t:'İstek kutusu',i:['💡 Ana ekranda İSTEK: oyuna ne eklensin istiyorsan yaz, gönder','🛠 İstekler düzenli okunur; yapılanlar listede ✓ YAPILDI olarak görünür']},
