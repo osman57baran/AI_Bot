@@ -40,8 +40,8 @@ public class MainActivity extends Activity {
     private static final String APK_RAW = "https://raw.githubusercontent.com/osman57baran/AI_Bot/ccr-c2267eed-aletwb/piksel_oyun/apk/";
     private static final String ACT_INSTALL = "com.kivi.yildiz.KURULUM";
     private volatile boolean apkBusy = false;
-    private boolean waitPerm = false;
     private int askedCode = 0;
+    private static long lastGone = 0;
     private android.content.BroadcastReceiver installRx;
     private static final String BASE = "file:///android_asset/index.html";
     private static final Pattern BUILD = Pattern.compile("<!--KIVI_BUILD:(\\d+)-->");
@@ -71,6 +71,18 @@ public class MainActivity extends Activity {
         web.setHorizontalScrollBarEnabled(false);
         web.setHapticFeedbackEnabled(false);
         web.setWebViewClient(new WebViewClient() {
+            // Bellek azalınca Android görüntüleyiciyi kapatabilir: uygulama çökmesin, ekran yeniden kurulsun
+            @Override
+            public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+                long now = android.os.SystemClock.elapsedRealtime();
+                boolean dongu = lastGone > 0 && now - lastGone < 60000;
+                lastGone = now;
+                if (isFinishing() || isDestroyed()) return true;
+                if (dongu) finish(); // üst üste kapanıyorsa döngüye girme
+                else recreate();
+                return true;
+            }
+
             @Override
             public void onPageStarted(WebView v, String url, android.graphics.Bitmap fav) {
                 super.onPageStarted(v, url, fav);
@@ -239,6 +251,20 @@ public class MainActivity extends Activity {
 
     private boolean canInstall() { return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls(); }
 
+    // İzin verilince Android uygulamayı yeniden başlatır; bekleyen kurulum bu yüzden kalıcı tutulur (en çok 10 dk)
+    private void setWait(int code) {
+        askedCode = code > 0 ? code : askedCode;
+        getPreferences(MODE_PRIVATE).edit().putInt("bekleyen", code).putLong("ne_zaman", System.currentTimeMillis()).commit();
+    }
+
+    private boolean waitPerm() {
+        android.content.SharedPreferences p = getPreferences(MODE_PRIVATE);
+        int code = p.getInt("bekleyen", 0);
+        if (code <= BuildConfig.VERSION_CODE) return false;
+        askedCode = code;
+        return System.currentTimeMillis() - p.getLong("ne_zaman", 0) < 600000 && goodApk(code);
+    }
+
     private String apkUrl(String name, boolean api) {
         if (!BuildConfig.APK_BASE.isEmpty()) return BuildConfig.APK_BASE + name + (api ? "?a=1" : "");
         return api ? APK_API + name + "?ref=ccr-c2267eed-aletwb" : APK_RAW + name;
@@ -318,11 +344,11 @@ public class MainActivity extends Activity {
                         .setTitle("Bir kerelik izin gerekli")
                         .setMessage("Açılacak ekranda “Bu kaynaktan izin ver” seçeneğini aç, sonra geri dön. Kurulum kendiliğinden başlar.")
                         .setPositiveButton("AYARI AÇ", (d, w) -> {
-                            waitPerm = true;
+                            setWait(code);
                             try {
                                 startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
                                         android.net.Uri.parse("package:" + getPackageName())));
-                            } catch (Exception e) { waitPerm = false; js("apkerr"); }
+                            } catch (Exception e) { setWait(0); js("apkerr"); }
                         })
                         .setNegativeButton("VAZGEÇ", null)
                         .show();
@@ -477,9 +503,9 @@ public class MainActivity extends Activity {
         web.onResume();
         hideBars();
         if (System.currentTimeMillis() - startMs > 600000) { startMs = System.currentTimeMillis() - 20000; checkApp(false); }
-        if (waitPerm) {
-            waitPerm = false;
-            if (canInstall()) installApk();
+        if (waitPerm()) {
+            // izin henüz yoksa kayıt silinmez: oyuncu sonra verirse kurulum yine sürer
+            if (canInstall()) { setWait(0); installApk(); }
             else Toast.makeText(this, "İzin verilmedi, uygulama güncellenmedi.", Toast.LENGTH_LONG).show();
         }
     }

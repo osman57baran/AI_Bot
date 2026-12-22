@@ -20,8 +20,8 @@ android {
         applicationId = "com.kivi.yildiz"
         minSdk = 24
         targetSdk = 35
-        versionCode = (project.findProperty("kod") as String?)?.toInt() ?: 14
-        versionName = "2.5"
+        versionCode = (project.findProperty("kod") as String?)?.toInt() ?: 15
+        versionName = "2.6"
         // Yalnız emülatör denemesi için: -PapkBase=http://10.0.2.2:8000/
         val apkBase = (project.findProperty("apkBase") as String?) ?: ""
         buildConfigField("String", "APK_BASE", "\"" + apkBase + "\"")
