@@ -20,8 +20,12 @@ android {
         applicationId = "com.kivi.yildiz"
         minSdk = 24
         targetSdk = 35
-        versionCode = 13
-        versionName = "2.1"
+        versionCode = (project.findProperty("kod") as String?)?.toInt() ?: 14
+        versionName = "2.5"
+        // Yalnız emülatör denemesi için: -PapkBase=http://10.0.2.2:8000/
+        val apkBase = (project.findProperty("apkBase") as String?) ?: ""
+        buildConfigField("String", "APK_BASE", "\"" + apkBase + "\"")
+        manifestPlaceholders["duzMetin"] = apkBase.isNotEmpty().toString()
         buildConfigField("String", "COMM_TOKEN", "\"" + (commProps.getProperty("token") ?: "") + "\"")
         buildConfigField("String", "COMM_REPO", "\"" + (commProps.getProperty("repo") ?: "osman57baran/kivi-bolumler") + "\"")
     }

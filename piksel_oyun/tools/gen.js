@@ -100,6 +100,7 @@ const POOLS={
   9:['neonRoof','blink','cannon','flyers','walkers','moverH','saws','updash','gaps','spikes','crumble'],
   10:['portalWall','portalGap','portalUp','blink','cannon','moverU','platforms','saws','springWall','portalWall','portalGap'],
   11:['blink','cannon','flyers','walkers','moverH','moverU','crumble','platforms','saws','spikes','updash','gaps'],
+  12:['stairs','flyers','springWall','moverH','crumble','platforms','updash','walkers','gaps','cannon','moverU'],
 };
 P.portalWall=(r,d,mk,st)=>{const th=ri(r,2,3),pre=ri(r,3,5),post=ri(r,3,5);const W=pre+1+th+post+2;const g=mk(W);const wx=pre+2;
   g.rect(wx,mk.ceil,wx+th-1,11,'#');g.set(pre,11,'p');const qx=wx+th+ri(r,1,2);g.set(qx,11,'q');

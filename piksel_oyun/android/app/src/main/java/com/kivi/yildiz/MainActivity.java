@@ -35,6 +35,14 @@ public class MainActivity extends Activity {
     // GitHub API önbelleksiz (anında) güncel dosyayı verir; olmazsa raw adrese düşülür.
     private static final String API_URL =
             "https://api.github.com/repos/osman57baran/AI_Bot/contents/piksel_oyun/android/app/src/main/assets/index.html?ref=ccr-c2267eed-aletwb";
+    // Uygulamanın kendisi (APK): surum.json {"code":..,"name":".."} + Kivi.apk
+    private static final String APK_API = "https://api.github.com/repos/osman57baran/AI_Bot/contents/piksel_oyun/apk/";
+    private static final String APK_RAW = "https://raw.githubusercontent.com/osman57baran/AI_Bot/ccr-c2267eed-aletwb/piksel_oyun/apk/";
+    private static final String ACT_INSTALL = "com.kivi.yildiz.KURULUM";
+    private volatile boolean apkBusy = false;
+    private boolean waitPerm = false;
+    private int askedCode = 0;
+    private android.content.BroadcastReceiver installRx;
     private static final String BASE = "file:///android_asset/index.html";
     private static final Pattern BUILD = Pattern.compile("<!--KIVI_BUILD:(\\d+)-->");
     private long curBuild = 0;
@@ -78,7 +86,8 @@ public class MainActivity extends Activity {
         startMs = System.currentTimeMillis();
         if (state == null || web.restoreState(state) == null) loadBest();
         else { curBuild = Math.max(buildOf(readAsset()), buildOf(readCache())); loadedBuild = curBuild; }
-        checkUpdate(false);
+        registerInstallRx();
+        checkApp(false);
     }
 
     private File cacheFile() { return new File(getFilesDir(), "game.html"); }
@@ -122,7 +131,8 @@ public class MainActivity extends Activity {
 
     /** Oyundan çağrılır: ayarlar > GÜNCELLE. */
     private class Bridge {
-        @JavascriptInterface public void update() { runOnUiThread(() -> checkUpdate(true)); }
+        @JavascriptInterface public void update() { runOnUiThread(() -> checkApp(true)); }
+        @JavascriptInterface public String ver() { return BuildConfig.VERSION_NAME; }
         @JavascriptInterface public String build() { return String.valueOf(loadedBuild); }
         @JavascriptInterface public boolean canPublish() { return BuildConfig.COMM_TOKEN.length() > 10; }
         @JavascriptInterface public String repo() { return BuildConfig.COMM_REPO; }
@@ -223,6 +233,160 @@ public class MainActivity extends Activity {
         } catch (Exception e) { return null; }
     }
 
+    /* ---------------- uygulamanın kendini güncellemesi ---------------- */
+
+    private File apkFile() { return new File(getCacheDir(), "yeni.apk"); }
+
+    private boolean canInstall() { return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls(); }
+
+    private String apkUrl(String name, boolean api) {
+        if (!BuildConfig.APK_BASE.isEmpty()) return BuildConfig.APK_BASE + name + (api ? "?a=1" : "");
+        return api ? APK_API + name + "?ref=ccr-c2267eed-aletwb" : APK_RAW + name;
+    }
+
+    /** Önce uygulama sürümüne bakar; uygulama güncelse oyun dosyasını kontrol eder. */
+    private void checkApp(boolean manual) {
+        if (apkBusy) { if (manual) js("busy"); return; }
+        apkBusy = true;
+        new Thread(() -> {
+            int code = 0;
+            String name = "";
+            try {
+                String j = fetch(apkUrl("surum.json", true), true);
+                if (j == null) j = fetch(apkUrl("surum.json", false), false);
+                if (j != null) {
+                    org.json.JSONObject o = new org.json.JSONObject(j);
+                    code = o.getInt("code");
+                    name = o.getString("name");
+                }
+            } catch (Exception ignored) {
+            }
+            apkBusy = false;
+            final int c = code;
+            final String n = name;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (c > BuildConfig.VERSION_CODE && manual) { downloadApk(c); return; }
+                if (c > BuildConfig.VERSION_CODE && c != askedCode) {
+                    askedCode = c;
+                    new android.app.AlertDialog.Builder(this)
+                            .setTitle("Yeni sürüm hazır: v" + n)
+                            .setMessage("Uygulama güncellensin mi? Kayıtların silinmez. Kurulum bitince oyunu yeniden aç.")
+                            .setPositiveButton("GÜNCELLE", (d, w) -> downloadApk(c))
+                            .setNegativeButton("SONRA", null)
+                            .show();
+                }
+                checkUpdate(manual);
+            });
+        }).start();
+    }
+
+    private void downloadApk(int code) {
+        if (apkBusy) { js("busy"); return; }
+        apkBusy = true;
+        js("apk");
+        new Thread(() -> {
+            boolean ok = false;
+            for (int i = 0; i < 2 && !ok; i++) {
+                try {
+                    HttpURLConnection c = (HttpURLConnection) new URL(apkUrl("Kivi.apk", i == 0)).openConnection();
+                    c.setConnectTimeout(8000);
+                    c.setReadTimeout(30000);
+                    c.setUseCaches(false);
+                    if (i == 0) c.setRequestProperty("Accept", "application/vnd.github.raw");
+                    if (c.getResponseCode() == 200) {
+                        InputStream in = c.getInputStream();
+                        FileOutputStream fo = new FileOutputStream(apkFile());
+                        byte[] b = new byte[16384];
+                        int n;
+                        while ((n = in.read(b)) > 0) fo.write(b, 0, n);
+                        fo.close();
+                        in.close();
+                        ok = goodApk(code);
+                    }
+                    c.disconnect();
+                } catch (Exception ignored) {
+                }
+            }
+            apkBusy = false;
+            final boolean good = ok;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (!good) { js("err"); return; }
+                if (canInstall()) { installApk(); return; }
+                new android.app.AlertDialog.Builder(this)
+                        .setTitle("Bir kerelik izin gerekli")
+                        .setMessage("Açılacak ekranda “Bu kaynaktan izin ver” seçeneğini aç, sonra geri dön. Kurulum kendiliğinden başlar.")
+                        .setPositiveButton("AYARI AÇ", (d, w) -> {
+                            waitPerm = true;
+                            try {
+                                startActivity(new android.content.Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                        android.net.Uri.parse("package:" + getPackageName())));
+                            } catch (Exception e) { waitPerm = false; js("apkerr"); }
+                        })
+                        .setNegativeButton("VAZGEÇ", null)
+                        .show();
+            });
+        }).start();
+    }
+
+    /** İnen dosya gerçekten bu uygulamanın beklenen sürümü mü? (İmzayı kurulumda Android denetler.) */
+    @SuppressWarnings("deprecation")
+    private boolean goodApk(int code) {
+        android.content.pm.PackageInfo i = getPackageManager().getPackageArchiveInfo(apkFile().getPath(), 0);
+        return i != null && getPackageName().equals(i.packageName) && i.versionCode >= code;
+    }
+
+    private void installApk() {
+        new Thread(() -> {
+            try {
+                android.content.pm.PackageInstaller pi = getPackageManager().getPackageInstaller();
+                android.content.pm.PackageInstaller.SessionParams sp = new android.content.pm.PackageInstaller.SessionParams(
+                        android.content.pm.PackageInstaller.SessionParams.MODE_FULL_INSTALL);
+                sp.setAppPackageName(getPackageName());
+                if (Build.VERSION.SDK_INT >= 31) sp.setRequireUserAction(android.content.pm.PackageInstaller.SessionParams.USER_ACTION_NOT_REQUIRED);
+                int id = pi.createSession(sp);
+                try (android.content.pm.PackageInstaller.Session se = pi.openSession(id)) {
+                    try (InputStream in = new java.io.FileInputStream(apkFile());
+                         java.io.OutputStream out = se.openWrite("kivi", 0, apkFile().length())) {
+                        byte[] b = new byte[16384];
+                        int n;
+                        while ((n = in.read(b)) > 0) out.write(b, 0, n);
+                        se.fsync(out);
+                    }
+                    android.content.Intent it = new android.content.Intent(ACT_INSTALL).setPackage(getPackageName());
+                    int fl = android.app.PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? android.app.PendingIntent.FLAG_MUTABLE : 0);
+                    se.commit(android.app.PendingIntent.getBroadcast(this, id, it, fl).getIntentSender());
+                }
+            } catch (Exception e) {
+                android.util.Log.e("Kivi", "kurulum", e);
+                js("apkerr");
+            }
+        }).start();
+    }
+
+    /** Kurulumun sonucu: Android onay isterse onay ekranını açar. Alıcı dışarıya kapalıdır. */
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
+    @SuppressWarnings("deprecation")
+    private void registerInstallRx() {
+        installRx = new android.content.BroadcastReceiver() {
+            @Override
+            public void onReceive(android.content.Context c, android.content.Intent i) {
+                int st = i.getIntExtra(android.content.pm.PackageInstaller.EXTRA_STATUS, -99);
+                if (st == android.content.pm.PackageInstaller.STATUS_PENDING_USER_ACTION) {
+                    android.content.Intent ask = i.getParcelableExtra(android.content.Intent.EXTRA_INTENT);
+                    try { if (ask != null) startActivity(ask); } catch (Exception e) { js("apkerr"); }
+                } else if (st != android.content.pm.PackageInstaller.STATUS_SUCCESS) {
+                    android.util.Log.w("Kivi", "kurulum " + st + " " + i.getStringExtra(android.content.pm.PackageInstaller.EXTRA_STATUS_MESSAGE));
+                    js(st == android.content.pm.PackageInstaller.STATUS_FAILURE_ABORTED ? "apkiptal" : "apkerr");
+                }
+            }
+        };
+        android.content.IntentFilter f = new android.content.IntentFilter(ACT_INSTALL);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(installRx, f, android.content.Context.RECEIVER_NOT_EXPORTED);
+        else registerReceiver(installRx, f, "com.kivi.yildiz.KURULUM_IZNI", null);
+    }
+
     /** Yeni sürümü indirir. Elle istenirse ya da açılışın ilk saniyelerindeyse hemen uygular. */
     private void checkUpdate(boolean manual) {
         if (manual) {
@@ -312,11 +476,17 @@ public class MainActivity extends Activity {
         super.onResume();
         web.onResume();
         hideBars();
-        if (System.currentTimeMillis() - startMs > 600000) { startMs = System.currentTimeMillis() - 20000; checkUpdate(false); }
+        if (System.currentTimeMillis() - startMs > 600000) { startMs = System.currentTimeMillis() - 20000; checkApp(false); }
+        if (waitPerm) {
+            waitPerm = false;
+            if (canInstall()) installApk();
+            else Toast.makeText(this, "İzin verilmedi, uygulama güncellenmedi.", Toast.LENGTH_LONG).show();
+        }
     }
 
     @Override
     protected void onDestroy() {
+        if (installRx != null) unregisterReceiver(installRx);
         web.destroy();
         super.onDestroy();
     }
