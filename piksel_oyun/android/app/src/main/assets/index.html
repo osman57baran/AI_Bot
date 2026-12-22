@@ -1,4 +1,4 @@
-<!doctype html><!--KIVI_BUILD:1797932901-->
+<!doctype html><!--KIVI_BUILD:1797935404-->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -3156,7 +3156,11 @@ function heroParts(pose,t,blink){
     [-1,-11+bob,4,3,'#ffd9ad'],[0,ey+bob,1,eh,HK],[2,ey+bob,1,eh,HK],[3,-9+bob,1,1,'#ff9a8a'],
   ];
 }
+/* Neon Şehir'e özel siber kostüm (özgün tasarım) */
+const NEONMAP={'#3d6fd6':'#17151f','#2b4fa0':'#0c0a14','#7a4a2a':'#2a2a3e','#3a2a4a':'#23232f','#f39c34':'#1e2a44','#c8701e':'#141c30','#ffc86e':'#00f0ff','#ff9a8a':'#00f0ff'};
+function neonHero(){try{if(scene==='story')return !!(CUT.key&&CUTTH[CUT.key]===9);return scene==='play'&&G&&THEMES[G.theme]&&THEMES[G.theme].style==='neon';}catch(e){return false;}}
 function drawHero(X,Y,f,pose,t,sx,sy,scarfCol,scarf,cx,cy,mono){
+  if(!mono&&neonHero()){drawHeroNeon(X,Y,f,pose,t,sx,sy,scarf,cx,cy);return;}
   const parts=heroParts(pose,t,(t%3.3)<0.12);
   if(mono){for(const q of parts)px(X,Y,f,q[0],q[1],q[2],q[3],mono,sx,sy);return;}
   for(const q of parts)px(X,Y,f,q[0]-1,q[1]-1,q[2]+2,q[3]+2,HK,sx,sy);
@@ -3164,6 +3168,24 @@ function drawHero(X,Y,f,pose,t,sx,sy,scarfCol,scarf,cx,cy,mono){
     for(let i=scarf.length-1;i>=1;i--){const s=scarf[i];rect(b,Math.round(s.x-cx),Math.round(s.y-cy),2,2,i%2?scarfCol:shade(scarfCol));}}
   for(const q of parts)px(X,Y,f,q[0],q[1],q[2],q[3],sk(q[4]),sx,sy);
   const bob=parts[2][1]+7;px(X,Y,f,-3,-8+bob,6,2,scarfCol,sx,sy);px(X,Y,f,-3,-7+bob,6,1,shade(scarfCol),sx,sy);
+}
+function drawHeroNeon(X,Y,f,pose,t,sx,sy,scarf,cx,cy){
+  const parts=heroParts(pose,t,(t%3.3)<0.12);const scarfCol='#ff2a8a';
+  for(const q of parts)px(X,Y,f,q[0]-1,q[1]-1,q[2]+2,q[3]+2,HK,sx,sy);
+  if(scarf&&scarf.length){for(let i=scarf.length-1;i>=1;i--){const s=scarf[i];rect(b,Math.round(s.x-cx)-1,Math.round(s.y-cy)-1,4,4,HK);}
+    for(let i=scarf.length-1;i>=1;i--){const s=scarf[i];rect(b,Math.round(s.x-cx),Math.round(s.y-cy),2,2,i%2?scarfCol:(i%3?'#00f0ff':'#a0105a'));}}
+  for(const q of parts){const c=q[4];px(X,Y,f,q[0],q[1],q[2],q[3],NEONMAP[c]||c,sx,sy);}
+  const bob=parts[2][1]+7;
+  /* ceket: pembe neon dikiş + yaka */
+  px(X,Y,f,-3,-5+bob,6,1,'#ff2a8a',sx,sy);px(X,Y,f,0,-7+bob,1,3,'#ff2a8a',sx,sy);px(X,Y,f,-3,-7+bob,6,1,'#3a3450',sx,sy);
+  /* krom omuz */
+  px(X,Y,f,2,-7+bob,1,2,'#c8ccd8',sx,sy);
+  /* siber vizör */
+  const gl=Math.sin(t*6)>0;px(X,Y,f,-1,-11+bob,5,2,HK,sx,sy);px(X,Y,f,-1,-11+bob,5,1,gl?'#6ef0ff':'#00c8e0',sx,sy);px(X,Y,f,3,-11+bob,1,1,'#ffffff',sx,sy);
+  /* saç: mavi neon perçem */
+  px(X,Y,f,-1,-13+bob,1,2,'#00f0ff',sx,sy);px(X,Y,f,-4,-12+bob,1,1,'#ff2a8a',sx,sy);
+  /* boyun: pembe atkı düğümü */
+  px(X,Y,f,-3,-8+bob,6,2,scarfCol,sx,sy);px(X,Y,f,-3,-7+bob,6,1,'#a0105a',sx,sy);px(X,Y,f,-1,-8+bob,1,1,'#00f0ff',sx,sy);
 }
 function shade(c){if(c==='#e8364a')return '#a8203a';if(c==='#6a7fb8')return '#4a5a88';if(c&&c[0]==='#'&&c.length===7){const v=parseInt(c.slice(1),16);const f=x=>Math.round(x*0.68);return '#'+((f(v>>16&255)<<16)|(f(v>>8&255)<<8)|f(v&255)).toString(16).padStart(6,'0');}return '#555';}
 function drawWalker(X,Y,e,t){
