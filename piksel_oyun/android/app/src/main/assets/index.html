@@ -1,4 +1,4 @@
-<!doctype html><!--KIVI_BUILD:1797938468-->
+<!doctype html><!--KIVI_BUILD:1797938631-->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -32,6 +32,11 @@ body.full #c{box-shadow:none}
 .edlab{color:#ffd23a;font-size:11px;min-width:84px}
 .pnote{font:inherit;font-size:11px;color:#fff6c0;background:rgba(20,16,40,.85);border:2px solid #000;box-shadow:0 0 0 2px #5a4a9a;padding:4px 10px;cursor:pointer;max-width:92vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pnote b{color:#4affb0}.nbadge{background:#e8364a;color:#fff;padding:0 4px;font-size:10px;margin-left:4px}.pnote .nw{background:#e8364a;color:#fff;padding:0 4px;margin-right:6px}
+#s-req{justify-content:flex-start;padding-top:14px}#s-req h2,#s-req p{margin:0}
+#reqText,#reqNick{font:inherit;font-size:13px;color:#fff;background:#1a1630;border:2px solid #000;box-shadow:0 0 0 2px #5a4a9a;padding:8px;-webkit-user-select:text;user-select:text;touch-action:auto;outline:none}
+#reqText{width:min(90vw,620px);resize:none;box-sizing:border-box}#reqNick{width:130px}#reqText:focus,#reqNick:focus{box-shadow:0 0 0 2px #ffd23a}
+#reqList{width:min(94vw,640px);overflow-y:auto;flex:1;min-height:0;text-align:left;display:flex;flex-direction:column;gap:8px;touch-action:pan-y;padding:4px;box-sizing:border-box}
+.rq{background:#1a1630;border:2px solid #000;box-shadow:0 0 0 2px #2c2459;padding:6px 10px;font-size:11px;line-height:1.5;overflow-wrap:anywhere}.rq i{font-style:normal;color:#8a84b8}.rq b{color:#ffd23a}.rq .ok{color:#4affb0}.rq .no{color:#ff8a9a}
 #s-notes{justify-content:flex-start;padding-top:14px}#s-notes h2{margin:0}
 #notesList{width:min(94vw,640px);overflow-y:auto;flex:1;text-align:left;display:flex;flex-direction:column;gap:8px;touch-action:pan-y;padding:4px}
 .pn{background:#1a1630;border:2px solid #000;box-shadow:0 0 0 2px #2c2459;padding:8px 10px}.pn h3{margin:0 0 4px;font-size:13px;color:#ffd23a}.pn h3 span{color:#8a84b8;font-size:10px;margin-left:6px}
@@ -152,6 +157,9 @@ body.tedit #touch .tb,body.tedit #stick{outline:2px dashed rgba(255,210,58,.7);o
 body.tedit #touch .sel{outline:3px solid var(--gold)}
 #s-tedit{pointer-events:none;justify-content:flex-start}
 #s-tedit .tpanel{pointer-events:auto;padding:10px 14px;margin-top:4px}
+@media(max-height:520px){#s-title{gap:9px}#s-title .logo{font-size:42px}#s-title .sub{margin:0}#s-title .row{margin-top:0!important;gap:10px;flex-wrap:nowrap}#s-title .btn{font-size:14px;padding:8px 12px;white-space:nowrap}#s-title .btn.small{font-size:12px}#s-req{gap:8px;padding-top:8px}#s-req h2{font-size:18px}#reqText{padding:6px}#s-req .btn{font-size:14px;padding:8px 14px}}
+@media(max-height:520px) and (max-width:740px){#s-title .btn{font-size:11px;padding:8px 8px;letter-spacing:0}}
+.pnote{flex:0 0 auto}#s-req .csub{opacity:1;background:rgba(20,16,40,.85);padding:3px 8px}#reqList .cmsg{align-self:center;background:rgba(20,16,40,.85);padding:4px 10px;margin:0}
 </style>
 </head>
 <body>
@@ -189,7 +197,7 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
     <button class="btn" id="tLevels">BÖLÜMLER</button>
     <button class="btn gold" id="tShop">◆ DÜKKÂN</button>
   </div>
-  <div class="row"><button class="btn endb" id="tEndless">∞ SONSUZ MACERA</button><button class="btn endb" id="tEdit" style="background:#2a8a5a">🛠 BÖLÜM ATÖLYESİ</button><button class="btn endb" id="tComm" style="background:#2a5aa8">🌍 YAPILANLAR</button></div>
+  <div class="row"><button class="btn endb" id="tEndless">∞ SONSUZ MACERA</button><button class="btn endb" id="tEdit" style="background:#2a8a5a">🛠 BÖLÜM ATÖLYESİ</button><button class="btn endb" id="tComm" style="background:#2a5aa8">🌍 YAPILANLAR</button><button class="btn endb" id="tReq" style="background:#a8522a">💡 İSTEK</button></div>
   <div class="tot" id="tWallet"></div>
   <div class="row">
     <button class="btn small" id="tMusic">MÜZİK: AÇIK</button>
@@ -263,6 +271,13 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
   <h2>🌍 YAPILANLAR</h2><p class="csub">Oyuncuların Bölüm Atölyesi'nde yapıp yayınladığı bölümler</p>
   <div class="row"><button class="btn small" id="commBack">◀ GERİ</button><button class="btn small" id="commRef">⟳ YENİLE</button><button class="btn small" id="commNick">✎ ADIM</button></div>
   <div id="commList"></div>
+</section>
+<section class="screen" id="s-req">
+  <h2>💡 İSTEK KUTUSU</h2>
+  <p class="csub">Oyuna ne eklensin? Bölüm, düşman, boss, mod... Yaz, gönder. İstekler her 6 saatte bir okunur.</p>
+  <textarea id="reqText" maxlength="300" rows="3" placeholder="Örn: Denizaltında geçen, ahtapot bosslu bir dünya olsun"></textarea>
+  <div class="row"><input id="reqNick" maxlength="20" placeholder="Adın" autocomplete="off"><button class="btn primary" id="reqSend">GÖNDER</button><button class="btn" id="reqBack">◀ GERİ</button></div>
+  <div id="reqList"></div>
 </section>
 <section class="screen" id="s-notes">
   <h2>📜 YAMA NOTLARI</h2>
@@ -3756,7 +3771,7 @@ function frame(now){
 }
 
 /* ================= ARAYÜZ ================= */
-const screens=['s-notes','s-comm','s-edit','s-title','s-story','s-levels','s-pause','s-done','s-opts','s-keys','s-tedit','s-shop','s-endmenu','s-end','s-admin'];
+const screens=['s-req','s-notes','s-comm','s-edit','s-title','s-story','s-levels','s-pause','s-done','s-opts','s-keys','s-tedit','s-shop','s-endmenu','s-end','s-admin'];
 function show(id){for(const s of screens)$(s).classList.toggle('on',s===id);document.querySelectorAll('.kf').forEach(e=>e.classList.remove('kf'));
   const on=id?$(id):null;if(on){const pr=on.querySelector('.btn.primary:not([disabled]),.card:not(.locked),.btn');if(pr&&!isTouch)try{pr.focus({preventScroll:true});}catch(e){}}else if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
 function setPlaying(v){document.body.classList.toggle('playing',v);$('hud').classList.toggle('on',v);}
@@ -4571,8 +4586,9 @@ async function edPublish(){if(edCount('P')!==1||edCount('F')!==1){toast('BAŞLAN
   try{if(window.KiviApp&&KiviApp.post){const r=await nativePost(url,body);code0=r.code;txt=r.text;}
     else{const r=await fetch(url,{method:'POST',body});code0=r.status;txt=await r.text();}}catch(e){code0=-1;txt=String(e&&e.message||e);}
   if(code0===200){try{const j=JSON.parse(txt);save.myPub=(save.myPub||[]).concat(j.id).slice(-50);writeSave();}catch(e){}longToast('YAYINLANDI ✓ HERKES "YAPILANLAR"DA GÖREBİLİR');COMM=[];commLoad(true);}
-  else if(code0===-1&&!(window.KiviApp&&KiviApp.post))longToast('GÖNDERİLEMEDİ · UYGULAMAYI v2.0\'A GÜNCELLE (YENİ APK)');
+  else if(code0===-1&&!(window.KiviApp&&KiviApp.post))oldApk();
   else longToast('GÖNDERİLEMEDİ (KOD '+code0+') · BİRAZ SONRA TEKRAR DENE');}
+function oldApk(){alert('Bu telefonda ESKİ UYGULAMA var.\n\nAyarlardaki GÜNCELLE sadece oyunu yeniler, göndermek için yetmez.\n\nKivi.apk v2.1 dosyasını bir kez kurman gerekiyor. Eskisinin üstüne kurulur, kayıtların silinmez.');}
 const HTTPCB={};
 function nativePost(url,body){return new Promise(res=>{const id='h'+Date.now()+Math.floor(Math.random()*1e6);HTTPCB[id]=res;try{KiviApp.post(id,url,body);}catch(e){delete HTTPCB[id];res({code:-1,text:String(e)});return;}
   setTimeout(()=>{if(HTTPCB[id]){delete HTTPCB[id];res({code:0,text:'zaman aşımı'});}},20000);});}
@@ -4597,8 +4613,39 @@ $('commRef').onclick=()=>{SFX.ui();COMM=[];commLoad();};
 $('edPub').onclick=()=>{SFX.ui();edPublish();};
 $('commNick').onclick=()=>{SFX.ui();const n=clean(prompt('Adın:',save.nick||'')||'',20);if(n){save.nick=n;writeSave();toast('ADIN: '+n);}};
 
+/* ================= İSTEK KUTUSU ================= */
+const REQ_TOPIC='kivi-istekler-7k3q9x';
+const REQ_FILE='https://raw.githubusercontent.com/osman57baran/AI_Bot/ccr-c2267eed-aletwb/piksel_oyun/requests.json';
+let REQS=[];
+function reqOpen(){show('s-req');$('reqNick').value=save.nick||'';reqRender();reqLoad();}
+/* requests.json: işlenen isteklerin sonucu {id,by,text,date,status:'yapildi'|'sirada'|'olmadi',note} */
+async function reqLoad(){try{const r=await fetch(REQ_FILE+'?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(Array.isArray(j))REQS=j.slice().reverse();}}catch(e){}reqRender();}
+function reqRender(){const L=$('reqList');L.textContent='';const known=new Set(REQS.map(r=>r.id));
+  const mine=(save.myReq||[]).filter(r=>!known.has(r.id)).slice().reverse().map(r=>Object.assign({status:'yeni'},r));
+  const lab={yeni:['','⏳ GÖNDERİLDİ, OKUNMAYI BEKLİYOR'],sirada:['','🛠 SIRADA'],yapildi:['ok','✓ YAPILDI'],olmadi:['no','✕ YAPILAMADI']};
+  for(const r of mine.concat(REQS).slice(0,40)){const d=document.createElement('div');d.className='rq';const l=lab[r.status]||lab.sirada;
+    const st=document.createElement('span');st.className=l[0];st.textContent=l[1];const by=document.createElement('b');by.textContent=clean(r.by,20)||'?';
+    const tx=document.createElement('div');tx.textContent=clean(r.text,300);const dt=document.createElement('i');dt.textContent=' · '+clean(r.date,10)+' · ';d.append(by,dt,st,tx);
+    if(r.note){const n=document.createElement('i');n.textContent='↳ '+clean(r.note,200);d.append(n);}L.append(d);}
+  if(!L.firstChild){const m=document.createElement('p');m.className='cmsg';m.textContent='HENÜZ İSTEK YOK. İLK SEN YAZ!';L.append(m);}}
+let reqBusy=false;
+async function reqSend(){if(reqBusy)return;const text=clean($('reqText').value,300),nick=clean($('reqNick').value,20);
+  if(text.length<5){toast('NE İSTEDİĞİNİ YAZ');return;}if(!nick){toast('ADINI DA YAZ');return;}
+  const wait=60000-(Date.now()-(save.reqAt||0));if(wait>0&&wait<=60000){toast(Math.ceil(wait/1000)+' SN SONRA TEKRAR GÖNDEREBİLİRSİN');return;}
+  reqBusy=true;$('reqSend').disabled=true;toast('GÖNDERİLİYOR...');save.nick=nick;const url='https://ntfy.sh/'+REQ_TOPIC,body=JSON.stringify({v:1,by:nick,text});let code=0,txt='';
+  try{if(window.KiviApp&&KiviApp.post){const r=await nativePost(url,body);code=r.code;txt=r.text;}else{const r=await fetch(url,{method:'POST',body});code=r.status;txt=await r.text();}}catch(e){code=-1;}
+  reqBusy=false;$('reqSend').disabled=false;
+  if(code===200){let id='y'+Date.now();try{id=JSON.parse(txt).id||id;}catch(e){}save.reqAt=Date.now();save.myReq=(save.myReq||[]).concat({id,by:nick,text,date:new Date().toISOString().slice(0,10)}).slice(-20);writeSave();$('reqText').value='';$('reqText').blur();longToast('İSTEĞİN GÖNDERİLDİ ✓');reqRender();}
+  else if(code===-1&&!(window.KiviApp&&KiviApp.post))oldApk();else longToast('GÖNDERİLEMEDİ (KOD '+code+') · BİRAZ SONRA DENE');}
+/* yazarken oyun tuşları devreye girmesin */
+for(const id of['reqText','reqNick'])for(const ev of['keydown','keyup'])$(id).addEventListener(ev,e=>e.stopPropagation());
+$('tReq').onclick=()=>{SFX.ui();reqOpen();};
+$('reqBack').onclick=()=>{SFX.ui();$('reqText').blur();$('reqNick').blur();goTitle();};
+$('reqSend').onclick=()=>{SFX.ui();reqSend();};
+
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'2.4',d:'22.12.2026',t:'İstek kutusu',i:['💡 Ana ekranda İSTEK: oyuna ne eklensin istiyorsan yaz, gönder','🛠 İstekler düzenli okunur; yapılanlar listede ✓ YAPILDI olarak görünür']},
  {v:'2.3',d:'22.12.2026',t:'Turunç Abla',i:['🦊 Neon Şehir’de pencereden bakan yeni karakter: Turunç Abla','😛 Ara sıra göz kırpıp dil çıkarıyor']},
  {v:'2.2',d:'22.12.2026',t:'Yeni dünya: Android Şehri',i:['🤖 12. dünya: karlı Android Şehri, 6 yeni bölüm','🛡 Yeni boss: MUHAFIZ PROTOTİPİ','🎵 Yeni şarkı ve hikâye ara sahneleri']},
  {v:'2.1',d:'22.12.2026',t:'Renkli dash',i:['⏱ YAPILANLAR ve Atölye bölümlerinde dash artık Zaman Çipi: zaman yavaşlar, gökkuşağı izler']},
