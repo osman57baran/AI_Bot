@@ -1,4 +1,4 @@
-<!doctype html><!--KIVI_BUILD:1797936751-->
+<!doctype html><!--KIVI_BUILD:1797936916-->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -4388,15 +4388,18 @@ function edPlayRows(rows,th,src,name,by){EDSRC=src;EDLAST={rows,th,src,name,by};
   $('cardK').textContent=src==='comm'?'🌍 YAPILANLAR':'BÖLÜM ATÖLYESİ';$('cardN').textContent=EDLV.name;$('cardL').textContent=EDLV.line;setSong(THEMES[g.theme].song);}
 function commOpen(){hideBossbar();G=null;scene='comm';paused=false;menuTheme=9;setPlaying(false);setHint('');show('s-comm');setSong(0);
   if(!COMM.length)commLoad();else commRender();}
-async function commLoad(){const L=$('commList');L.innerHTML='<p class="cmsg">YÜKLENİYOR...</p>';
-  try{const r=await fetch('https://api.github.com/repos/'+commRepo()+'/issues?state=open&per_page=80&t='+Date.now(),{headers:{Accept:'application/vnd.github+json'},cache:'no-store'});
-    if(r.status===404){L.innerHTML='<p class="cmsg">TOPLULUK DEPOSU HENÜZ KURULMADI.</p>';return;}
-    if(!r.ok){L.innerHTML='<p class="cmsg">LİSTE ALINAMADI ('+r.status+'). BİRAZ SONRA DENE.</p>';return;}
-    const js=await r.json();COMM=[];
-    for(const it of js){if(it.pull_request)continue;const bd=it.body||'';const m=bd.match(/KIVI1-[A-Za-z0-9+/=]+/);if(!m)continue;const d=edDecode(m[0]);if(!d)continue;
-      const nm=(bd.match(/^ad: (.*)$/m)||[])[1],by=(bd.match(/^yapan: (.*)$/m)||[])[1];
-      COMM.push({n:clean(nm||it.title,28),by:clean(by||'?',20),d,code:m[0],date:(it.created_at||'').slice(0,10),num:it.number});}
-    commRender();}catch(e){L.innerHTML='<p class="cmsg">İNTERNETE BAĞLANILAMADI.</p>';}}
+const COMM_TOPIC='kivi-bolumler-7k3q9x';
+const COMM_FILE='https://raw.githubusercontent.com/osman57baran/AI_Bot/ccr-c2267eed-aletwb/piksel_oyun/community.json';
+function commAdd(list,seen,o){if(!o||!o.code)return;const d=edDecode(o.code);if(!d)return;const key=o.code;if(seen.has(key))return;seen.add(key);
+  list.push({n:clean(o.n,28)||'İsimsiz',by:clean(o.by,20)||'?',d,code:o.code,date:clean(o.date,10),num:String(o.id||'').slice(0,24)});}
+async function commLoad(){const L=$('commList');L.innerHTML='<p class="cmsg">YÜKLENİYOR...</p>';const list=[],seen=new Set();let ok=0;
+  /* 1) yeni gönderilenler (canlı) */
+  try{const r=await fetch('https://ntfy.sh/'+COMM_TOPIC+'/json?poll=1&since=all',{cache:'no-store'});if(r.ok){ok++;const tx=await r.text();
+      for(const ln of tx.split('\n').reverse()){if(!ln.trim())continue;try{const m=JSON.parse(ln);if(m.event!=='message')continue;const o=JSON.parse(m.message);o.id=m.id;o.date=new Date(m.time*1000).toISOString().slice(0,10);commAdd(list,seen,o);}catch(e){}}}}catch(e){}
+  /* 2) kalıcı arşiv */
+  try{const r=await fetch(COMM_FILE+'?t='+Date.now(),{cache:'no-store'});if(r.ok){ok++;const js=await r.json();for(const o of js.slice().reverse())commAdd(list,seen,o);}}catch(e){}
+  if(!ok){L.innerHTML='<p class="cmsg">İNTERNETE BAĞLANILAMADI.</p>';return;}
+  COMM=list;commRender();}
 function commRender(){const L=$('commList');L.innerHTML='';if(!COMM.length){L.innerHTML='<p class="cmsg">HENÜZ BÖLÜM YOK. İLK SEN YAP! (BÖLÜM ATÖLYESİ → 🌍 YAYINLA)</p>';return;}
   const done=save.commDone||{};
   for(const c of COMM){const el=document.createElement('div');el.className='ccard w'+c.d.th;
@@ -4405,15 +4408,15 @@ function commRender(){const L=$('commList');L.innerHTML='';if(!COMM.length){L.in
     const be=document.createElement('button');be.className='btn small';be.textContent='🛠 ATÖLYEDE AÇ';be.onclick=()=>{SFX.ui();if(!ED)edOpen();ED.th=c.d.th;ED.rows=c.d.rows.map(r=>r.slice());ED.cx=0;ED.dirty=true;ED.ok=false;edSave();edOpen();toast('KOPYASI ATÖLYEDE AÇILDI');};
     const row=document.createElement('div');row.className='crow';row.append(bp,be);el.appendChild(row);L.appendChild(el);}}
 function edCountRows(rows,ch){let n=0;for(const r of rows)for(const c of r)if(c===ch)n++;return n;}
-function edPublish(){if(edCount('P')!==1||edCount('F')!==1){toast('BAŞLANGIÇ VE BAYRAK GEREKLİ');return;}
+async function edPublish(){if(edCount('P')!==1||edCount('F')!==1){toast('BAŞLANGIÇ VE BAYRAK GEREKLİ');return;}
   if(!ED.ok){toast('ÖNCE BÖLÜMÜNÜ ▶ OYNA İLE BİTİR, SONRA YAYINLA');return;}
-  if(!(window.KiviApp&&KiviApp.publish)){toast('YAYINLAMA SADECE ANDROID UYGULAMADA');return;}
-  try{if(KiviApp.canPublish&&!KiviApp.canPublish()){toast('YAYINLAMA HENÜZ AÇILMADI (ANAHTAR YOK)');return;}}catch(e){}
   let nick=save.nick;if(!nick){nick=clean(prompt('Adın ne? (Bölümün altında "Yapan" olarak yazacak)','')||'',20);if(!nick)return;save.nick=nick;writeSave();}
   const name=clean(prompt('Bölümüne bir ad ver:',ED.name||'')||'',28);if(!name)return;ED.name=name;
-  const code=edEncode();const body='Kıvı Atölye bölümü\nad: '+name+'\nyapan: '+nick+'\ntema: '+WNAME[ED.th]+'\nkod: '+code+'\n';
-  toast('GÖNDERİLİYOR...');KiviApp.publish('🎮 '+name+' — '+nick,body);}
-window.__kiviPub=st=>{if(st==='ok'){toast('YAYINLANDI ✓ HERKES "YAPILANLAR"DA GÖREBİLİR');COMM=[];}else if(st==='notoken')toast('YAYINLAMA HENÜZ AÇILMADI');else toast('GÖNDERİLEMEDİ ('+st+') · İNTERNETİ KONTROL ET');};
+  const code=edEncode();if(code.length>3600){toast('BÖLÜM ÇOK BÜYÜK/KARMAŞIK, BİRAZ KÜÇÜLT');return;}
+  toast('GÖNDERİLİYOR...');
+  try{const r=await fetch('https://ntfy.sh/'+COMM_TOPIC,{method:'POST',body:JSON.stringify({v:1,n:name,by:nick,code})});
+    if(r.ok){toast('YAYINLANDI ✓ HERKES "YAPILANLAR"DA GÖREBİLİR');COMM=[];}else toast('GÖNDERİLEMEDİ ('+r.status+')');}
+  catch(e){toast('GÖNDERİLEMEDİ · İNTERNETİ KONTROL ET');}}
 $('tComm').onclick=()=>{SFX.ui();ensureAudio();commOpen();};
 $('commBack').onclick=()=>{SFX.ui();goTitle();};
 $('commRef').onclick=()=>{SFX.ui();COMM=[];commLoad();};
@@ -4422,7 +4425,7 @@ $('commNick').onclick=()=>{SFX.ui();const n=clean(prompt('Adın:',save.nick||'')
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
- {v:'2.0',d:'22.12.2026',t:'Topluluk: YAPILANLAR',i:['🌍 YAPILANLAR: oyuncuların yaptığı bölümleri oyna, kimin yaptığı altta yazar','🌍 Atölyede YAYINLA: bitirdiğin bölümü herkese gönder','📜 Ana ekranda yama notları']},
+ {v:'2.0',d:'22.12.2026',t:'Topluluk: YAPILANLAR',i:['🌍 YAPILANLAR: oyuncuların yaptığı bölümleri oyna, kimin yaptığı altta yazar','🌍 Atölyede YAYINLA: bitirdiğin bölümü tek tuşla herkese gönder (hesap gerekmez)','📜 Ana ekranda yama notları']},
  {v:'1.9',d:'22.12.2026',t:'Bölüm Atölyesi',i:['🛠 Kendi bölümünü tasarla: 22 araç, 11 tema, 300 kareye kadar','⧉ Bölüm kodu ile paylaş / yükle','🕶 Neon Şehir’e özel siber kostüm']},
  {v:'1.8',d:'22.12.2026',t:'Neon Şehir yenilendi',i:['🤖 Yeni boss: DEMİR KOLOS','⏱ Zaman Çipi: Neon Şehir’de dash zamanı yavaşlatır','🏨 Oteller, kapsül otel, hologramlar, sokak karakterleri','⟳ Ayarlara GÜNCELLE butonu']},
  {v:'1.6',d:'22.12.2026',t:'İki yeni dünya',i:['🌃 Neon Şehir ve 🧪 Test Laboratuvarı (portallar!)','🎉 Ayarlara eğlence modu']},
