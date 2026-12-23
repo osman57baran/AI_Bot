@@ -8,8 +8,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0d0b1e">
 <style>
-@font-face{font-family:'Pix';font-weight:400 700;src:url(data:font/woff2;base64,__FONT_LATIN__) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
-@font-face{font-family:'Pix';font-weight:400 700;src:url(data:font/woff2;base64,__FONT_EXT__) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F}
+@font-face{font-family:'Pix';ascent-override:92%;descent-override:28%;line-gap-override:0%;font-weight:400 700;src:url(data:font/woff2;base64,__FONT_LATIN__) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Pix';ascent-override:92%;descent-override:28%;line-gap-override:0%;font-weight:400 700;src:url(data:font/woff2;base64,__FONT_EXT__) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F}
 :root{
   --bg:#0d0b1e;--bg2:#15122b;--panel:#211b44;--panel2:#2c2459;--edge:#0a0816;
   --ink:#fff6e0;--muted:#b3a9d6;--gold:#ffd23a;--gold2:#c98a12;--red:#e8364a;--red2:#9e1f33;
@@ -36,7 +36,7 @@ body.full #c{box-shadow:none}
 #reqText,#reqNick{font:inherit;font-size:13px;color:#fff;background:#1a1630;border:2px solid #000;box-shadow:0 0 0 2px #5a4a9a;padding:8px;-webkit-user-select:text;user-select:text;touch-action:auto;outline:none}
 #reqText{width:min(90vw,620px);resize:none;box-sizing:border-box}#reqNick{width:130px}#reqText:focus,#reqNick:focus{box-shadow:0 0 0 2px #ffd23a}
 #reqList{width:min(94vw,640px);overflow-y:auto;flex:1;min-height:0;text-align:left;display:flex;flex-direction:column;gap:8px;touch-action:pan-y;padding:4px;box-sizing:border-box}
-.rq{background:#1a1630;border:2px solid #000;box-shadow:0 0 0 2px #2c2459;padding:6px 10px;font-size:11px;line-height:1.5;overflow-wrap:anywhere}.rq i{font-style:normal;color:#8a84b8}.rq b{color:#ffd23a}.rq .ok{color:#4affb0}.rq .no{color:#ff8a9a}
+.rq{background:#1a1630;border:2px solid #000;box-shadow:0 0 0 2px #2c2459;padding:6px 10px;font-size:11px;line-height:1.5;overflow-wrap:anywhere}.rq i{font-style:normal;color:#8a84b8}.rq b{color:#ffd23a}.rq .ok{color:#4affb0}.rq .no{color:#ff8a9a}.rq .rsil{display:block;margin:5px 0 1px;font-size:11px;min-height:28px;padding:4px 9px}
 #s-notes{justify-content:flex-start;padding-top:14px}#s-notes h2{margin:0}
 #notesList{width:min(94vw,640px);overflow-y:auto;flex:1;text-align:left;display:flex;flex-direction:column;gap:8px;touch-action:pan-y;padding:4px}
 .pn{background:#1a1630;border:2px solid #000;box-shadow:0 0 0 2px #2c2459;padding:8px 10px}.pn h3{margin:0 0 4px;font-size:13px;color:#ffd23a}.pn h3 span{color:#8a84b8;font-size:10px;margin-left:6px}
@@ -2063,7 +2063,7 @@ function resize(){
   const sc=Math.max(1,Math.floor(Math.min(W/256,H/200)));
   VW=Math.min(Math.floor(W/sc),480);VH=Math.min(Math.floor(H/sc),256);SC=sc;
   cvs.width=VW*sc;cvs.height=VH*sc;cvs.style.width=(VW*sc/dpr)+'px';cvs.style.height=(VH*sc/dpr)+'px';
-  buf.width=VW;buf.height=VH;b=buf.getContext('2d');b.imageSmoothingEnabled=false;
+  buf.width=VW;buf.height=VH;b=buf.getContext('2d');b.imageSmoothingEnabled=false;txBagla();
   darkCv.width=VW;darkCv.height=VH;dk=darkCv.getContext('2d');
   ctx.imageSmoothingEnabled=false;skyCache={};
   document.body.classList.toggle('portrait',innerHeight>innerWidth);
@@ -2072,7 +2072,12 @@ function resize(){
 window.addEventListener('resize',resize);
 function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingEnabled=false;return [c,x];}
 let TN=null;
-function rect(c,x,y,w,h,col){if(TN)col=tint(col);c.fillStyle=col;c.fillRect(x,y,w,h);}
+/* Net yazı: tuvale yazılanlar sıraya alınır, görüntü büyütüldükten sonra tam çözünürlükte çizilir */
+let TXQ=[];
+function txBagla(){b.fillText=(s,x,y)=>{TXQ.push({s,x,y,m:b.getTransform(),f:b.font,al:b.textAlign,bl:b.textBaseline,c:b.fillStyle,a:b.globalAlpha});};}
+function txKapat(x,y,w,h){if(b.globalAlpha<0.5)return;const M=b.getTransform(),X=M.a*x+M.e,Y=M.d*y+M.f,W=M.a*w,H=M.d*h;TXQ=TXQ.filter(q=>{const u=q.m.a*q.x+q.m.c*q.y+q.m.e,v=q.m.b*q.x+q.m.d*q.y+q.m.f+3;return u<X||u>X+W||v<Y||v>Y+H;});}
+function txCiz(k){for(const q of TXQ){const m=q.m;ctx.setTransform(m.a*k,m.b*k,m.c*k,m.d*k,m.e*k,m.f*k);ctx.font=q.f;ctx.textAlign=q.al;ctx.textBaseline=q.bl;ctx.fillStyle=q.c;ctx.globalAlpha=q.a;ctx.fillText(q.s,q.x,q.y);}ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;TXQ=[];}
+function rect(c,x,y,w,h,col){if(TN)col=tint(col);if(c===b&&TXQ.length&&w*h>2500)txKapat(x,y,w,h);c.fillStyle=col;c.fillRect(x,y,w,h);}
 
 function getSky(ti){
   const key=ti+'_'+VH;if(skyCache[key])return skyCache[key];
@@ -4079,7 +4084,7 @@ function frame(now){
       if(!paused){acc+=dt*adm('slow');let n=0;while(acc>=DT&&n<14){step(DT);acc-=DT;n++;}if(n>=14)acc=0;}
       drawWorld();updateHud();
     }else if(scene==='edit')drawEditor();else if(scene==='home')drawHome();else drawMenuScene();
-    if(scene==='story'&&CUT.key&&CUT.vw)ctx.drawImage(buf,0,0,CUT.vw,CUT.vh,0,0,VW*SC,VH*SC);else ctx.drawImage(buf,0,0,VW*SC,VH*SC);
+    if(scene==='story'&&CUT.key&&CUT.vw){ctx.drawImage(buf,0,0,CUT.vw,CUT.vh,0,0,VW*SC,VH*SC);txCiz(VW*SC/CUT.vw);}else{ctx.drawImage(buf,0,0,VW*SC,VH*SC);txCiz(SC);}
   }catch(err){console.error(err);}
 }
 
@@ -5243,29 +5248,36 @@ $('commNick').onclick=()=>{SFX.ui();const n=clean(prompt('Adın:',save.nick||'')
 /* ================= İSTEK KUTUSU ================= */
 const REQ_TOPIC='kivi-istekler-7k3q9x';
 const REQ_FILE='https://raw.githubusercontent.com/osman57baran/AI_Bot/ccr-c2267eed-aletwb/piksel_oyun/requests.json';
-let REQS=[],REQLIVE=[];
+let REQS=[],REQLIVE=[],REQSIL=[];
+/* Silme: istek gizli anahtarın özetiyle (k) gider; silmek için anahtarın kendisi (s) gerekir */
+function ozet(s){let a=0xdeadbeef,c=0x41c6ce57;for(let i=0;i<s.length;i++){const q=s.charCodeAt(i);a=Math.imul(a^q,2654435761);c=Math.imul(c^q,1597334677);}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(c^(c>>>13),3266489909);c=Math.imul(c^(c>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&c)+(a>>>0)).toString(36);}
+const reqSilindi=r=>!!r.k&&REQSIL.some(q=>q.sil===r.id&&ozet(q.s)===r.k);
+async function reqPost(body){const url='https://ntfy.sh/'+REQ_TOPIC;try{if(window.KiviApp&&KiviApp.post){const r=await nativePost(url,body);return[r.code,r.text];}const r=await fetch(url,{method:'POST',body});return[r.status,await r.text()];}catch(e){return[-1,''];}}
+async function reqSil(id,btn){const m=(save.myReq||[]).find(r=>r.id===id);if(!m||!m.s||reqBusy)return;SFX.ui();if(!btn.dataset.emin){btn.dataset.emin=1;btn.textContent='EMİN MİSİN?';return;}
+  reqBusy=true;btn.disabled=true;const[code]=await reqPost(JSON.stringify({v:1,sil:id,s:m.s}));reqBusy=false;if(code!==200){btn.disabled=false;toast('SİLİNEMEDİ · BİRAZ SONRA DENE');return;}
+  REQSIL.push({sil:id,s:m.s});save.myReq=save.myReq.filter(r=>r.id!==id);writeSave();toast('İSTEK SİLİNDİ');reqRender();}
 function reqOpen(){show('s-req');$('reqNick').value=save.nick||'';reqRender();reqLoad();}
 /* requests.json: işlenen isteklerin sonucu {id,by,text,date,status:'yapildi'|'sirada'|'olmadi',note} */
 async function reqLoad(){try{const r=await fetch(REQ_FILE+'?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();if(Array.isArray(j))REQS=j.slice().reverse();}}catch(e){}
-  try{const r=await fetch('https://ntfy.sh/'+REQ_TOPIC+'/json?poll=1&since=all',{cache:'no-store'});if(r.ok){const l=[];for(const ln of (await r.text()).split('\n')){try{const m=JSON.parse(ln);if(m.event!=='message')continue;const o=JSON.parse(m.message);if(clean(o.text,300).length<5)continue;l.push({id:m.id,by:o.by,text:o.text,date:new Date(m.time*1000).toISOString().slice(0,10)});}catch(e){}}REQLIVE=l;}}catch(e){}
+  try{const r=await fetch('https://ntfy.sh/'+REQ_TOPIC+'/json?poll=1&since=all',{cache:'no-store'});if(r.ok){const l=[],sl=[];for(const ln of (await r.text()).split('\n')){try{const m=JSON.parse(ln);if(m.event!=='message')continue;const o=JSON.parse(m.message);if(typeof o.sil==='string'&&typeof o.s==='string'){sl.push({sil:o.sil,s:o.s});continue;}if(clean(o.text,300).length<5)continue;l.push({id:m.id,by:o.by,text:o.text,k:o.k,date:new Date(m.time*1000).toISOString().slice(0,10)});}catch(e){}}REQLIVE=l;REQSIL=sl;}}catch(e){}
   reqRender();}
 function reqRender(){const L=$('reqList');L.textContent='';const known=new Set(REQS.map(r=>r.id));
   const live=new Set(REQLIVE.map(r=>r.id));const mine=(save.myReq||[]).filter(r=>!live.has(r.id)).concat(REQLIVE).filter(r=>!known.has(r.id)&&!kufurlu(r.text)&&!kufurlu(r.by)).reverse().map(r=>Object.assign({status:'yeni'},r));
   const lab={yeni:['','⏳ GÖNDERİLDİ, OKUNMAYI BEKLİYOR'],sirada:['','🛠 SIRADA'],yapildi:['ok','✓ YAPILDI'],olmadi:['no','✕ YAPILAMADI']};
-  for(const r of mine.concat(REQS).slice(0,40)){const d=document.createElement('div');d.className='rq';const l=lab[r.status]||lab.sirada;
+  const benim=new Set((save.myReq||[]).filter(r=>r.s).map(r=>r.id));
+  for(const r of mine.concat(REQS).filter(r=>!reqSilindi(r)).slice(0,40)){const d=document.createElement('div');d.className='rq';const l=lab[r.status]||lab.sirada;
     const st=document.createElement('span');st.className=l[0];st.textContent=l[1];const by=document.createElement('b');by.textContent=clean(r.by,20)||'?';
     const tx=document.createElement('div');tx.textContent=clean(r.text,300);const dt=document.createElement('i');dt.textContent=' · '+clean(r.date,10)+' · ';d.append(by,dt,st,tx);
-    if(r.note){const n=document.createElement('i');n.textContent='↳ '+clean(r.note,200);d.append(n);}L.append(d);}
+    if(r.note){const n=document.createElement('i');n.textContent='↳ '+clean(r.note,200);d.append(n);}if(benim.has(r.id)&&(r.status==='yeni'||r.status==='sirada')){const q=document.createElement('button');q.className='btn small rsil';q.textContent='🗑 SİL';q.onclick=()=>reqSil(r.id,q);d.append(q);}L.append(d);}
   if(!L.firstChild){const m=document.createElement('p');m.className='cmsg';m.textContent='HENÜZ İSTEK YOK. İLK SEN YAZ!';L.append(m);}}
 let reqBusy=false;
 async function reqSend(){if(reqBusy)return;const text=clean($('reqText').value,300),nick=clean($('reqNick').value,20);
   if(text.length<5){toast('NE İSTEDİĞİNİ YAZ');return;}if(!nick){toast('ADINI DA YAZ');return;}
   if(kufurlu(text)||kufurlu(nick)){toast('KÜFÜRLÜ İSTEK GÖNDERİLEMEZ');return;}
   const wait=60000-(Date.now()-(save.reqAt||0));if(wait>0&&wait<=60000){toast(Math.ceil(wait/1000)+' SN SONRA TEKRAR GÖNDEREBİLİRSİN');return;}
-  reqBusy=true;$('reqSend').disabled=true;toast('GÖNDERİLİYOR...');save.nick=nick;const url='https://ntfy.sh/'+REQ_TOPIC,body=JSON.stringify({v:1,by:nick,text});let code=0,txt='';
-  try{if(window.KiviApp&&KiviApp.post){const r=await nativePost(url,body);code=r.code;txt=r.text;}else{const r=await fetch(url,{method:'POST',body});code=r.status;txt=await r.text();}}catch(e){code=-1;}
+  reqBusy=true;$('reqSend').disabled=true;toast('GÖNDERİLİYOR...');save.nick=nick;const s=[...crypto.getRandomValues(new Uint8Array(12))].map(q=>q.toString(16).padStart(2,'0')).join(''),[code,txt]=await reqPost(JSON.stringify({v:1,by:nick,text,k:ozet(s)}));
   reqBusy=false;$('reqSend').disabled=false;
-  if(code===200){let id='y'+Date.now();try{id=JSON.parse(txt).id||id;}catch(e){}save.reqAt=Date.now();save.myReq=(save.myReq||[]).concat({id,by:nick,text,date:new Date().toISOString().slice(0,10)}).slice(-20);writeSave();$('reqText').value='';$('reqText').blur();longToast('İSTEĞİN GÖNDERİLDİ ✓');reqRender();}
+  if(code===200){let id='y'+Date.now();try{id=JSON.parse(txt).id||id;}catch(e){}save.reqAt=Date.now();save.myReq=(save.myReq||[]).concat({id,by:nick,text,s,date:new Date().toISOString().slice(0,10)}).slice(-20);writeSave();$('reqText').value='';$('reqText').blur();longToast('İSTEĞİN GÖNDERİLDİ ✓');reqRender();}
   else if(code===-1&&!(window.KiviApp&&KiviApp.post))oldApk();else longToast('GÖNDERİLEMEDİ (KOD '+code+') · BİRAZ SONRA DENE');}
 /* yazarken oyun tuşları devreye girmesin */
 for(const id of['reqText','reqNick'])for(const ev of['keydown','keyup'])$(id).addEventListener(ev,e=>e.stopPropagation());
@@ -5275,6 +5287,7 @@ $('reqSend').onclick=()=>{SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'4.8',d:'24.12.2026',t:'Net yazılar ve istek silme',i:['🔤 Bütün yazılar yenilendi: bulanıklık gitti, 5 artık gerçekten 5 (Osman istedi)','💨 Kasabada çift dash: arka arkaya iki kez atılabiliyorsun','🗑 Bundan sonra gönderdiğin istekleri oyuna gelmeden silebilirsin']},
  {v:'4.7',d:'23.12.2026',t:'Balıkçılık işi',i:['🎣 Balık tutmak artık sınırsız, her olta 5 ◆. Paran bittiyse ve kovan boşsa olta bedava (Osman istedi)','💰 Tuttukların kovada birikiyor, istediğin an SAT. Nadir ve büyük balık daha çok ediyor, fiyatlar DEFTER\'de','👑 Dip Ağası sayacı: 100 balık tutunca sıradaki av kesin o. Bir kez yakalayınca AĞA düğmesiyle istediğin zaman savaş, eğlence modunda düğme baştan açık']},
  {v:'4.6',d:'23.12.2026',t:'Bosslar eşya düşürüyor',i:['🎁 Her bossun kendi eşyası var, HIRSIZ dahil toplam 15 tane. Yendiğin bosslarınki şimdiden senin (Osman istedi)','🎒 Eşyaları DÜKKÂN\'ın en üstünden tak. Aynı anda sadece 1 tane takılıyor, bölüme göre seç','✨ Yetenekler küçük ama işe yarar: buzda kaymamak, yavaş düşmek, kristallerin hızlı dolması gibi']},
  {v:'4.5',d:'23.12.2026',t:'Bölümler artık bir harita',i:['🗺 BÖLÜMLER\'e basınca harita açılıyor. Bir yere dokun, o dünyanın bölümleri gelsin (Osman istedi)','💜 Neon Şehir, Test Laboratuvarı ve Android Şehri YAN HİKÂYE oldu. Bulut Krallığı bitince üçü birden açılıyor, istediğini istediğin zaman oyna','🛤 Ana hikâye Bulut Krallığı\'ndan Turunç Sahili\'ne devam ediyor. Açtığın hiçbir bölüm kapanmadı','▼ Sarı ok sıradaki bölümünün olduğu yeri gösteriyor']},
@@ -5464,7 +5477,7 @@ function gezSoz(s,d){const g=HM.gez;g.s=s;g.sT=d||okuma(s);}
 function gezBit(p,msg){const g=HM.gez,A=abS(),d=gunNo();p=Math.round(clamp(p,0,100));if(!A.od||A.od.d!==d)A.od={d};const ilk=!A.od[g.k],dl=A.dl!==d&&dilek()===g.k;A.od[g.k]=1;A.sa=g.k;let k=ilk?5+Math.round(p/7):2;if(dl){A.dl=d;k+=20;}save.bonus=(save.bonus||0)+k;const rk=A.rk||(A.rk={}),y=p>(rk[g.k]||0);if(y)rk[g.k]=p;if(A.wed||!g.kasa)kalpEkle((ilk?3:1)+(p>=80?1:0)+(dl?3:0));else writeSave();gezCik();HM.as=msg;HM.asT=okuma(msg)+1;SFX.win();longToast(GEZN[g.k]+' · %'+p+(y&&!ilk?' REKOR':'')+' · +'+k+' ◆'+(dl?' (DİLEĞİ OLDU ♥)':''));}
 function gezCik(){const al=HM.gez&&HM.gez.k==='album',hx=HM.gez&&HM.gez.hx,ks=HM.gez&&HM.gez.kasa;HM.gez=null;if(ks){setSong(0);HM.idle=0;kasabaya(KASISK);return;}CUT.ps=[];HM.idle=0;inp.jp=inp.dp=false;if(al){HM.x=HM.tx=hx;homeUI();return;}setSong(0);HM.x=HM.tx=VW*0.5;HM.ax=HM.atx=HM.ex=HM.etx=VW*0.62;HM.eT=0;inp.jp=false;HM.idle=0;homeUI();}
 function gBtn(n,m,q,r){const g=HM.gez;m=m||null;q=q||null;r=r||null;if(g.btn!==n||(g.btn2||null)!==m||(g.btn3||null)!==q||(g.btn4||null)!==r){g.btn=n;g.btn2=m;g.btn3=q;g.btn4=r;actUI();}}
-function gDash(g,dt,lo,hi){g.dc=Math.max(0,(g.dc||0)-dt);if(g.dp&&!g.dc){g.da=0.17;g.dc=0.42;const ix=(inp.r?1:0)-(inp.l?1:0);if(ix)g.face=ix;g.hed=null;SFX.dash();}g.gh=(g.gh||[]).filter(q=>(q.l-=dt)>0);if(g.da>0){g.da-=dt;g.x=clamp(g.x+g.face*330*dt,lo,hi);g.tx=g.x;g.vy=0;g.gh.push({x:g.x,y:g.y,l:0.26});return true;}return false;}
+function gDash(g,dt,lo,hi,hak){hak=hak||1;if(g.dh==null)g.dh=hak;if(g.dc>0&&(g.dc-=dt)<=0){g.dc=0;g.dh=hak;}if(g.dp&&g.dh>0&&!(g.da>0.06)){g.dh--;g.da=0.17;g.dc=0.42;const ix=(inp.r?1:0)-(inp.l?1:0);if(ix)g.face=ix;g.hed=null;SFX.dash();}g.gh=(g.gh||[]).filter(q=>(q.l-=dt)>0);if(g.da>0){g.da-=dt;g.x=clamp(g.x+g.face*330*dt,lo,hi);g.tx=g.x;g.vy=0;g.gh.push({x:g.x,y:g.y,l:0.26});return true;}return false;}
 function gGolge(g,Y){for(const q of g.gh||[]){b.globalAlpha=q.l*1.5;rect(b,Math.round(q.x-g.cam)-4,Math.round(Y+q.y)-15,8,12,CHIPC[Math.round(q.x/9)%CHIPC.length]);b.globalAlpha=1;}}
 function gYuru(g,dt,lo,hi,sp){const ix=(inp.r?1:0)-(inp.l?1:0);if(ix)g.tx=g.x+ix*14;else if(g.ix)g.tx=g.x;g.ix=ix;g.tx=clamp(g.tx,lo,hi);const d=g.tx-g.x,mv=Math.abs(d)>1.5;if(mv){g.x+=clamp(d,-sp*dt,sp*dt);g.face=d>0?1:-1;}if(g.jp&&!g.y){g.vy=-200;g.y=-0.01;SFX.jump();}if(g.y<0){g.vy+=620*dt;g.y=Math.min(0,g.y+g.vy*dt);if(!g.y)g.vy=0;}return mv;}
 const gPoz=(g,mv)=>g.y<0?(g.vy<0?'jump':'fall'):mv?'run':'idle';
@@ -5548,7 +5561,7 @@ function kasIs(g,n){const k=kasG(),[a,z]=kasKim(),A=abS();SFX.ui();g.hed=null;
 GEZC.kasaba=(g,t,dt)=>{const th=g.gece?3:0,T=THEMES[th],gy=VH-48,Y=gy+17,k=kasG(),[a,z]=kasKim(),A=abS();
   if(g.tap!=null){const wx=g.tap+g.cam;g.tap=null;g.hed=null;const L=[['ev',KASEV,34],['ces',KASCES,24],['isk',KASISK,40],...KOMSU.map((K,i)=>[i,K.x+8,42])];for(const[n,x,q]of L)if(Math.abs(wx-x)<q){g.hed=n;g.tx=x;break;}}
   if(inp.l||inp.r)g.hed=null;
-  const da=gDash(g,dt,18,KASW-18),mv=da?true:gYuru(g,dt,18,KASW-18,110);g.cam=clamp(lerp(g.cam,g.x-VW*0.5,Math.min(1,dt*6)),0,KASW-VW);const cam=Math.round(g.cam);drawBG(th,cam*0.5,256-VH,256);cutGround(T,cam,gy);
+  const da=gDash(g,dt,18,KASW-18,2),mv=da?true:gYuru(g,dt,18,KASW-18,110);g.cam=clamp(lerp(g.cam,g.x-VW*0.5,Math.min(1,dt*6)),0,KASW-VW);const cam=Math.round(g.cam);drawBG(th,cam*0.5,256-VH,256);cutGround(T,cam,gy);
   for(let x=-(cam%16);x<VW;x+=16){rect(b,x,gy+11,16,12,(((x+cam)>>4)&1)?'#a89a90':'#b8aaa0');rect(b,x,gy+11,1,12,'#80726a');}rect(b,0,gy+10,VW,1,HK);rect(b,0,gy+16,VW,1,'#80726a');rect(b,0,gy+23,VW,1,HK);
   for(const x0 of[30,198,345,612,770,945]){const X=x0-cam;if(X<-30||X>VW+30)continue;if(x0===345||x0===612||x0===198||x0===770){rect(b,X-2,gy-46,4,50,HK);rect(b,X-1,gy-45,2,48,'#4a4a5e');if(g.gece){b.globalAlpha=0.22;circ(b,X,gy-50,15,'#ffe08a');b.globalAlpha=1;}rect(b,X-5,gy-56,10,11,HK);rect(b,X-4,gy-55,8,9,g.gece?'#ffe08a':'#dce8f0');}else{rect(b,X-4,gy-34,8,38,HK);rect(b,X-3,gy-34,6,37,'#8a5e34');for(const[q,y,s]of[[-11,-40,12],[11,-42,12],[0,-54,14]]){circ(b,X+q,gy+y,s+1,HK);circ(b,X+q,gy+y,s,g.gece?'#2a6a4a':'#3a9a4a');}}}
   {const X=KASISK-cam;if(X<VW+60){rect(b,X+34,gy-1,VW-X,VH,HK);rect(b,X+35,gy,VW-X,VH,'#2a9ac0');rect(b,X+35,gy,VW-X,2,'#bff0ff');for(let q=0;q<8;q++)rect(b,Math.round(X+42+q*13+Math.sin(t+q)*4),gy+26+(q*7)%22,7,1,'#7accf4');rect(b,X+24,gy+10,VW-X,9,HK);rect(b,X+25,gy+11,VW-X,7,'#a8683a');for(let q=X+36;q<VW;q+=12)rect(b,q,gy+11,1,7,'#7a4426');for(const q of[44,78])rect(b,X+q,gy+19,5,40,'#7a4426');
@@ -5894,7 +5907,7 @@ $('hBack').onclick=homeBack;
 {let n=0,z=0;const w=$('hWallet');w.style.pointerEvents='auto';w.addEventListener('pointerdown',()=>{const s=Date.now();n=s-z<900?n+1:1;z=s;if(n<7)return;n=0;if(save.hediye){toast('HEDİYENİ ALMIŞTIN 🧡');return;}save.hediye=1;save.bonus=(save.bonus||0)+YUZUK;writeSave();SFX.star();toast('🎁 DÜĞÜN HEDİYESİ · +'+YUZUK+' ◆');homeUI();});}
 $('s-home').addEventListener('pointerdown',e=>{if(e.target!==$('s-home'))return;const q=$('c').getBoundingClientRect();homeTap((e.clientX-q.left)/q.width*VW,(e.clientY-q.top)/q.height*VH);});
 
-window.__kivi={ESYA,es,esVar,esDus,goShop,eveGir,isOpen,nextLv,prevLv,devamLv,full3,wNo,goLevels,BALIK,kasabaya,kasKim,KOMSU,aiUrl:u=>{AI_URL=u;},HM,homeUI,gezStart,talkYaz,abS,LEVELS,levelRows,buildLevel,startLevel,startHirsiz,startStory,storyAdvance,get G(){return G;},setG(g){G=g;},inp,KB,step,DT,get scene(){return scene;},save:()=>save,goTitle,completeLevel:()=>completeLevel(),
+window.__kivi={reqOpen,ozet,ESYA,es,esVar,esDus,goShop,eveGir,isOpen,nextLv,prevLv,devamLv,full3,wNo,goLevels,BALIK,kasabaya,kasKim,KOMSU,aiUrl:u=>{AI_URL=u;},HM,homeUI,gezStart,talkYaz,abS,LEVELS,levelRows,buildLevel,startLevel,startHirsiz,startStory,storyAdvance,get G(){return G;},setG(g){G=g;},inp,KB,step,DT,get scene(){return scene;},save:()=>save,goTitle,completeLevel:()=>completeLevel(),
   back(){
     if(optsBack())return 'ok';
     if(scene==='title')return 'exit';
