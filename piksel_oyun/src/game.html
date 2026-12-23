@@ -249,7 +249,7 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
 <section class="screen" id="s-levels">
   <h2 id="lvBas">HARİTA</h2>
   <div class="tot" id="lvTotal">★ 0/24</div>
-  <div id="lvMap"><canvas id="lvMapC" width="416" height="164"></canvas><div id="lvNod"></div></div>
+  <div id="lvMap"><canvas id="lvMapC" width="832" height="328"></canvas><div id="lvNod"></div></div>
   <div class="grid" id="lvGrid"></div>
   <div class="row"><button class="btn small" id="lvBack">◀ GERİ</button><button class="btn small gold" id="lvShop">◆ DÜKKÂN</button><button class="btn small" id="lvZor"></button><button class="btn small" id="lvKabus">KÂBUS: KAPALI</button></div>
   <div class="khelp" id="lvKHelp"></div>
@@ -4200,15 +4200,61 @@ function harIkon(x,w,X,Y,t){const r=(a,c,q,h,k)=>{x.fillStyle=k;x.fillRect(X+a,Y
   else if(w===12){k(-3,-15,7,14,'#f0f4ff');uc(0,-22,7,'#e8364a',0.55);r(-1,-12,3,3,'#36a0ff');k(-7,-5,3,6,'#e8364a');k(5,-5,3,6,'#e8364a');r(-1,0,3,4,'#ffb03a');}
   else if(w===13){k(-10,-12,5,14,'#4a1a48');k(6,-12,5,14,'#4a1a48');k(-5,-9,11,11,'#5a2458');k(-2,-20,5,11,'#6a2a68');r(-1,-17,3,2,'#ff5a7a');r(-9,-9,2,2,'#ff5a7a');r(8,-9,2,2,'#ff5a7a');r(-2,-3,5,5,K);r(0,-24,1,4,'#ff5a7a');}
   else{k(-6,-14,13,12,'#2a2438');k(-8,-9,17,4,'#4a4060');r(-4,-7,3,2,'#ffe14a');r(2,-7,3,2,'#ffe14a');k(-4,-2,9,5,'#1a1628');}}
-function harCiz(ac){const c=$('lvMapC'),x=c.getContext('2d'),W=c.width,H=c.height,r=(a,q,w,h,k)=>{x.fillStyle=k;x.fillRect(Math.round(a),Math.round(q),w,h);},yuv=(X,Y,R,k,yn)=>{x.fillStyle=k;for(let y=-R;y<=R;y++){const q=Math.round(Math.sqrt(R*R-y*y)*1.25+Math.sin((y+X)*0.9)*1.4);x.fillRect(X-q,Y+Math.round(y*(yn||0.72)),q*2,1);}};
-  r(0,0,W,H,'#2a86b8');for(let i=0;i<150;i++)r(hsh(i,1,77)*W,hsh(i,2,77)*H,4+Math.floor(hsh(i,3,77)*7),1,i%3?'#3a9acc':'#7accf0');
-  const P=[...HARN.map(q=>[q[0],q[1]]),HARH],cift=[[0,1],[1,2],[2,3],[3,4],[4,5],[5,7],[4,6],[6,7],[7,11],[11,12],[12,13],[7,8],[8,9],[9,10],[11,13]];
-  for(const[e,k]of[[5,HK],[4,'#e8d090'],[0,'#7ab85a']]){for(const[a,z]of cift)for(let u=0;u<=1;u+=0.07)yuv(Math.round(lerp(P[a][0],P[z][0],u)),Math.round(lerp(P[a][1],P[z][1],u)),12+e,k);P.forEach(q=>yuv(q[0],q[1],20+e,k));}
-  HARN.forEach(q=>{yuv(q[0],q[1],20,q[4]);yuv(q[0],q[1]-1,18,q[3]);});yuv(HARH[0],HARH[1],16,'#4a4060');
-  for(let i=0;i<120;i++){const w=i%14,q=HARN[w],a=hsh(i,4,77)*6.28,R=8+hsh(i,5,77)*10;r(q[0]+Math.cos(a)*R*1.2,q[1]+Math.sin(a)*R*0.7,2,1,q[4]);}
-  const yol=(a,z,k)=>{const n=Math.round(Math.hypot(P[z][0]-P[a][0],P[z][1]-P[a][1])/5);for(let i=1;i<n;i++){const u=i/n,X=lerp(P[a][0],P[z][0],u),Y=lerp(P[a][1],P[z][1],u)+Math.sin(u*3.14)*4;r(X-1,Y-1,4,4,HK);r(X,Y,2,2,k);}};
-  const ana=HARN.map((q,i)=>i).filter(i=>!yanMi(i));for(let i=0;i<ana.length-1;i++)yol(ana[i],ana[i+1],ac(ana[i+1])?'#fff6c8':'#8a7a6a');for(const y of YAN)if(y===YAN[0])yol(YANKOK,y,ac(y)?'#ff8af0':'#8a6a8a');else yol(y-1,y,ac(y)?'#ff8af0':'#8a6a8a');
-  HARN.forEach((q,w)=>{harIkon(x,w,q[0],q[1]);if(!ac(w)){x.globalAlpha=0.55;yuv(q[0],q[1]-6,19,'#141028',0.85);x.globalAlpha=1;const X=q[0],Y=q[1]-8;r(X-5,Y-2,11,9,HK);r(X-4,Y-1,9,7,'#ffd23a');r(X-3,Y-7,7,6,HK);r(X-1,Y-5,3,4,'#8a7a5a');r(X,Y+1,1,3,HK);}});harIkon(x,99,HARH[0],HARH[1]);}
+/* arazi: tek kıta. Deniz, kıyı, göl, ırmak, sıradağlar ve ormanlar bir kez üretilir, sonra saklanır */
+const HARB=['cayir','kaya','col','gece','bozkir','lav','kar','bulut','neon','lab','sehir','kum','ay','golge','golge'];
+const HARR={cayir:['#6ccb52','#58b444','#82da62'],kaya:['#8f97a8','#7a8296','#a6aebc'],col:['#e6b066','#d49a50','#f2c47c'],gece:['#4a6a8a','#3c587a','#5a7c9a'],bozkir:['#c2b45c','#aa9c4a','#d4c872'],lav:['#6a4440','#563430','#7e524a'],kar:['#eaf4fc','#cfe2f2','#ffffff'],bulut:['#9cc8a4','#88b494','#b2d8b8'],neon:['#5a4c8a','#4a3c76','#6c5ca0'],lab:['#c4d2cc','#b0c0ba','#d8e4de'],sehir:['#b4c4d4','#9eb0c2','#cad8e4'],kum:['#f2da94','#e2c67c','#fae8ae'],ay:['#8088ac','#6c7498','#969ec0'],golge:['#5c3458','#4a2648','#6e4268']};
+let HARA=null;
+function harArazi(){if(HARA)return HARA;const W=832,H=328,[c,x]=mk(W,H),im=x.createImageData(W,H),D=im.data,hx=q=>[parseInt(q.slice(1,3),16),parseInt(q.slice(3,5),16),parseInt(q.slice(5,7),16)],R={};for(const k in HARR)R[k]=HARR[k].map(hx);
+  const vn=(X,Y,n)=>{const i=Math.floor(X),j=Math.floor(Y),u=X-i,v=Y-j,a=u*u*(3-2*u),e=v*v*(3-2*v);return lerp(lerp(hsh(i,j,n),hsh(i+1,j,n),a),lerp(hsh(i,j+1,n),hsh(i+1,j+1,n),a),e);},fb=(X,Y,n)=>vn(X,Y,n)*0.55+vn(X*2.1,Y*2.1,n+1)*0.3+vn(X*4.3,Y*4.3,n+2)*0.15;
+  const N=[...HARN.map(q=>[q[0]*2,q[1]*2]),[HARH[0]*2,HARH[1]*2]];
+  /* kıyıya uzaklık: >0 kara */
+  const L=new Float32Array(W*H),B=new Uint8Array(W*H);
+  for(let y=0;y<H;y++)for(let X=0;X<W;X++){const n=fb(X/46,y/46,31),e=Math.min(X-4,W-6-X,(y-2)*1.05,(H-5-y)*1.05)+(n-0.5)*46;
+    /* doğudan giren körfez: Turunç Sahili'nin önü */
+    const kx=clamp((W-X)/W/0.4,0,1),ky=Math.abs(y-(206+Math.sin(X/38)*7)),kf=X>566?ky-lerp(15,7,kx)-(n-0.5)*20:Math.hypot(X-566,y-206)-7-(n-0.5)*14;
+    /* güney koyu */
+    const gk=Math.hypot((X-338)*1.0,(y-338)*0.75)-34-(n-0.5)*26;
+    let l=Math.min(e-9,kf,gk);let q=1e9,bi=0;const wx=X+(fb(X/22,y/22,51)-0.5)*44,wy=y+(fb(X/22,y/22,61)-0.5)*44;for(let i=0;i<N.length;i++){const dx=wx-N[i][0],dy=(wy-N[i][1])*1.15,d=dx*dx+dy*dy;if(d<q){q=d;bi=i;}const r=Math.hypot(X-N[i][0],(y-N[i][1]+4)*1.3);if(r<34)l=Math.max(l,34-r);}
+    /* göl ve ırmak */
+    const go=Math.hypot(X-372,(y-172)*1.5)-19-(n-0.5)*14;l=Math.min(l,go);const rx=372+Math.sin(y/17)*9+(y-172)*-0.2;if(y>172&&y<H-20)l=Math.min(l,Math.abs(X-rx)-2.6-(y-172)*0.012);
+    L[y*W+X]=l;B[y*W+X]=bi;}
+  const put=(o,q,m)=>{for(let k=0;k<3;k++)D[o+k]=clamp(q[k]*m,0,255);D[o+3]=255;},su=[hx('#1c5f96'),hx('#2676ae'),hx('#3490c4'),hx('#58b4d8'),hx('#a8e4f0')],kum=hx('#f4e2a4'),kum2=hx('#d8bc74'),kn=hx('#2a2038');
+  for(let y=0;y<H;y++)for(let X=0;X<W;X++){const i=y*W+X,o=i*4,l=L[i];
+    if(l<=0){const dd=-l+(hsh(X,y,71)-0.5)*3,w=Math.sin(X*0.13+fb(X/18,y/9,81)*9+y*0.9);put(o,dd<1.6?su[4]:dd<5?su[3]:dd<12?su[2]:dd<24?su[1]:su[0],w>0.965&&dd>6?1.28:1);continue;}
+    const k=HARB[B[i]],P=R[k],h=fb(X/26,y/26,91),h2=fb((X+2)/26,(y+2)/26,91),g=clamp(1+(h-h2)*3.2,0.84,1.16),r=hsh(X,y,95),v=h+(r-0.5)*0.12;
+    if(l<1.2){put(o,kn,1);continue;}if(l<5&&k!=='kar'&&k!=='lav'){put(o,l<3?kum:kum2,g);continue;}
+    put(o,v>0.58?P[2]:v<0.42?P[1]:P[0],g);
+    if(k==='lav'){const q=Math.abs(fb(X/20,y/20,97)-0.5);if(q<0.012)put(o,[255,140,40],1);else if(q<0.022)put(o,[190,60,30],1);}
+    if(k==='kar'&&r>0.992)put(o,[160,196,226],1);if(k==='neon'&&(X%14===0||y%11===0)&&h>0.4)put(o,[80,220,240],0.8);}
+  x.putImageData(im,0,0);
+  /* yükselti nesneleri: arkadan öne */
+  const r=(a,q,w,h,k)=>{x.fillStyle=k;x.fillRect(Math.round(a),Math.round(q),w,h);},bos=(X,Y,d)=>N.every(q=>Math.abs(q[0]-X)>d*1.35||Y-q[1]>32||q[1]-Y>d*1.1)&&(()=>{for(const[a,e]of[[0,0],[-9,2],[9,2],[0,5],[0,-6]]){const i=(Math.round(Y+e))*W+Math.round(X+a);if(!(L[i]>7))return false;}return true;})();
+  const yolU=(X,Y)=>{let m=1e9;for(const[A,E]of harYol()){const ax=A[0]*2,ay=A[1]*2,ex=E[0]*2-ax,ey=E[1]*2-ay,u=clamp(((X-ax)*ex+(Y-ay)*ey)/(ex*ex+ey*ey),0,1);m=Math.min(m,Math.hypot(X-ax-ex*u,Y-ay-ey*u-Math.sin(u*3.14)*8));}return m;};
+  const dag=(X,Y,h,k)=>{const[c1,c2,ka]=k==='lav'?['#7a4a44','#4a2826','#ff9a3a']:k==='golge'?['#6e4470','#3c1c3e','#b070b0']:k==='gece'?['#5a749a','#38507a','#dce8fa']:k==='kar'?['#c4dcf0','#8cb0d0','#ffffff']:k==='col'?['#d08a4a','#9a5a30','#f0c080']:['#98a0b0','#626a80','#ffffff'];
+    r(X-h*0.8,Y,Math.round(h*1.7),2,'rgba(20,16,40,.28)');for(let i=0;i<h;i++){const w=i*0.72+(hsh(i,X,3)-0.5)*1.6,a=Math.round(X-w),e=Math.round(X+w);r(a-1,Y-h+i,e-a+3,1,HK);const m=Math.round(X+Math.sin(i*0.7+X)*1.6+i*0.1);r(a,Y-h+i,Math.max(1,m-a),1,i<h*0.34+hsh(i,Y,5)*3?ka:c1);r(m,Y-h+i,Math.max(1,e-m+1),1,i<h*0.24?(ka==='#ffffff'?'#c8d8ec':ka):c2);}};
+  const agac=(X,Y,k,q)=>{if(k==='kum'){r(X,Y-8,2,8,'#8a5a34');for(const[a,e]of[[-5,-9],[2,-9],[-4,-11],[1,-11]])r(X+a,Y+e,5,2,q?'#2f8a46':'#46a858');return;}
+    const cam=k==='kar'||k==='gece'||k==='sehir'||k==='kaya'||k==='lab'||q>1,[c1,c2]=k==='golge'?['#7a4a7c','#4a2450']:k==='gece'?['#2e6a6a','#1c4650']:k==='kar'||k==='sehir'?['#4a8a86','#e8f4fc']:cam?['#2f8050','#1f5c3c']:q?['#4cae4a','#2f7c3a']:['#3c9a44','#256a34'];
+    r(X-4,Y,9,2,'rgba(20,16,40,.22)');if(cam){for(let i=0;i<10;i++){const w=1+Math.floor((i%4)+i*0.32);r(X-w,Y-12+i,w*2+1,1,HK);if(w>1)r(X-w+1,Y-12+i,w*2-1,1,(i%4)===0&&(k==='kar'||k==='sehir')?'#f4faff':i%2?c1:(k==='kar'||k==='sehir'?'#3a726e':c2));}r(X,Y-2,1,3,'#6a4428');}
+    else{r(X-1,Y-4,3,5,HK);r(X,Y-4,1,4,'#7a4a2a');circ(x,X,Y-7,5,HK);circ(x,X,Y-7,4,c2);circ(x,X-1,Y-8,3,c1);r(X-2,Y-10,2,1,'#8ae070');}};
+  const O=[];
+  /* sıradağlar: kuzey, orta ve doğu */
+  for(const[ax,ay,ex,ey,n,h]of[[236,34,286,66,5,24],[108,176,132,140,3,18],[232,214,262,178,4,20],[330,30,384,36,3,26],[452,34,500,70,5,28],[486,108,520,140,4,20],[662,54,706,76,4,24],[788,58,806,92,3,24],[256,262,292,284,3,18],[498,212,530,224,2,16],[116,34,150,52,3,18]])for(let i=0;i<n;i++){const u=n>1?i/(n-1):0;O.push([lerp(ax,ex,u)+(hsh(i,ax,1)-0.5)*14,lerp(ay,ey,u)+(hsh(i,ay,2)-0.5)*10,0,h*(0.75+hsh(i,ax+ay,4)*0.5)]);}
+  for(let i=0;i<1500;i++){const X=hsh(i,11,7)*W,Y=hsh(i,12,7)*H,f=fb(X/44,Y/44,131);const k=HARB[B[Math.floor(Y)*W+Math.floor(X)]]||'cayir',es=({cayir:0.44,kaya:0.56,col:0.68,gece:0.46,bozkir:0.52,lav:0.72,kar:0.5,bulut:0.42,neon:0.64,lab:0.54,sehir:0.52,kum:0.55,ay:0.74,golge:0.54})[k];if(f>es)O.push([X,Y,1,0]);}
+  O.sort((a,e)=>a[1]-e[1]);const kon=[];
+  for(const[X,Y,t,h]of O){if(X<12||Y<16||X>W-12||Y>H-8)continue;const k=HARB[B[Math.round(Y)*W+Math.round(X)]];if(!bos(X,Y,t?25:30)||yolU(X,Y)<(t?9:12))continue;if(kon.some(q=>Math.abs(q[0]-X)<(t&&q[2]?7:13)&&Math.abs(q[1]-Y)<(t&&q[2]?5:10)))continue;kon.push([X,Y,t]);if(t)agac(Math.round(X),Math.round(Y),k,Math.floor(hsh(X,Y,9)*3));else dag(Math.round(X),Math.round(Y),Math.round(h),k);}
+  /* denizde yelkenli, balina, pusula */
+  const yel=(X,Y)=>{r(X-7,Y,15,1,'#a8e4f0');r(X-6,Y-4,13,4,HK);r(X-5,Y-3,11,2,'#a8683a');r(X,Y-15,1,11,HK);for(let i=0;i<9;i++)r(X+1,Y-14+i,1+Math.floor(i*0.7),1,'#ffffff');for(let i=0;i<7;i++)r(X-1-Math.floor(i*0.6),Y-12+i,1+Math.floor(i*0.6),1,'#e8364a');};
+  yel(790,206);yel(338,318);{const X=700,Y=208;r(X-8,Y-4,15,5,HK);r(X-7,Y-3,13,3,'#4a6a9a');r(X+6,Y-7,5,3,HK);r(X-5,Y-2,1,1,'#ffffff');r(X-4,Y-9,1,4,'#a8e4f0');r(X-6,Y-10,2,1,'#a8e4f0');r(X-3,Y-10,2,1,'#a8e4f0');}
+  return HARA=c;}
+function harYol(){const P=HARN,ana=HARN.map((q,i)=>i).filter(i=>!yanMi(i)),Y=[];for(let i=0;i<ana.length-1;i++)Y.push([P[ana[i]],P[ana[i+1]],ana[i+1]]);YAN.forEach((y,i)=>Y.push([P[i?y-1:YANKOK],P[y],y]));return Y;}
+function harCiz(ac){const c=$('lvMapC'),x=c.getContext('2d'),r=(a,q,w,h,k)=>{x.fillStyle=k;x.fillRect(Math.round(a),Math.round(q),w,h);};x.setTransform(1,0,0,1,0,0);x.imageSmoothingEnabled=false;x.drawImage(harArazi(),0,0);
+  /* toprak yol, üstünde ilerleme noktaları */
+  const Y=harYol(),nk=(A,E,u)=>[lerp(A[0],E[0],u)*2,lerp(A[1],E[1],u)*2+Math.sin(u*3.14)*8];
+  for(const[w,k]of[[4,'#6a4a30'],[3,'#d8b878']])for(const[A,E]of Y){const n=Math.hypot(E[0]-A[0],E[1]-A[1]);for(let i=0;i<=n;i++){const[X,q]=nk(A,E,i/n);circ(x,Math.round(X),Math.round(q),w,k);}}
+  for(const[A,E,w]of Y){const n=Math.round(Math.hypot(E[0]-A[0],E[1]-A[1])/6),k=yanMi(w)?(ac(w)?'#ff5ae0':'#8a6a8a'):(ac(w)?'#ffffff':'#9a8468');for(let i=1;i<n;i++){const[X,q]=nk(A,E,i/n);r(X-2,q-2,5,5,HK);r(X-1,q-1,3,3,k);}}
+  const yer=(X,q,k,k2)=>{x.fillStyle='rgba(20,16,40,.3)';for(let i=-11;i<=11;i++){const w=Math.round(Math.sqrt(121-i*i)*2.5);x.fillRect(X-w,q+5+i,w*2,1);}for(const[R,z]of[[11,HK],[10,k2],[9,k]])for(let i=-R;i<=R;i++){const w=Math.round(Math.sqrt(R*R-i*i)*2.45);x.fillStyle=z;x.fillRect(X-w,q+3+i-(z===k?1:0),w*2,1);}};
+  const ik=(w,q)=>{yer(q[0]*2,q[1]*2,w===99?'#4a4060':q[3],w===99?'#2a2438':q[4]);x.save();x.translate(q[0]*2,q[1]*2);x.scale(2,2);harIkon(x,w,0,0);x.restore();};
+  HARN.forEach((q,w)=>{ik(w,q);if(!ac(w)){const X=q[0]*2,Z=q[1]*2;x.fillStyle='rgba(24,18,48,.62)';for(let i=-24;i<=24;i++){const k=Math.round(Math.sqrt(576-i*i)*1.15);x.fillRect(X-k,Z-12+i,k*2,1);}r(X-9,Z-18,19,17,HK);r(X-7,Z-16,15,13,'#ffd23a');r(X-7,Z-6,15,3,'#c8922a');r(X-6,Z-27,13,10,HK);r(X-4,Z-25,9,8,'#c8ccd8');r(X-2,Z-23,5,6,HK);r(X-1,Z-13,3,3,HK);r(X,Z-11,1,4,HK);}});ik(99,HARH);}
 function buildMap(){const ac=w=>isOpen(wBas(w))&&gateOK(wBas(w)),N=$('lvNod'),d=devamLv(),bw=d<LEVELS.length?LEVELS[d].world:-1;harCiz(ac);N.innerHTML='';
   const ekle=(id,q,cl,ad,alt,fn)=>{const e=document.createElement('button');e.id=id;e.className='mn'+cl;e.style.left=q[0]/416*100+'%';e.style.top=q[1]/164*100+'%';e.innerHTML='<b>'+ad+'</b><i>'+alt+'</i>';e.onclick=fn;N.appendChild(e);};
   const sira=[...HARN.keys()].sort((a,z)=>yanMi(a)-yanMi(z)||a-z);
@@ -5287,6 +5333,7 @@ $('reqSend').onclick=()=>{SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'4.9',d:'24.12.2026',t:'Yepyeni dünya haritası',i:['🗺 Harita baştan çizildi: artık tek ve kocaman bir kara parçası, iki kat ayrıntılı (Osman istedi)','⛰ Sıradağlar, ormanlar, göl, ırmak, körfez ve deniz var. Her dünyanın toprağı kendine benziyor','🔒 Kilitli yerler ve yollar daha kolay seçiliyor']},
  {v:'4.8',d:'24.12.2026',t:'Net yazılar ve istek silme',i:['🔤 Bütün yazılar yenilendi: bulanıklık gitti, 5 artık gerçekten 5 (Osman istedi)','💨 Kasabada çift dash: arka arkaya iki kez atılabiliyorsun','🗑 Bundan sonra gönderdiğin istekleri oyuna gelmeden silebilirsin']},
  {v:'4.7',d:'23.12.2026',t:'Balıkçılık işi',i:['🎣 Balık tutmak artık sınırsız, her olta 5 ◆. Paran bittiyse ve kovan boşsa olta bedava (Osman istedi)','💰 Tuttukların kovada birikiyor, istediğin an SAT. Nadir ve büyük balık daha çok ediyor, fiyatlar DEFTER\'de','👑 Dip Ağası sayacı: 100 balık tutunca sıradaki av kesin o. Bir kez yakalayınca AĞA düğmesiyle istediğin zaman savaş, eğlence modunda düğme baştan açık']},
  {v:'4.6',d:'23.12.2026',t:'Bosslar eşya düşürüyor',i:['🎁 Her bossun kendi eşyası var, HIRSIZ dahil toplam 15 tane. Yendiğin bosslarınki şimdiden senin (Osman istedi)','🎒 Eşyaları DÜKKÂN\'ın en üstünden tak. Aynı anda sadece 1 tane takılıyor, bölüme göre seç','✨ Yetenekler küçük ama işe yarar: buzda kaymamak, yavaş düşmek, kristallerin hızlı dolması gibi']},
