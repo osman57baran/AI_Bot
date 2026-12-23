@@ -108,16 +108,16 @@
   "by": "VETTEL",
   "text": "Sandavista önce zamanı direkt durdursun sonra yavaş yavaş normale dönsün",
   "date": "2026-12-23",
-  "status": "sirada",
-  "note": ""
+  "status": "yapildi",
+  "note": "v3.8 ile eklendi"
  },
  {
   "id": "Jc7vXQuJrn8L",
   "by": "Osman",
   "text": "Turuncu hanımı kurtardıkdan sonra onunla karşılıklı konuşa bilelim",
   "date": "2026-12-23",
-  "status": "sirada",
-  "note": ""
+  "status": "yapildi",
+  "note": "v3.8 ile eklendi"
  },
  {
   "id": "GtdaucShulmC",
@@ -140,7 +140,7 @@
   "by": "Osman",
   "text": "Şu ateş topu atan makineler her bölgeye özel görünüsü olsun ama attıkları şey değişmesin",
   "date": "2026-12-23",
-  "status": "sirada",
-  "note": ""
+  "status": "yapildi",
+  "note": "v3.8 ile eklendi"
  }
 ]
