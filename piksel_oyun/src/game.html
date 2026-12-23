@@ -5725,6 +5725,8 @@ $('tHome').onclick=()=>{SFX.ui();homeOpen();};
 $('hLook').onclick=()=>{SFX.ui();HM.st=null;HM.mode=HM.mode==='look'?null:'look';HM.room=0;HM.tx=Math.round(VW*0.22);HM.zz=false;homeUI();};
 $('hItems').onclick=()=>{SFX.ui();HM.st=null;HM.mode=HM.mode==='item'?null:'item';HM.room=0;homeUI();};
 $('hBack').onclick=homeBack;
+/* gizli düğün hediyesi: cüzdan yazısına arka arkaya 7 dokunuş, kayıt başına bir kez */
+{let n=0,z=0;const w=$('hWallet');w.style.pointerEvents='auto';w.addEventListener('pointerdown',()=>{const s=Date.now();n=s-z<900?n+1:1;z=s;if(n<7)return;n=0;if(save.hediye){toast('HEDİYENİ ALMIŞTIN 🧡');return;}save.hediye=1;save.bonus=(save.bonus||0)+YUZUK;writeSave();SFX.star();toast('🎁 DÜĞÜN HEDİYESİ · +'+YUZUK+' ◆');homeUI();});}
 $('s-home').addEventListener('pointerdown',e=>{if(e.target!==$('s-home'))return;const q=$('c').getBoundingClientRect();homeTap((e.clientX-q.left)/q.width*VW,(e.clientY-q.top)/q.height*VH);});
 
 window.__kivi={eveGir,kasKim,KOMSU,aiUrl:u=>{AI_URL=u;},HM,homeUI,gezStart,talkYaz,abS,LEVELS,levelRows,buildLevel,startLevel,startHirsiz,startStory,storyAdvance,get G(){return G;},setG(g){G=g;},inp,KB,step,DT,get scene(){return scene;},save:()=>save,goTitle,completeLevel:()=>completeLevel(),
