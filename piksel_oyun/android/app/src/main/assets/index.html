@@ -1,4 +1,4 @@
-<!doctype html><!--KIVI_BUILD:1798026194-->
+<!doctype html><!--KIVI_BUILD:1798027497-->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -5179,6 +5179,7 @@ $('reqSend').onclick=()=>{SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'4.2',d:'23.12.2026',t:'Turunç Abla artık yapay zekâ ile konuşuyor',i:['🤖 KONUŞ deyip EVET\'e basınca Turunç Abla yazdığını gerçekten anlayıp cevap veriyor','🌳 \'Hadi gezelim\' ya da \'pikniğe gidelim\' yazınca yine birlikte gidiyorsunuz','🔒 Önce izin sorulur: EVET dersen yazdıkların yapay zekâya (Claude) gönderilir. AYARLAR\'dan kapatabilirsin. Kişisel bilgi yazma','📴 İnternet yoksa ya da günlük sınır dolduysa eski sohbet devam eder']},
  {v:'4.1',d:'23.12.2026',t:'Gerçek fotoğraflar ve evdeki albüm',i:['📷 Gezintide fotoğraf çekince çekilen kare ekrana geliyor, bir saniye durup albüme uçuyor','🖼 Alt katta duvarda son 4 fotoğrafınız asılı, sehpada albüm var. Dokun ya da yanında YUKARI bas','🔍 Albümde fotoğrafa dokununca büyüyor, çekildiği tarih altında yazıyor','🔒 Fotoğraflar sadece senin oyununda kalır, başka oyunculara gitmez']},
  {v:'4.0',d:'23.12.2026',t:'Evin üst katı, merdiven ve evde dash',i:['🪜 Turunç Abla artık ayrı bir odada değil, evin ÜST KATINDA. Merdivenden çıkıp yanına gidiyorsun (Osman istedi)','⚡ Evin içinde DASH atabiliyorsun, renkli iz bırakıyor','Merdivene yürüyüp YUKARI bas ya da merdivene dokun']},
  {v:'3.9',d:'23.12.2026',t:'Birlikte hayat: gezinti, piknik, mutfak, balık',i:['🌳 DIŞARI: el ele gezinti (ördek besleme, salıncak, dondurma, fotoğraf), pikniği karıncalardan koruma, iskelede balık tutma','🏡 EVDE: birlikte yemek yapma, ritimli dans, her gün sulayınca büyüyen fidan. Evlenince ana evde de hepsi açık','💬 Sohbet baştan yapıldı: istediğini kendin yazabiliyorsun. Turunç Abla söylediklerini hatırlıyor, son oynadığın bölümü biliyor, \'pikniğe gidelim\' deyince gidiyorsunuz','🧡 Birlikte vakit geçirdikçe bağınız seviye atlıyor, günün dileğini (♥) yaparsan ek ◆ var']},
@@ -5322,7 +5323,7 @@ function yeniSoru(){const M=abS().m||{},K=Object.keys(HAF).filter(k=>!M[k]&&k!==
 const SECH=['Nasılsın?','Ne yapalım?','Bir şey anlat','Şaka yap','Sıradaki boss?','Hangi bölümdeyim?','Neler yaptın?','Çok tatlısın'];
 function secenek(){const T=HM.talk;if(T.q)return HAF[T.q].c;if(T.on)return['Olur, hadi!','Hayır, başka zaman','Şaka yap'];const o=(T.ck=(T.ck||(Math.random()*8|0))+3);return[0,1,2].map(i=>SECH[(o+i)%SECH.length]);}
 /* yapay zekâlı sohbet: adres boşsa ya da oyuncu izin vermediyse kapalı; hata olursa yerel cevap kullanılır */
-let AI_URL='';const aiVar=()=>!!AI_URL,aiOn=()=>aiVar()&&save.opt.ai===1;
+let AI_URL='https://turunc.tobbflmun.workers.dev/';const aiVar=()=>!!AI_URL,aiOn=()=>aiVar()&&save.opt.ai===1;
 function aiDurum(){const A=abS(),M=A.m||{},L=boslukBos(),d=new Date(),o=save.abOl;return ['Saat '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'),A.wed?'Kıvı ile evlisiniz ('+A.wed+')':A.eng?'Nişanlısınız, düğün yakında':'Evli değilsiniz, arkadaşsınız','Bağ seviyesi '+kalpLv()+'/10','Sıradaki bölüm: '+LEVELS[Math.min(LEVELS.length-1,devamLv())].name,L?'Sıradaki boss: '+BOSSDEF[L.boss].name:'Bütün bosslar yenildi',o?'Son biten bölüm: '+o.n+', '+o.d+' düşüş':'','Kıvılcım (para): '+wallet(),A.sa&&GEZN[A.sa]?'Son birlikte yaptığınız: '+GEZN[A.sa].replace(/^\S+ /,''):'','Bugün canının çektiği: '+GEZN[dilek()].replace(/^\S+ /,''),...Object.keys(M).filter(k=>HAF[k]).map(k=>'Kıvı daha önce söyledi ('+k+'): '+M[k])].filter(Boolean).join('. ').slice(0,690);}
 async function aiSor(T){const c=new AbortController(),z=setTimeout(()=>c.abort(),13000);try{const r=await fetch(AI_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({m:T.h.slice(-11),d:aiDurum()}),signal:c.signal});const j=await r.json();if(!r.ok||!j.soz||kufurlu(j.soz)){if(j&&(j.hata==='sinir'||j.hata==='butce'))T.dol=1;return null;}
   const e={gezi:{go:'gezi'},piknik:{go:'piknik'},balik:{go:'balik'},yemek:{go:'yemek'},dans:{go:'ritim'},saril:{ab:'saril'},cay:{ab:'cay'}}[j.eylem]||{};return Object.assign({s:String(j.soz).replace(/\s+/g,' ').slice(0,220),ai:1},e);}catch(e){return null;}finally{clearTimeout(z);}}
