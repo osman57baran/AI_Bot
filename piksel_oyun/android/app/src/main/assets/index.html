@@ -1,4 +1,4 @@
-<!doctype html><!--KIVI_BUILD:1798006249-->
+<!doctype html><!--KIVI_BUILD:1798009636-->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -118,6 +118,10 @@ body.touch.home:not(.homep) #touch{display:block;z-index:30}body.home #bDash{dis
   font-size:14px;letter-spacing:1px;box-shadow:0 0 0 3px rgba(0,0,0,.55),inset 0 -5px 0 rgba(0,0,0,.3),inset 0 3px 0 rgba(255,255,255,.18);text-shadow:1px 1px 0 rgba(0,0,0,.6)}
 #bJump{right:calc(var(--sar) + 18px);bottom:calc(var(--sab) + 22px);width:86px;height:86px;background:rgba(232,54,74,.55)}
 #bDash{right:calc(var(--sar) + 116px);bottom:calc(var(--sab) + 12px);width:68px;height:68px;background:rgba(61,111,214,.55)}
+/*DP*/.dp{display:none;width:58px;height:58px;font-size:20px;background:rgba(255,246,224,.2)}
+body.dpad #stick{display:none}body.dpad .dp{display:flex}
+#dpL{left:calc(var(--sal) + 14px);bottom:calc(var(--sab) + 66px)}#dpR{left:calc(var(--sal) + 134px);bottom:calc(var(--sab) + 66px)}
+#dpU{left:calc(var(--sal) + 74px);bottom:calc(var(--sab) + 122px)}#dpD{left:calc(var(--sal) + 74px);bottom:calc(var(--sab) + 10px)}
 .tb.on{filter:brightness(1.5);transform:scale(.94)}
 #rot{display:none;font-size:12px;color:var(--muted)}
 body.touch.portrait #rot{display:block}
@@ -190,6 +194,7 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
 
 <div id="touch">
   <div id="stick"><div id="knob"></div></div>
+  <div class="tb dp" id="dpL">◀</div><div class="tb dp" id="dpR">▶</div><div class="tb dp" id="dpU">▲</div><div class="tb dp" id="dpD">▼</div>
   <div class="tb" id="bDash">DASH</div>
   <div class="tb" id="bJump">ZIPLA</div>
 </div>
@@ -233,7 +238,7 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
   <h2>BÖLÜMLER</h2>
   <div class="tot" id="lvTotal">★ 0/24</div>
   <div class="grid" id="lvGrid"></div>
-  <div class="row"><button class="btn small" id="lvBack">◀ GERİ</button><button class="btn small gold" id="lvShop">◆ DÜKKÂN</button><button class="btn small" id="lvKabus">KÂBUS: KAPALI</button></div>
+  <div class="row"><button class="btn small" id="lvBack">◀ GERİ</button><button class="btn small gold" id="lvShop">◆ DÜKKÂN</button><button class="btn small" id="lvZor"></button><button class="btn small" id="lvKabus">KÂBUS: KAPALI</button></div>
   <div class="khelp" id="lvKHelp"></div>
 </section>
 
@@ -257,12 +262,14 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
   <div class="panel">
     <h2>AYARLAR</h2>
     <div class="opts">
+      <button class="btn small" id="oZor" style="grid-column:1/-1"></button>
       <button class="btn small" id="oJump"></button>
       <button class="btn small" id="oGhost"></button>
       <button class="btn small" id="oFun"></button>
       <button class="btn small" id="oShake"></button>
       <button class="btn small" id="oVibr"></button>
       <button class="btn small" id="oKeys">⌨ TUŞLARI DEĞİŞTİR</button>
+      <button class="btn small" id="oDpad"></button>
       <button class="btn small" id="oTouch">✋ DOKUNMATİK DÜZEN</button>
       <button class="btn small" id="oAdmin" style="grid-column:1/-1"></button>
       <button class="btn small" id="oUpd" style="grid-column:1/-1"></button>
@@ -317,7 +324,7 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
     <div class="help" style="color:var(--ink)">Butonları sürükleyerek taşı. Boyut için önce bir butona dokun.</div>
     <div class="row" style="margin-top:8px">
       <button class="btn small" id="teMinus">BOYUT −</button><button class="btn small" id="tePlus">BOYUT +</button>
-      <button class="btn small" id="teOp">SAYDAMLIK</button>
+      <button class="btn small" id="teOp">SAYDAMLIK</button><button class="btn small" id="teDpad"></button>
     </div>
     <div class="row" style="margin-top:8px"><button class="btn small" id="teReset">SIFIRLA</button><button class="btn primary small" id="teDone">TAMAM</button></div>
     <div class="help" id="teSel" style="margin-top:6px">Seçili: ZIPLA</div>
@@ -1821,7 +1828,7 @@ const THEMES=[
 /* ================= KAYIT ================= */
 const SKEY='kivi-yildiz-v1';
 const DEFKEYS={l:['ArrowLeft','KeyA'],r:['ArrowRight','KeyD'],u:['ArrowUp','KeyW'],d:['ArrowDown','KeyS'],j:['Space','KeyZ'],da:['KeyX','ShiftLeft']};
-const defOpt=()=>({jumpHold:false,ghost:true,shake:true,vibr:true,keys:JSON.parse(JSON.stringify(DEFKEYS)),touch:{pos:{},size:{},op:1}});
+const defOpt=()=>({jumpHold:false,zor:1,dpad:false,ghost:true,shake:true,vibr:true,keys:JSON.parse(JSON.stringify(DEFKEYS)),touch:{pos:{},size:{},op:1}});
 let save={v:3,best:{},music:true,sfx:true,seen:{},kabus:false,kb:{},opt:defOpt()};
 function migrateSave(){const mp=i=>i+Math.floor(i/4);const nb={};let mx=-1;
   for(const k in save.best){const i=+k;if(i>=0&&i<16){nb[mp(i)]=save.best[k];mx=Math.max(mx,i);}}save.best=nb;
@@ -1977,6 +1984,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 window.addEventListener('pointerdown',e=>{ensureAudio();if(e.pointerType==='touch')setTouch(true);},{capture:true});
 
+const DPAD=[['dpL','l'],['dpR','r'],['dpU','u'],['dpD','d']];
 /* dokunmatik çubuk + butonlar */
 (function(){
   const stick=$('stick'),knob=$('knob');let sid=null;
@@ -1985,7 +1993,7 @@ window.addEventListener('pointerdown',e=>{ensureAudio();if(e.pointerType==='touc
     knob.style.transform=`translate(${dx*0.6}px,${dy*0.6}px)`;
     const nx=dx/R0,ny=dy/R0;TC.l=nx<-0.32?1:0;TC.r=nx>0.32?1:0;TC.u=ny<-0.5?1:0;TC.d=ny>0.5?1:0;combine();}
   function end(){sid=null;knob.style.transform='';TC.l=TC.r=TC.u=TC.d=0;combine();}
-  for(const el of [stick,$('bJump'),$('bDash')])tDrag(el);
+  for(const el of [stick,$('bJump'),$('bDash'),...DPAD.map(q=>$(q[0]))])tDrag(el);
   stick.addEventListener('pointerdown',e=>{e.preventDefault();sid=e.pointerId;try{stick.setPointerCapture(sid);}catch(_){}upd(e);});
   stick.addEventListener('pointermove',e=>{if(e.pointerId===sid)upd(e);});
   stick.addEventListener('pointerup',e=>{if(e.pointerId===sid)end();});
@@ -1996,6 +2004,15 @@ window.addEventListener('pointerdown',e=>{ensureAudio();if(e.pointerType==='touc
     const off=e=>{ids.delete(e.pointerId);if(!ids.size){TC[key]=0;el.classList.remove('on');combine();}};
     el.addEventListener('pointerdown',on);el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off);}
   btn($('bJump'),'j');btn($('bDash'),'da');
+  /* 4 yön tuşu: parmak kaldırmadan kaydırılabilir, iki tuşun arası çapraz sayılır */
+  const pts=new Map();
+  const dHit=e=>DPAD.filter(([id])=>{const r=$(id).getBoundingClientRect();return r.width>0&&Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<r.width*0.8;}).map(q=>q[1]);
+  const dSet=()=>{for(const[id,k]of DPAD){let v=0;for(const a of pts.values())if(a.includes(k))v=1;TC[k]=v;$(id).classList.toggle('on',!!v);}combine();};
+  addEventListener('pointerdown',e=>{const cl=document.body.classList,t=e.target;if(!cl.contains('dpad')||cl.contains('tedit')||!t||!t.classList)return;
+    if(!t.classList.contains('dp')&&!(t.id==='c'&&cl.contains('playing')&&cl.contains('touch')))return;const h=dHit(e);if(!h.length)return;e.preventDefault();pts.set(e.pointerId,h);dSet();});
+  addEventListener('pointermove',e=>{if(pts.has(e.pointerId)){pts.set(e.pointerId,dHit(e));dSet();}});
+  for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(pts.delete(e.pointerId))dSet();});
+  addEventListener('blur',()=>{if(pts.size){pts.clear();dSet();}});
   for(const el of [$('touch'),$('c')])el.addEventListener('contextmenu',e=>e.preventDefault());
 })();
 
@@ -2926,8 +2943,10 @@ const BOSSDEF={
   yonetici:{name:'TEST YÖNETİCİSİ',hp:8,w:30,h:22},
   muhafiz:{name:'MUHAFIZ PROTOTİPİ',hp:8,w:14,h:28},
 };
+/* Boss zorluğu: kaç vuruşta yenilir. KÂBUS her zaman kendi canını kullanır. */
+const ZORAD=['KOLAY','ORTA','ZOR'],zorI=()=>{const z=save.opt.zor;return z===0||z===2?z:1;},bossHp=(D,kab)=>kab?Math.round(D.hp*1.5):[3,5,Math.max(7,D.hp)][zorI()];
 function makeBoss(g){
-  const k=LEVELS[g.i].boss,D=BOSSDEF[k],hp=Math.round(D.hp*(g.kab?1.5:1));
+  const k=LEVELS[g.i].boss,D=BOSSDEF[k],hp=bossHp(D,g.kab);
   const B={k,x:g.bossAt.x+8-D.w/2,y:g.bossAt.y+TS-D.h,w:D.w,h:D.h,vx:0,vy:0,hp,max:hp,st:'intro',t:1.8,face:-1,inv:0,hitF:0,vul:false,ghost:false,
     rng:(g.i*7919+g.deaths*131+17)|0,n:0,cnt:0,last:'',ph:1,dead:false,tx:0,a:1,air:0,dir:1,fx:0,sh:0};
   if(k==='makine'){B.y=MIDY-B.h/2;B.vs=1;B.x=(g.ax0+g.ax1)/2-B.w/2+40;}
@@ -2941,7 +2960,12 @@ function makeBoss(g){
   return B;
 }
 function brnd(B){B.rng=(Math.imul(B.rng,1103515245)+12345)&0x7fffffff;return B.rng/0x7fffffff;}
-function pickAtk(B,list){let c=list[0];for(let k=0;k<10;k++){c=list[Math.floor(brnd(B)*list.length)%list.length];if(c!==B.last)break;}B.last=c;return c;}
+/* Saldırı seçilince önce kısa bir hazırlık animasyonu oynar (B.wu), sonra aynı saldırı (B.wa) yapılır */
+const WINDUP={},WUK={dash:'charge slide roll lunge rush slash spin swoop',up:'leap',down:'slam blink snap',shot:'feath volley saws orbs throw quill spit breath gun missile coco stars rocket ring',area:'beam gust pillars rain zap geyser laser boxes'};
+const WUA={};for(const k in WUK)for(const a of WUK[k].split(' '))WUA[a]=k;
+const STUNX=1.6;
+function pickAtk(B,list){if(B.wa){const a=B.wa;B.wa=null;return B.last=a;}
+  let c=list[0];for(let k=0;k<10;k++){c=list[Math.floor(brnd(B)*list.length)%list.length];if(c!==B.last)break;}B.wa=c;throw WINDUP;}
 const bSpd=B=>(G.kab?1.2:1)*(B.ph===2?1.12:1);
 function bh(o){G.bh.push(Object.assign({tele:0,life:9,vx:0,vy:0,w:6,h:6,r:3,act:0,dur:0.4,b:0},o));}
 function bossFace(B){B.face=(G.p.x+4>B.x+B.w/2)?1:-1;}
@@ -3105,7 +3129,12 @@ function updateBoss(dt){
     if(B.k==='ejder'){B.y+=20*dt;}else if(B.k!=='raven'&&B.k!=='clock'&&B.k!=='bulut'&&B.k!=='yonetici')B.y=Math.min(B.y,G.gy-B.h);else{B.vy=Math.min(B.vy+400*dt,200);B.y=Math.min(B.y+B.vy*dt,G.gy-B.h);}
     if(B.t<=0)bossDefeated();return;}
   if(G.p.dead||G.done)return;
-  ({makine:bossMakine,kiskac:bossKiskac,golem:bossGolem,raven:bossRaven,clock:bossClock,king:bossKing,kirpi:bossKirpi,knight:bossKnight,muhafiz:bossKnight,ejder:bossEjder,yeti:bossYeti,bulut:bossBulut,krom:bossKrom,kolos:bossKolos,yonetici:bossYonetici})[B.k](B,dt);
+  if(B.wu>0){B.wu-=dt;}
+  else{const o=Object.assign({},B),wv=B.vul;
+    try{({makine:bossMakine,kiskac:bossKiskac,golem:bossGolem,raven:bossRaven,clock:bossClock,king:bossKing,kirpi:bossKirpi,knight:bossKnight,muhafiz:bossKnight,ejder:bossEjder,yeti:bossYeti,bulut:bossBulut,krom:bossKrom,kolos:bossKolos,yonetici:bossYonetici})[B.k](B,dt);
+      if(B.vul&&!wv){B.t*=STUNX;B.tm=B.t;}
+    }catch(e){if(e!==WINDUP)throw e;const a=B.wa;Object.assign(B,o);B.wa=a;B.wk=WUA[a]||'area';B.vx=0;B.wu=B.wm=G.kab?0.32:0.45;bossFace(B);
+      tone(({dash:180,up:260,down:220,shot:520,area:700})[B.wk],0.16,'square',0.06,({dash:360,up:620,down:110,shot:900,area:350})[B.wk]);}}
   updateBH(dt);
   bossContact(B);
 }
@@ -3117,6 +3146,18 @@ function bossDefeated(){
 }
 
 /* --- boss çizimi --- */
+const WUC={dash:'#ff5a3a',up:'#ffd23a',down:'#ffd23a',shot:'#ff6ad0',area:'#6ae8ff'};
+function wuFX(X,Y,B,t){const q=1-B.wu/B.wm,c=WUC[B.wk]||'#ffffff',mx=X+B.w/2,my=Y+B.h/2;
+  if(B.wk==='shot'||B.wk==='area'){for(let k=0;k<8;k++){const a=k/8*6.283+t*2,r=(1-((q*2+k*0.13)%1))*26+6;rect(b,Math.round(mx+Math.cos(a)*r),Math.round(my+Math.sin(a)*r),2,2,c);}}
+  else if(B.wk==='dash'){for(let k=0;k<3;k++)rect(b,Math.round(mx-B.face*(B.w/2+4+k*5+q*6)),Y+6+k*7,5,1,c);}
+  else for(let k=0;k<3;k++){const w=Math.round(4+q*6);rect(b,X-w-k*3,Y+B.h-2-k*2,w,1,c);rect(b,X+B.w+k*3,Y+B.h-2-k*2,w,1,c);}}
+/* kafasının üstündeki uyarı balonu: ok = atılma/zıplama, nokta = atış, şimşek = alan saldırısı */
+function wuIcon(X,Y,B,t){const k=B.st==='lower'||(B.k==='clock'&&B.st==='dtele')?'down':B.wk;if(!k)return;const c=WUC[k],x=Math.round(X+B.w/2),up=Y-20<2,y=(up?Y+B.h+5:Y-20)+(Math.floor(t*12)%2),R=(a,d,w,h)=>rect(b,x+a,y+d,w,h,c);
+  rect(b,x-8,y-1,16,14,HK);rect(b,x-7,y,14,12,'#fff6e0');rect(b,x-1,up?y-3:y+13,3,2,HK);
+  if(k==='dash'){const f=B.face;for(let i=0;i<4;i++){rect(b,x+(f>0?-4+i:3-i),y+2+i,2,8-i*2,c);rect(b,x+(f>0?1+i:-2-i),y+2+i,2,8-i*2,c);}}
+  else if(k==='up'||k==='down'){const u=k==='up';for(let i=0;i<4;i++)R(-1-i,u?2+i:9-i,2+i*2,1);R(-1,u?6:2,2,4);}
+  else if(k==='shot'){R(-5,5,3,3);R(-1,4,3,4);R(3,5,3,3);}
+  else{R(1,1,3,2);R(-1,3,3,2);R(-3,5,6,2);R(-1,7,3,2);R(-3,9,3,2);}}
 function bStars(X,Y,t){for(let k=0;k<3;k++){const a=t*5+k*2.1;rect(b,Math.round(X+Math.cos(a)*10),Math.round(Y+Math.sin(a)*3),2,2,'#ffe14a');}}
 function drawGolem(X,Y,B,t){
   const f=B.face,hit=B.hitF>0&&Math.floor(t*30)%2===0;if(B.st==='ctele'||B.st==='die')X+=Math.round(Math.sin(t*70)*1.5);
@@ -3236,10 +3277,16 @@ function bossDetail(X,Y,B,t){
 }
 function drawBoss(cx,cy,t){
   const B=G.boss;if(!B||B.dead)return;
-  const X=Math.round(B.x)-cx,Y=Math.round(B.y)-cy;
+  const X=Math.round(B.x)-cx,Y=Math.round(B.y)-cy;const wu=B.wu>0&&B.st!=='die';
   if(!(B.k==='ejder'&&(B.st==='under'||B.st==='intro')))bossAura(X,Y,B,t,cy);
+  if(wu){const q=1-B.wu/B.wm,e=Math.sin(Math.min(1,q*1.4)*1.57),mx=X+B.w/2,my=Y+B.h,k=B.wk;let sx=1,sy=1,sk=0;
+    if(k==='dash'){sk=B.face*0.28*e;sx=1-0.06*e;}else if(k==='up'||k==='down'){sx=1+0.2*e;sy=1-0.24*e;}else if(k==='shot'){sx=1+0.1*e;sy=1+0.1*e;}else{sy=1+0.16*e;sx=1-0.05*e;}
+    b.save();b.translate(mx+Math.sin(t*60)*q*1.2,my);b.transform(sx,0,sk,sy,0,0);b.translate(-mx,-my);}
   if(B.k==='makine')upr(B.y+B.h/2,cy,()=>drawMakine(X,Y,B,t));else if(B.k==='kiskac')drawKiskac(X,Y,B,t);else if(B.k==='muhafiz')drawMuhafiz(X,Y,B,t);else if(B.k==='golem')drawGolem(X,Y,B,t);else if(B.k==='raven')drawRaven(X,Y,B,t);else if(B.k==='clock')drawClock(X,Y,B,t,cy);else if(B.k==='kirpi')drawKirpi(X,Y,B,t);else if(B.k==='knight')drawKnight(X,Y,B,t);else if(B.k==='ejder')drawEjder(X,Y,B,t,cy);else if(B.k==='yeti')drawYeti(X,Y,B,t);else if(B.k==='bulut')drawBulut(X,Y,B,t);else if(B.k==='krom')drawKrom(X,Y,B,t);else if(B.k==='kolos')drawKolos(X,Y,B,t);else if(B.k==='yonetici')drawYonetici(X,Y,B,t,cy);else drawKing(X,Y,B,t);
   bossDetail(X,Y,B,t);
+  if(wu){b.restore();wuFX(X,Y,B,t);}
+  const tel=wu||/tele$/.test(B.st)||B.st==='lower';if(tel)upr(B.y+B.h/2,cy,()=>wuIcon(X,Y,B,t));
+  if(B.vul&&B.tm>0){const w=24,x=Math.round(X+B.w/2-w/2),f=clamp(B.t/B.tm,0,1);upr(B.y+B.h/2,cy,()=>{rect(b,x-1,Y-17,w+2,4,HK);rect(b,x,Y-16,Math.round(w*f),2,f<0.3?'#ff5a5a':'#6aff9a');});}
   if(B.vul&&B.t<0.35&&Math.floor(t*16)%2===0){b.globalAlpha=0.5;rect(b,X,Y,B.w,B.h,'#ff3a5a');b.globalAlpha=1;}
 }
 function drawBossFX(cx,cy,t){
@@ -3997,7 +4044,7 @@ const homeWalk=()=>scene==='home'&&!HM.mode;
 function setPlaying(v){document.body.classList.toggle('playing',v);$('hud').classList.toggle('on',v);}
 let toastT=null;function toast(s){const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1300);}
 let hintCur=null;
-function tokens(s){return s.replace('[MOVE]',isTouch?'Sol çubuk':keyName('l')+' '+keyName('r')).replace('[JUMP]',isTouch?'ZIPLA':keyName('j')).replace('[DASH]',isTouch?'DASH':keyName('da')).replace(' [AIM]',isTouch?' Çubukla yön ver.':' Yön tuşlarıyla yön ver.');}
+function tokens(s){return s.replace('[MOVE]',isTouch?(save.opt.dpad?'Yön tuşları':'Sol çubuk'):keyName('l')+' '+keyName('r')).replace('[JUMP]',isTouch?'ZIPLA':keyName('j')).replace('[DASH]',isTouch?'DASH':keyName('da')).replace(' [AIM]',isTouch?' Çubukla yön ver.':' Yön tuşlarıyla yön ver.');}
 function setHint(s){if(s===hintCur)return;hintCur=s;const e=$('hint');if(s){e.textContent=tokens(s);e.classList.add('on');}else e.classList.remove('on');}
 function refreshHintText(){const c=hintCur;hintCur=null;setHint(c||'');}
 let hudCache='';
@@ -4091,8 +4138,10 @@ function buildGrid(){
     gEl.appendChild(el);});
   $('lvTotal').textContent='★ '+totalStars()+'/'+(LEVELS.length*3);kabusUI();
 }
-function kabusUI(){$('lvKabus').textContent='KÂBUS: '+(save.kabus?'AÇIK':'KAPALI');$('lvKabus').classList.toggle('on',!!save.kabus);
-  $('lvKHelp').textContent=save.kabus?'Kontrol noktası yok · tuzaklar ve düşmanlar hızlı · bosslar %50 daha dayanıklı':'';}
+function zorUI(){const z=zorI();$('oZor').textContent='☠ BOSS ZORLUĞU: '+ZORAD[z]+' · '+['3 VURUŞ','5 VURUŞ','7-9 VURUŞ'][z];$('lvZor').textContent='☠ BOSS: '+ZORAD[z];}
+function zorSet(){save.opt.zor=(zorI()+1)%3;writeSave();zorUI();SFX.ui();toast('BOSSLAR '+ZORAD[zorI()]+': '+['3','5','7-9'][zorI()]+' VURUŞ'+(G&&G.boss&&!G.boss.dead?' · BÖLÜMÜ YENİDEN BAŞLAT':''));}
+function kabusUI(){zorUI();$('lvKabus').textContent='KÂBUS: '+(save.kabus?'AÇIK':'KAPALI');$('lvKabus').classList.toggle('on',!!save.kabus);
+  $('lvKHelp').textContent=save.kabus?'Kontrol noktası yok · tuzaklar ve düşmanlar hızlı · bosslar en dayanıklı hâlinde, boss zorluğu geçmez':'';}
 function playPressed(){
   SFX.ui();
   if(!save.seen.intro){startStory('intro',()=>{save.seen.intro=true;writeSave();startLevel(0);});return;}
@@ -4190,22 +4239,24 @@ $('oAdmin').onclick=()=>{SFX.ui();if(!adminOK()){toast('ÖNCE TÜM BÖLÜMLERİ 
 $('aBack').onclick=()=>{SFX.ui();optUI();show('s-opts');};
 $('aReset').onclick=()=>{SFX.ui();save.adm={};writeSave();admUI();if(G&&G.p)admResize(G.p);};
 let optsFrom='title';
-function optUI(){const o=save.opt;$('oJump').textContent='ZIPLAMA: '+(o.jumpHold?'BASILI TUT = YÜKSEK':'HEP TAM YÜKSEK');
+function optUI(){const o=save.opt;zorUI();$('oJump').textContent='ZIPLAMA: '+(o.jumpHold?'BASILI TUT = YÜKSEK':'HEP TAM YÜKSEK');
   updUI();$('oFun').textContent='🎉 EĞLENCE MODU: '+(o.fun?'AÇIK':'KAPALI');$('oGhost').textContent='HAYALET (EN İYİN): '+(o.ghost?'AÇIK':'KAPALI');$('oShake').textContent='EKRAN SARSINTISI: '+(o.shake?'AÇIK':'KAPALI');
   $('oVibr').textContent='TİTREŞİM: '+(o.vibr?'AÇIK':'KAPALI');
   const ok=adminOK();$('oAdmin').textContent=ok?'☠ ADMİN PANELİ'+(admActive()?' (AKTİF)':''):'🔒 ADMİN PANELİ — tüm bölümleri KÂBUS\'ta bitir ('+LEVELS.filter(L=>save.kb[L.id]!=null).length+'/'+LEVELS.length+')';
   $('oAdmin').classList.toggle('primary',ok);}
 function openOpts(from){optsFrom=from;optUI();show('s-opts');}
 function closeOpts(){SFX.ui();if(optsFrom==='pause'&&scene==='play')show('s-pause');else show('s-title');}
-const TBASE={stick:132,bJump:86,bDash:68};let tSel='bJump',tDragId=null;
-function applyTouchLayout(){const T=save.opt.touch;
+const TBASE={stick:132,bJump:86,bDash:68,dpL:58,dpR:58,dpU:58,dpD:58},TNAME={stick:'ÇUBUK',bJump:'ZIPLA',bDash:'DASH',dpL:'SOL',dpR:'SAĞ',dpU:'YUKARI',dpD:'AŞAĞI'};let tSel='bJump',tDragId=null;
+function dpadSet(){save.opt.dpad=!save.opt.dpad;writeSave();applyTouchLayout();optUI();SFX.ui();}
+function applyTouchLayout(){const T=save.opt.touch,dp=!!save.opt.dpad;document.body.classList.toggle('dpad',dp);if(dp?tSel==='stick':tSel.startsWith('dp'))tSel='bJump';
+  $('oDpad').textContent=$('teDpad').textContent='🕹 YÖN: '+(dp?'4 TUŞ':'JOYSTICK');
   for(const id in TBASE){const el=$(id),sc=T.size[id]||1,sz=Math.round(TBASE[id]*sc);el.style.width=el.style.height=sz+'px';
-    if(id!=='stick')el.style.fontSize=Math.round(14*Math.max(0.8,sc))+'px';
+    if(id!=='stick')el.style.fontSize=Math.round((id.startsWith('dp')?20:14)*Math.max(0.8,sc))+'px';
     const ps=T.pos[id];if(ps){el.style.left=(ps.x*100)+'%';el.style.top=(ps.y*100)+'%';el.style.right=el.style.bottom='auto';el.style.margin=(-sz/2)+'px 0 0 '+(-sz/2)+'px';}
     else{el.style.left=el.style.top=el.style.right=el.style.bottom=el.style.margin='';}
     el.classList.toggle('sel',document.body.classList.contains('tedit')&&id===tSel);}
   const ks=Math.round(54*(T.size.stick||1));const kn=$('knob');kn.style.width=kn.style.height=ks+'px';kn.style.margin=(-ks/2)+'px 0 0 '+(-ks/2)+'px';
-  $('touch').style.opacity=T.op;$('teSel').textContent='Seçili: '+({stick:'ÇUBUK',bJump:'ZIPLA',bDash:'DASH'})[tSel]+' · boyut %'+Math.round((T.size[tSel]||1)*100)+' · saydamlık %'+Math.round(T.op*100);}
+  $('touch').style.opacity=T.op;$('teSel').textContent='Seçili: '+TNAME[tSel]+' · boyut %'+Math.round((T.size[tSel]||1)*100)+' · saydamlık %'+Math.round(T.op*100);}
 function tDrag(el){
   el.addEventListener('pointerdown',e=>{if(!document.body.classList.contains('tedit'))return;e.stopImmediatePropagation();e.preventDefault();
     tSel=el.id;tDragId=e.pointerId;try{el.setPointerCapture(e.pointerId);}catch(_){}applyTouchLayout();});
@@ -4219,7 +4270,7 @@ function optsBack(){const on=screens.find(x=>$(x).classList.contains('on'));if(o
   if(on==='s-admin'){show('s-opts');optUI();return true;}if(on==='s-opts'){closeOpts();return true;}if(on==='s-keys'){capture=null;show('s-opts');return true;}if(on==='s-tedit'){closeTouchEdit();return true;}return false;}
 $('tOpts').onclick=()=>{SFX.ui();openOpts('title');};
 $('pOpts').onclick=()=>{SFX.ui();openOpts('pause');};
-$('oBack').onclick=closeOpts;
+$('oBack').onclick=closeOpts;$('oZor').onclick=$('lvZor').onclick=zorSet;
 $('oJump').onclick=()=>{save.opt.jumpHold=!save.opt.jumpHold;writeSave();optUI();SFX.ui();};
 $('oFun').onclick=()=>{save.opt.fun=!save.opt.fun;writeSave();optUI();SFX.ui();toast(save.opt.fun?'EĞLENCE MODU AÇIK · BOSSLAR HARİÇ HER ŞEY AÇIK':'EĞLENCE MODU KAPALI');};
 $('oGhost').onclick=()=>{save.opt.ghost=!save.opt.ghost;writeSave();optUI();SFX.ui();};
@@ -4239,7 +4290,7 @@ $('oKeys').onclick=()=>{SFX.ui();buildKeys();show('s-keys');};
 $('kBack').onclick=()=>{capture=null;SFX.ui();show('s-opts');};
 $('kReset').onclick=()=>{capture=null;save.opt.keys=JSON.parse(JSON.stringify(DEFKEYS));rebuildKeymap();writeSave();buildKeys();updateHelp();SFX.ui();};
 $('oTouch').onclick=()=>{SFX.ui();openTouchEdit();};
-$('teDone').onclick=closeTouchEdit;
+$('teDone').onclick=closeTouchEdit;$('oDpad').onclick=$('teDpad').onclick=dpadSet;
 $('teReset').onclick=()=>{save.opt.touch={pos:{},size:{},op:1};writeSave();applyTouchLayout();SFX.ui();};
 const tSize=d=>{const T=save.opt.touch;T.size[tSel]=clamp(Math.round(((T.size[tSel]||1)+d)*10)/10,0.6,1.8);writeSave();applyTouchLayout();SFX.ui();};
 $('tePlus').onclick=()=>tSize(0.1);$('teMinus').onclick=()=>tSize(-0.1);
@@ -4985,6 +5036,7 @@ $('reqSend').onclick=()=>{SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'3.5',d:'23.12.2026',t:'Boss zorluğu, yön tuşları ve boss uyarıları',i:['☠ BOSS ZORLUĞU: KOLAY 3, ORTA 5, ZOR 7-9 vuruş · AYARLAR ya da BÖLÜMLER ekranından seç (KÂBUS aynı)','🕹 AYARLAR → YÖN: joystick ya da 4 ayrı tuş seç; tuşların yeri ve boyutu DOKUNMATİK DÜZEN ile değişir','⚠ Bosslar saldırmadan önce hazırlanıyor; kafalarındaki balon atılma, zıplama, atış ya da alan saldırısını gösteriyor','💫 Bosslar daha uzun süre sersem kalıyor, kalan süre üstlerindeki çubukta yazıyor']},
  {v:'3.4',d:'23.12.2026',t:'Bölüm kilidi düzeldi (VETTEL bildirdi)',i:['🔓 Bir bölümü 3 yıldızla bitirince sonraki bölüm artık BÖLÜMLER listesinde de açılıyor','▶ OYNA artık en baştaki eksik bölüme değil, kaldığın yere götürüyor']},
  {v:'3.3',d:'23.12.2026',t:'Uzay büyüdü, yıldızlar düzeldi (Osman istedi)',i:['🚀 Uzay İstasyonu tamamlandı: 3 yeni bölüm ve yeni boss','⚡ Boss: Çekim Çekirdeği. Olduğun yarıyı elektrikle doldurur, hemen çizgiyi geç!','★ Boşluğun ortasında ya da çok yüksekte duran yıldızlar daha mantıklı yerlere taşındı']},
  {v:'3.2',d:'23.12.2026',t:'Turunç Abla\'yı kurtar! (Osman istedi)',i:['🏖 Turunç Sahili büyüdü: 3 yeni bölüm ve yeni boss','🦀 Boss: sırtında hazine sandığı taşıyan Kaptan Kıskaç','🧡 Boss\'u yen, Turunç Abla\'yı kafesten kurtar: evinde kendi odası açılır, her gün ◆ 15 hediye verir','▶ Ana menüde OYNA artık ortada ve en büyük']},

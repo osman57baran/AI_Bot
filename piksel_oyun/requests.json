@@ -92,15 +92,15 @@
   "by": "ersin",
   "text": "joystik yerine 4 tane buton olsun sağ sol aşağı yukarı özelleştirilebilsin. joystick mi tusmu secilebilsin",
   "date": "2026-12-23",
-  "status": "sirada",
-  "note": ""
+  "status": "yapildi",
+  "note": "v3.5 ile eklendi"
  },
  {
   "id": "50cu9Rl42JGN",
   "by": "ersin",
   "text": "bosslar bir saldırı yapmadan önce o saldırıyı yapacağına dair kısa bıi animasyon girsin. ve bossların stun süresi uzasın",
   "date": "2026-12-23",
-  "status": "sirada",
-  "note": ""
+  "status": "yapildi",
+  "note": "v3.5 ile eklendi"
  }
 ]
