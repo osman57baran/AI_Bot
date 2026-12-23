@@ -1838,7 +1838,9 @@ function maxDone(){let m=-1;LEVELS.forEach((L,i)=>{if(save.best[L.id])m=i;});ret
 function full3(i){const L=LEVELS[i];const b=L&&save.best[L.id];return !!(b&&b.stars&&b.stars.every(Boolean));}
 function maxFull(){let m=-1;for(let i=0;i<LEVELS.length;i++){if(full3(i))m=i;else break;}return m;}
 function funOn(){return !!(save.opt&&save.opt.fun);}
-function isOpen(i){if(i>=LEVELS.length)return false;if(funOn()&&!LEVELS[i].boss)return true;return i<=maxFull()+1||!!save.best[LEVELS[i].id];}
+function isOpen(i){if(i>=LEVELS.length)return false;if(funOn()&&!LEVELS[i].boss)return true;return i<=maxFull()+1||full3(i-1)||!!save.best[LEVELS[i].id];}
+/* OYNA: son bitirilen bölümün devamı; o kapalıysa ya da tamamsa ilk eksik bölüm */
+function devamLv(){const k=LEVELS.findIndex(L=>L.id===save.son);if(k>=0){if(!full3(k))return k;if(k+1<LEVELS.length&&isOpen(k+1)&&gateOK(k+1)&&!full3(k+1))return k+1;}return maxFull()+1;}
 function lvLabel(i){const L=LEVELS[i];return 'DÜNYA '+(L.world+1)+(L.boss?' · BOSS':' · BÖLÜM '+(L.wk+1));}
 function wallet(){let n=0;for(const L of LEVELS){const b=save.best[L.id];if(!b)continue;n+=b.coins||0;if(b.stars&&b.stars.every(Boolean))n+=10;if(save.kb[L.id]!=null)n+=15;}return n+(save.bonus||0)-(save.spent||0);}
 function totalStars(){let n=0;for(const k in save.best){const b=save.best[k];if(b&&b.stars)n+=b.stars.filter(Boolean).length;}return n;}
@@ -4036,7 +4038,7 @@ function completeLevel(){
   const wasAdm=adminOK();
   if(G.kab){const pk=save.kb[id];save.kb[id]=pk==null?G.time:Math.min(pk,G.time);}
   if(!wasAdm&&adminOK())setTimeout(()=>toast('☠ ADMİN PANELİ AÇILDI! (AYARLAR)'),1600);
-  const w0=wallet();save.best[id]=nb;writeSave();const earned=wallet()-w0;const perkMsg=newPerkCheck();
+  const w0=wallet();save.best[id]=nb;save.son=id;writeSave();const earned=wallet()-w0;const perkMsg=newPerkCheck();
   const ghPrev=G.gh?G.gh.t:null;const ghNew=saveGhost();
   const gi=G;
   setTimeout(()=>{if(G!==gi)return;scene='done';setPlaying(false);
@@ -4094,8 +4096,8 @@ function kabusUI(){$('lvKabus').textContent='KÂBUS: '+(save.kabus?'AÇIK':'KAPA
 function playPressed(){
   SFX.ui();
   if(!save.seen.intro){startStory('intro',()=>{save.seen.intro=true;writeSave();startLevel(0);});return;}
-  const m=maxFull();
-  if(m>=LEVELS.length-1)goLevels();else goLevel(m+1);
+  const m=devamLv();
+  if(m>=LEVELS.length)goLevels();else goLevel(m);
 }
 function nextPressed(){
   SFX.ui();if(!G)return goLevels();const i=G.i;
@@ -4983,6 +4985,7 @@ $('reqSend').onclick=()=>{SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'3.4',d:'23.12.2026',t:'Bölüm kilidi düzeldi (VETTEL bildirdi)',i:['🔓 Bir bölümü 3 yıldızla bitirince sonraki bölüm artık BÖLÜMLER listesinde de açılıyor','▶ OYNA artık en baştaki eksik bölüme değil, kaldığın yere götürüyor']},
  {v:'3.3',d:'23.12.2026',t:'Uzay büyüdü, yıldızlar düzeldi (Osman istedi)',i:['🚀 Uzay İstasyonu tamamlandı: 3 yeni bölüm ve yeni boss','⚡ Boss: Çekim Çekirdeği. Olduğun yarıyı elektrikle doldurur, hemen çizgiyi geç!','★ Boşluğun ortasında ya da çok yüksekte duran yıldızlar daha mantıklı yerlere taşındı']},
  {v:'3.2',d:'23.12.2026',t:'Turunç Abla\'yı kurtar! (Osman istedi)',i:['🏖 Turunç Sahili büyüdü: 3 yeni bölüm ve yeni boss','🦀 Boss: sırtında hazine sandığı taşıyan Kaptan Kıskaç','🧡 Boss\'u yen, Turunç Abla\'yı kafesten kurtar: evinde kendi odası açılır, her gün ◆ 15 hediye verir','▶ Ana menüde OYNA artık ortada ve en büyük']},
  {v:'3.1',d:'23.12.2026',t:'Akıcı çekim ve evde gezinti (Osman istedi)',i:['🔄 Uzayda çizgiyi geçince artık ekran dönmez, sadece Kıvı takla atıp döner; oyun hiç durmaz','🏠 Evimde joystick veya tuşlarla kendin yürü ve zıpla','🚪 Dolabın ya da yatağın yanında yukarı bas: gardırop açılır, Kıvı uyur']},
