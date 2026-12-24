@@ -376,7 +376,7 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
   <div class="tot" id="hWallet"></div>
   <div class="row" id="hAct"></div>
   <div id="hPanel"><div class="row" id="hTabs"></div><div class="grid" id="hGrid"></div></div>
-  <div class="row"><button class="btn small primary" id="hLook">👕 GARDIROP</button><button class="btn small gold" id="hItems">🛋 EVİ DÖŞE</button><button class="btn small" id="hBack">◀ GERİ</button></div>
+  <div class="row"><button class="btn small primary" id="hLook">👕 GARDIROP</button><button class="btn small gold" id="hItems">🛋 EVİ DÖŞE</button><button class="btn small gold" id="hEv" style="display:none">🏠 EV</button><button class="btn small" id="hBack">◀ GERİ</button></div>
 </section>
 
 <section class="screen" id="s-endmenu">
@@ -4139,7 +4139,7 @@ function frame(now){
 
 /* ================= ARAYÜZ ================= */
 const screens=['s-home','s-req','s-notes','s-comm','s-edit','s-title','s-story','s-levels','s-pause','s-done','s-opts','s-keys','s-tedit','s-shop','s-endmenu','s-end','s-admin'];
-function show(id){document.body.classList.toggle('home',id==='s-home');for(const s of screens)$(s).classList.toggle('on',s===id);document.querySelectorAll('.kf').forEach(e=>e.classList.remove('kf'));
+function show(id){document.body.classList.toggle('home',id==='s-home');if(id!=='s-home')try{E3.kapat();}catch(e){}for(const s of screens)$(s).classList.toggle('on',s===id);document.querySelectorAll('.kf').forEach(e=>e.classList.remove('kf'));
   const on=id?$(id):null;if(on){const pr=on.querySelector('.btn.primary:not([disabled]),.card:not(.locked),.btn');if(pr&&!isTouch)try{pr.focus({preventScroll:true});}catch(e){}}else if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
 const homeWalk=()=>scene==='home'&&!HM.mode;
 function setPlaying(v){inp.ep=false;yetH='-';try{yetUI();}catch(e){}document.body.classList.toggle('playing',v);$('hud').classList.toggle('on',v);document.body.classList.toggle('okc',!!v&&!!(G&&G.okc));}
@@ -5500,6 +5500,7 @@ $('reqSend').onclick=()=>{if(Date.now()-reqDok<1500)return;SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'6.2',d:'24.12.2026',t:'Menü düzeltmesi',i:['🐞 Kasabadan menüye dönünce kasaba artık arkada kalmıyor','🏠 Kasabada EV tuşu: tek dokunuşla eve git']},
  {v:'6.1',d:'24.12.2026',t:'3D plaj',i:['🏖 Plaj açıldı: kasabada iskelenin yanından ya da evde DIŞARI menüsünden git','🌊 Denize yürüyerek gir, yüz, Turunç Abla\'ya su sıçrat, dal ve mercanların arasında 9 kabuk topla','☀ Havluya uzanıp güneşlen: kremini sür, arada dön, iki tarafını da bronzlaştır · gece yıldız say','🤝 Kıyıda el ele yürü, kumda ayak iziniz kalır · 🏰 kumdan kale yap · 🍦 Şerbet Teyze\'den dondurma al','👙 Turunç Abla plajda mayosunu ve pareosunu giyer']},
  {v:'6.0',d:'24.12.2026',t:'3D kasaba ve birlikte ev hayatı',i:['🏘 Kasaba artık 3D: çeşmeli meydan, dükkânlar, komşular, liman ve iskele. Kendi gözünden gez','⚔ Lonca (iki katı da), balıkçı dükkânı ve bahçe içine girilen 3D yerler oldu, ekinler 3D büyüyor','🛏 Evliysen Turunç Abla\'yla yatağa uzan: fısıldaş, sarıl, birlikte uyu, sabah yatakta kahvaltı et','🛋 Yukarıda koltukta yan yana otur · 🪶 yastık savaşı yap: sağa sola kaç, yastığı fırlat','👕 Gardıropta Kıvı 3D: saç, kıyafet, atkı ve şapkaları üstünde gör']},
  {v:'5.9',d:'24.12.2026',t:'Turunç Abla kendi hayatında',i:['📖 Turunç Abla artık sürekli sana bakmıyor: kitap okur, çiçek sular, kupaları siler, çay içer, plak seçip dans eder, evcil hayvanı sever','💋 Evliysen Turunç Abla\'yı öp, elini tut; saçına dokunup okşa, burnuna dokun','👀 Yanına gelince ya da arada bir göz ucuyla bakar, konuşunca sana döner','👆 Etrafa bakma düzeldi: parmağını hangi yöne sürüklersen o yöne bakarsın, düğmelerin üstünden geçerken takılmaz']},
@@ -5679,7 +5680,7 @@ function talkTick(dt){const T=HM.talk;HM.idle=0;HM.atx=HM.ax;
   T.nx-=dt;if(T.nx<=0){const y=$('hYaz');if(y&&(y.value||document.activeElement===y)){T.nx=1;return;}if(T.cok&&T.cok.length){ablaDer(T.cok.shift());return;}T.cok=null;if(!T.q&&!T.on&&(T.so|0)<6){const k=yeniSoru();if(k){T.q=k;T.so=(T.so|0)+1;ablaDer(pick(HAF[k].q));return;}}T.nx=1e9;}}
 /* ---------- düğmeler ---------- */
 const GEZN={plaj:'🏖 PLAJ',gezi:'🚶 GEZİNTİ',piknik:'🧺 PİKNİK',balik:'🎣 BALIK TUT',album:'📷 ALBÜM',olta:'🐟 BALIKÇI',bahce:'🌻 BAHÇE',lonca:'⚔ LONCA',okharita:'🏹 KAMIŞ',yemek:'🍳 YEMEK YAP',ritim:'💃 DANS'};
-function actUI(){const w=HM.wed,g=HM.gez,cl=document.body.classList;cl.toggle('yat',!!HM.yat);cl.toggle('yasta',!!HM.yat&&HM.yat.k==='yastik');cl.toggle('wed',!!w||!!g);cl.toggle('wedv',!!w&&w.ph==='video');cl.toggle('gez',!!g);cl.toggle('gezd',!!g&&(g.k==='kasaba'||g.k==='plaj'||g.k==='aga'||g.k==='bahce'||g.k==='lonca'&&!g.pano));$('hBack').textContent=w&&w.ph==='video'?'GEÇ ▶':g?(g.k==='album'?'◀ KAPAT':g.k==='kasaba'?'◀ MENÜ':g.pano||g.k==='okharita'?'◀ SALON':g.kasa?'◀ KASABA':'◀ EVE DÖN'):'◀ GERİ';const e=$('hAct');e.innerHTML='';e.classList.toggle('kon',!!HM.talk);e.classList.toggle('ust',!!(HM.sub||HM.talk));e.classList.toggle('dik',!HM.sub&&!HM.talk);
+function actUI(){const w=HM.wed,g=HM.gez,cl=document.body.classList;cl.toggle('yat',!!HM.yat);cl.toggle('yasta',!!HM.yat&&HM.yat.k==='yastik');cl.toggle('wed',!!w||!!g);cl.toggle('wedv',!!w&&w.ph==='video');cl.toggle('gez',!!g);cl.toggle('gezd',!!g&&(g.k==='kasaba'||g.k==='plaj'||g.k==='aga'||g.k==='bahce'||g.k==='lonca'&&!g.pano));$('hEv').style.display=g&&g.k==='kasaba'?'':'none';$('hBack').textContent=w&&w.ph==='video'?'GEÇ ▶':g?(g.k==='album'?'◀ KAPAT':g.k==='kasaba'?'◀ MENÜ':g.pano||g.k==='okharita'?'◀ SALON':g.kasa?'◀ KASABA':'◀ EVE DÖN'):'◀ GERİ';const e=$('hAct');e.innerHTML='';e.classList.toggle('kon',!!HM.talk);e.classList.toggle('ust',!!(HM.sub||HM.talk));e.classList.toggle('dik',!HM.sub&&!HM.talk);
   const A=abS(),ok=!HM.st&&(HM.room===1||(!!A.wed&&!HM.room));if(!ok||HM.mode||w||HM.act||g)HM.talk=null;const add=(n,fn,c)=>{const q=document.createElement('button');q.className='btn small'+(c||'');q.textContent=n;q.onclick=fn;e.appendChild(q);};
   if(g){if(g.btn)add(g.btn,()=>{g.bas=1;},' primary');if(g.btn2)add(g.btn2,()=>{g.bas2=1;});if(g.btn3)add(g.btn3,()=>{g.bas3=1;});if(g.btn4)add(g.btn4,()=>{g.bas4=1;});return;}
   if(HM.yat&&E3.acik&&!w){e.classList.add('ust');e.classList.remove('dik');E3.yatDugme(add);return;}if(HM.mode||w||HM.act||!ok)return;
@@ -7201,7 +7202,7 @@ function plajSon(S,t,g,by,n,yuz){const su=SUY(t),alt=by<su-0.05;
   if(g.mod==='el'&&abS().wed&&ab.elLM&&T.tutan){const q=pt(ab.elLM,0,-0.05,0);ciz(T.tutan,M(Tr(q[0],q[1]-0.012,q[2]),Ry(cam.yaw+PI)),{toon:1,k:0.003});}
   if(g.mod==='gun'&&ablaVar()&&ab.basM&&!g.yuz&&!n){T.gzl=T.gzl||new O().kure(-0.048,0.004,0.112,0.04,0.034,0.016,hx('#2a1a30'),{nu:16,nv:9}).kure(0.048,0.004,0.112,0.04,0.034,0.016,hx('#2a1a30'),{nu:16,nv:9}).boru([[-0.115,0.012,0.04],[-0.085,0.014,0.095],[0,0.012,0.13],[0.085,0.014,0.095],[0.115,0.012,0.04]],[0.006,0.007,0.007,0.007,0.006],hx('#ffd23a'),{nu:7}).yap();ciz(T.gzl,ab.basM,{toon:1,k:0.002,par:1});}}
 function parcaCizG(dt,by){for(const q of parca){q.l-=dt;if(q.su){q.vy-=dt*6.5;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;if(q.l>0)ciz(T.top,M(Tr(q.x,q.y,q.z),Sc(q.s,q.s*1.4,q.s)),{duz:1,z:q.su===2?[0.93,0.78,0.5]:[0.85,0.97,1],a:clamp(q.l*2,0,0.95)});continue;}q.y+=dt*0.28;q.f+=dt*2;if(q.l>0)ciz(T.kalp,M(Tr(q.x+Math.sin(q.f)*0.04,q.y,q.z),Ry(cam.yaw+PI),Rx(cam.pit),Sc(q.s,q.s,q.s)),{t:'kalp',duz:1,a:clamp(q.l*1.4,0,1)});}parca=parca.filter(q=>q.l>0);}
-return{kare,cam,ab,plaj:plajIs,yolBul,bos,acikYol,isL,yatBasla,yatIs,yatKalk,yatDugme,sahne:()=>SN,sahneAc,ekr:ekran,isler:ISLER,isVer:i=>{ab.sonIs=null;ab.is=ISLER[HM.room?1:0][i];const q=ab.is;ab.yol=yolBul(ab,q.k?pt3.x+0.4:q.x,q.k?pt3.z:q.z);ab.var=0;ab.tak=0;ab.mir=null;ab.ot=0;},goster,var:()=>kur(),get acik(){return ac3;},hot:()=>hot,kullan,dolu,res:()=>[res,fps,W,H]};})();
+return{kare,cam,ab,plaj:plajIs,yolBul,bos,acikYol,isL,yatBasla,yatIs,yatKalk,yatDugme,sahne:()=>SN,sahneAc,ekr:ekran,isler:ISLER,isVer:i=>{ab.sonIs=null;ab.is=ISLER[HM.room?1:0][i];const q=ab.is;ab.yol=yolBul(ab,q.k?pt3.x+0.4:q.x,q.k?pt3.z:q.z);ab.var=0;ab.tak=0;ab.mir=null;ab.ot=0;},kapat:()=>{goster(false);document.body.classList.remove('d3pano','d3t','gezd','yat','yasta');parca=[];},goster,var:()=>kur(),get acik(){return ac3;},hot:()=>hot,kullan,dolu,res:()=>[res,fps,W,H]};})();
 function drawHome(){if(E3.kare())return;if(HM.gez){drawGez();return;}if(HM.wed&&HM.wed.ph!=='oda'){drawWed();return;}const t=menuT,H=homeS(),fy=VH-60,r=(x,y,w,h,c)=>rect(b,Math.round(x),Math.round(y),w,h,c);HM.box=[];const dt=clamp(t-(HM.lt||t),0,0.1);HM.lt=t;
   /* duvar */
   const W=H.wall|0;
@@ -7281,7 +7282,7 @@ function drawHome(){if(E3.kare())return;if(HM.gez){drawGez();return;}if(HM.wed&&
 $('tHome').onclick=()=>{SFX.ui();homeOpen();};
 $('hLook').onclick=()=>{SFX.ui();HM.st=null;HM.mode=HM.mode==='look'?null:'look';HM.room=0;HM.tx=Math.round(VW*0.22);HM.zz=false;homeUI();};
 $('hItems').onclick=()=>{SFX.ui();HM.st=null;HM.mode=HM.mode==='item'?null:'item';HM.room=0;homeUI();};
-$('hBack').onclick=homeBack;
+$('hBack').onclick=homeBack;$('hEv').onclick=()=>{if(!HM.gez||HM.gez.k!=='kasaba')return;eveGir();};
 /* gizli düğün hediyesi: cüzdan yazısına arka arkaya 7 dokunuş, kayıt başına bir kez */
 {let n=0,z=0;const w=$('hWallet');w.style.pointerEvents='auto';w.addEventListener('pointerdown',()=>{const s=Date.now();n=s-z<900?n+1:1;z=s;if(n<7)return;n=0;if(save.hediye){toast('HEDİYENİ ALMIŞTIN 🧡');return;}save.hediye=1;save.bonus=(save.bonus||0)+YUZUK;writeSave();SFX.star();toast('🎁 DÜĞÜN HEDİYESİ · +'+YUZUK+' ◆');homeUI();});}
 $('s-home').addEventListener('pointerdown',e=>{if(e.target!==$('s-home'))return;const q=$('c').getBoundingClientRect();homeTap((e.clientX-q.left)/q.width*VW,(e.clientY-q.top)/q.height*VH);});
