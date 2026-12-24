@@ -1,13 +1,13 @@
 // Tarayıcıda çalışan çözücü: verilen bölümü (index) bayrak + tüm yıldızlarla bitirmeye çalışır.
 window.__solve=function(lv,kab,budget,seed){
-  const K=window.__kivi;const I=K.inp;K.save().kabus=!!kab;K.startLevel(lv);if(!window.__CHASE)K.G.chase=0;
+  const K=window.__kivi;const I=K.inp;K.save().kabus=!!kab;K.startLevel(lv);if(!window.__CHASE)K.G.chase=0;const DIK=!!K.G.yuk,ORD=g=>DIK?g.H*16-g.p.y:g.p.x;
   function snap(g){const s={};for(const k in g){if(k==='static'||k==='parts'||k==='ghosts')s[k]=k==='static'?g[k]:[];else s[k]=structuredClone(g[k]);}
     if(g.p.ride)s.p.ride=s.movers[g.movers.indexOf(g.p.ride)];return s;}
   function clr(){for(const k of['l','r','u','d','j','da'])I[k]=0;I.jp=I.dp=false;}
   let rs=(12345+seed*99991)>>>0;const rnd=()=>{rs=(rs*1103515245+12345)&0x7fffffff;return rs/0x7fffffff;};
   const ri=(a,b)=>a+Math.floor(rnd()*(b-a+1));
   clr();for(let i=0;i<40;i++)K.step(K.DT);
-  const nodes=new Map();const W=K.G.W;nodes.set('s',{st:snap(K.G),v:0,x:K.G.p.x});
+  const nodes=new Map();const W=DIK?K.G.H:K.G.W;nodes.set('s',{st:snap(K.G),v:0,x:ORD(K.G)});
   const nst=K.G.stars.length;const found=Array(nst).fill(false);let flag=false,iters=0;const t0=performance.now();
   const done=()=>flag&&found.every(Boolean);
   while(performance.now()-t0<budget&&!done()){
@@ -44,7 +44,7 @@ window.__solve=function(lv,kab,budget,seed){
     clr();for(let k=0;k<40&&!g.p.onGround;k++){K.step(K.DT);if(g.p.dead){dead=true;break;}}
     if(dead)continue;g.stars.forEach((s,i)=>{if(s.taken)found[i]=true;});
     if(g.p.onGround){const key=(g.p.ride?'m'+g.movers.indexOf(g.p.ride)+'_':'')+Math.floor((g.p.x+4)/16)+','+Math.floor((g.p.y+g.p.h-1)/16)+(g.p.canDash?'':'n');
-      if(!nodes.has(key))nodes.set(key,{st:snap(g),v:0,x:g.p.x});}
+      if(!nodes.has(key))nodes.set(key,{st:snap(g),v:0,x:ORD(g)});}
   }
   let mx=0;for(const e of nodes.values())mx=Math.max(mx,e.x);
   return {ok:done(),flag,found,iters,nodes:nodes.size,maxX:Math.floor(mx/16),W,sec:+((performance.now()-t0)/1000).toFixed(1)};
