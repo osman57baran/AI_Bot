@@ -100,6 +100,9 @@ const POOLS={
   9:['neonRoof','blink','cannon','flyers','walkers','moverH','saws','updash','gaps','spikes','crumble'],
   10:['portalWall','portalGap','portalUp','blink','cannon','moverU','platforms','saws','springWall','portalWall','portalGap'],
   11:['blink','cannon','flyers','walkers','moverH','moverU','crumble','platforms','saws','spikes','updash','gaps'],
+  14:['lavaPool','kIzgara','jets','kBoru','crack','ceilSpike','crumble','moverH','shaft','kSal','cannon','crystal','saws'],
+  15:['sKapi','sMayin','sTunel','sAkinti','sYilan','sTop','sAnali','sCatlak','sBlink','sMercan'],
+  16:['lDolap','lTrambolin','lTren','lBalon','lCadir','lAraba','blink','cannon','moverU','saws','updash','crumble','springWall'],
   12:['stairs','flyers','springWall','moverH','crumble','platforms','updash','walkers','gaps','cannon','moverU'],
 };
 P.portalWall=(r,d,mk,st)=>{const th=ri(r,2,3),pre=ri(r,3,5),post=ri(r,3,5);const W=pre+1+th+post+2;const g=mk(W);const wx=pre+2;
@@ -116,8 +119,36 @@ P.portalUp=(r,d,mk,st)=>{const h=ri(r,7,8);const tw=ri(r,5,7);const pre=ri(r,3,4
 P.neonRoof=(r,d,mk,st)=>{const n=ri(r,3,4);const W0=[];let W=3;for(let i=0;i<n;i++){const w=ri(r,3,5),gap=ri(r,2,3+Math.round(d*2));W0.push([W,w,gap]);W+=w+gap;}W+=3;const g=mk(W);
   for(const[x,w,gap]of W0){const h=ri(r,0,3);if(h)g.rect(x,12-h,x+w-1,11,'#');g.pit(x+w,x+w+gap-1);g.coin(x+Math.floor(w/2),12-h-2);}
   if(st){const[x,w]=W0[ri(r,0,n-1)];g.star=[x+Math.floor(w/2),5];}return g;};
+/* kanalizasyon */
+P.kIzgara=(r,d,mk,st)=>{const pw=ri(r,11,14+Math.round(3*d));const W=pw+6;const g=mk(W);g.pit(3,pw+2);let x=5,y=10,a=0;let hx=x,hy=y;while(x<pw+1){const w=ri(r,1,3);g.rect(x,y,x+w-1,y,a++%2?'X':'-');g.coin(x,y-1);if(y<hy){hy=y;hx=x;}x+=w+ri(r,2,3+Math.round(d));y=Math.max(7,Math.min(11,y+ri(r,-2,2)));}
+  g.set(3+Math.floor(pw/2),Math.min(6,hy-2),r()<0.5?'Q':'O');if(st)g.star=[hx,hy-3];return g;};
+P.kBoru=(r,d,mk,st)=>{const n=ri(r,3,4),sp=ri(r,4,5),W=5+n*sp;const g=mk(W);g.rect(2,mk.ceil,W-3,7,'B');for(let i=0;i<n;i++){const x=3+i*sp;if(i%2)g.pit(x,x+1);else g.set(x,11,'J');if(r()<0.5)g.set(x+2,8,'v');g.coin(x+2,10);}
+  if(st){const x=3+ri(r,1,n-1)*sp+1;g.rect(x-1,5,x+1,7,'.');g.star=[x,5];}return g;};
+P.kSal=(r,d,mk,st)=>{const pw=ri(r,9,12);const W=pw+6;const g=mk(W);g.pit(3,pw+2);g.set(4,ri(r,10,11),'H');const a=ri(r,6,8);g.rect(a,mk.ceil,a+2,ri(r,5,6),'B');g.set(a+1,7,'v');if(r()<0.6)g.set(pw,ri(r,6,8),'f');if(st)g.star=[a+4,ri(r,5,7)];for(let k=6;k<pw;k+=3)g.coin(k,9);return g;};
+/* su altı: hep yüzülür, engel geçişlerdir */
+P.sKapi=(r,d,mk,st)=>{const n=ri(r,3,4),W=4+n*6;const g=mk(W);let py=ri(r,4,8);for(let i=0;i<n;i++){const x=3+i*6,gh=d>0.8?2:3;const y=Math.max(mk.ceil+1,Math.min(10-gh,i%2?ri(r,7,8):ri(r,3,4)));g.rect(x,mk.ceil,x+1,y-1,'#');g.rect(x,y+gh,x+1,11,'#');if(r()<d&&y-2>=mk.ceil&&gh>2){g.rect(x,y+gh,x+1,y+gh,'^');}g.coin(x,y+1);g.coin(x+1,y+1);py=y;}
+  if(st){const i=ri(r,0,n-2);g.star=[3+i*6+4,r()<0.5?mk.ceil:11];}return g;};
+P.sMayin=(r,d,mk,st)=>{const n=ri(r,4,5),W=5+n*4;const g=mk(W);for(let i=0;i<n;i++){const x=4+i*4;const k=pick(r,['o','o','Q','O']);if(k==='o'){const y=ri(r,3,6);g.set(x,y,'o');g.set(x+ri(r,0,1),y+ri(r,4,5),'o');}else g.set(x,ri(r,5,8),k);g.coin(x+2,ri(r,3,10));}
+  if(st)g.star=[4+ri(r,1,n-2)*4+1,ri(r,4,9)];return g;};
+P.sTunel=(r,d,mk,st)=>{const W=ri(r,17,21);const g=mk(W);g.rect(2,mk.ceil,W-3,11,'#');let y=ri(r,5,8),x=2;const gh=3;let sx=0,sy=0;while(x<W-2){const w=Math.min(ri(r,3,4),W-2-x);g.rect(x,y,x+w-1,y+gh-1,'.');if(x>2&&w>2&&r()<0.35+d*0.4){if(r()<0.5)g.set(x+1,y+gh-1,'^');else g.set(x+1,y,'v');}g.coin(x+w-1,y+1);if(x>5&&!sx){sx=x+1;sy=y;}x+=w;const ny=Math.max(mk.ceil+1,Math.min(9,y+pick(r,[-2,-1,1,2])));if(x<W-2)g.rect(x-1,Math.min(y,ny),x-1,Math.max(y,ny)+gh-1,'.');y=ny;}
+  if(st){g.rect(sx,sy-2,sx,sy-1,'.');g.star=[sx,sy-2];}return g;};
+P.sAkinti=(r,d,mk,st)=>{const W=ri(r,15,18);const g=mk(W);const a=ri(r,4,5);g.rect(a+3,5,a+5,11,'#');g.rect(a,3,a+2,11,'A');g.rect(a-1,mk.ceil,a+2,mk.ceil,'v');g.rect(a+3,mk.ceil,a+3,mk.ceil,'v');const b=a+8;g.rect(b,mk.ceil,b+1,8,'#');g.rect(b-2,11,b-1,11,'^');g.coin(a+1,6);g.coin(a+4,4);if(st)g.star=[a+7,r()<0.5?3:9];if(d>0.6&&b+4<W)g.set(b+3,ri(r,5,8),'o');return g;};
+P.sYilan=(r,d,mk,st)=>{const n=ri(r,3,4),sp=ri(r,4,5),W=4+n*sp+2;const g=mk(W);const u=r()<0.5?0:1;for(let i=0;i<n;i++){const x=3+i*sp;if((i+u)%2){g.rect(x,mk.ceil,x,ri(r,8,9),'#');if(r()<d)g.rect(x-1,ri(r,3,5),x-1,6,'L');}else{g.rect(x,ri(r,4,5),x,11,'#');if(r()<d)g.rect(x+1,8,x+1,ri(r,9,10),'R');}g.coin(x+2,ri(r,4,9));}
+  if(st){const i=ri(r,0,n-2);g.star=[3+i*sp+2,(i+u)%2?mk.ceil:11];}return g;};
+P.sTop=(r,d,mk,st)=>{const W=ri(r,15,18);const g=mk(W);const ys=d>0.7?[3,7,10]:[4,9];for(const y of ys)g.set(W-1,y,'<');for(let i=0;i<2;i++){const x=4+i*5,y=ri(r,4,8);g.rect(x,y,x+1,y+1,'B');g.coin(x-1,y);}if(st)g.star=[ri(r,6,W-6),pick(r,[2,11])];return g;};
+P.sAnali=(r,d,mk,st)=>{const W=ri(r,14,18);const g=mk(W);const n=ri(r,3,4+Math.round(d));for(let i=0;i<n;i++)g.set(3+Math.floor(i*(W-6)/n)+ri(r,0,1),ri(r,3,10),'f');g.rect(5,11,W-6,11,'^');const x=ri(r,6,W-7);g.set(x,ri(r,5,8),'o');if(st)g.star=[x+1,ri(r,9,10)];for(let k=4;k<W-3;k+=3)g.coin(k,ri(r,4,9));return g;};
+P.sCatlak=(r,d,mk,st)=>{const W=ri(r,14,17);const g=mk(W);const x=ri(r,5,6),y=ri(r,4,8);g.rect(x,mk.ceil,x,11,'#');g.rect(x,y,x,y+1,'C');const q=x+4;const u=r()<0.5;g.rect(q,u?mk.ceil:8,q+4,u?5:11,'#');g.rect(q+1,u?3:9,q+3,u?4:10,'.');g.rect(q,u?3:9,q,u?4:10,'C');g.coin(q+1,u?4:10);if(st)g.star=[q+3,u?3:10];if(d>0.6)g.set(q+2,u?9:4,'O');return g;};
+P.sBlink=(r,d,mk,st)=>{const n=ri(r,3,4),sp=ri(r,3,4),W=5+n*sp+1;const g=mk(W);let a=r()<0.5;for(let i=0;i<n;i++){const x=4+i*sp;g.rect(x,mk.ceil,x,11,a?'Y':'Z');a=!a;g.coin(x+1,ri(r,4,9));}if(d>0.6)g.rect(5,11,4+(n-1)*sp-1,11,'^');for(let i=0;i<n;i++){const x=4+i*sp;if(g.get(x,11)==='^')g.set(x,11,'B');}if(st)g.star=[4+sp+1,ri(r,3,9)];return g;};
+P.sMercan=(r,d,mk,st)=>{const W=ri(r,15,19);const g=mk(W);g.rect(3,11,W-4,11,'^');g.rect(3,mk.ceil,W-4,mk.ceil,'v');let hx=6;for(let x=5;x<W-5;x+=ri(r,4,5)){const h=ri(r,1,3);if(r()<0.5){g.rect(x,mk.ceil,x+1,mk.ceil+h+1,'#');g.rect(x,mk.ceil+h+2,x+1,mk.ceil+h+2,'v');}else{g.rect(x,11-h-1,x+1,11,'#');g.rect(x,11-h-2,x+1,11-h-2,'^');}hx=x;g.coin(x+3,ri(r,5,8));}if(st)g.star=[Math.min(W-4,hx+2),pick(r,[4,9])];return g;};
+/* lunapark */
+P.lDolap=(r,d,mk,st)=>{const W=19;const g=mk(W);g.pit(3,W-4);const x=9,y=ri(r,7,8);g.set(x,y,'W');for(const k of[-5,5])g.coin(x+k,y);g.coin(x,y-4);if(st)g.star=[x,Math.max(1,y-5)];if(d>0.75)g.set(W-4,ri(r,5,6),'f');return g;};
+P.lTrambolin=(r,d,mk,st)=>{const n=ri(r,2,3),W=6+n*7;const g=mk(W);g.rect(3,11,W-4,11,'^');let hx=0,hy=12;for(let i=0;i<n;i++){const x=4+i*7,h=ri(r,1,2);g.rect(x,12-h,x+1,11,'B');g.set(x,11-h,'S');g.set(x+1,11-h,'S');if(i<n-1){const w=ri(r,4,6);g.rect(x+4,12-w,x+4,11,'#');}if(12-h<hy){hy=12-h;hx=x;}g.coin(x,11-h-4);}if(st)g.star=[hx,Math.max(1,hy-ri(r,7,8))];return g;};
+P.lTren=(r,d,mk,st)=>{const W=22;const g=mk(W);g.pit(3,W-4);const y=ri(r,9,10);g.set(3,y,'H');g.set(11,y-ri(r,0,2),'H');g.set(ri(r,9,11),ri(r,4,6),'Q');if(d>0.6)g.set(16,ri(r,5,6),'f');for(let k=5;k<18;k+=3)g.coin(k,y-2);if(st)g.star=[ri(r,6,14),y-4];return g;};
+P.lBalon=(r,d,mk,st)=>{const n=ri(r,3,4),W=8+n*4;const g=mk(W);g.pit(3,W-4);let y=9,hx=6,hy=9;for(let i=0;i<n;i++){const x=6+i*4;y=Math.max(5,Math.min(9,y+ri(r,-1,1)));g.set(x,y,i%2?'f':'D');if(y<hy){hy=y;hx=x;}g.coin(x+2,y-1);}if(st)g.star=[hx,Math.max(1,hy-3)];return g;};
+P.lCadir=(r,d,mk,st)=>{const n=ri(r,3,4),W=6+n*5;const g=mk(W);g.pit(3,W-4);let a=r()<0.5,y=11,hx=4;for(let i=0;i<n;i++){const x=4+i*5;g.rect(x,y,x+2,y,a?'Y':'Z');a=!a;hx=x+1;g.coin(x+1,y-1);if(i<n-1)y=Math.max(6,y-ri(r,-1,2));y=Math.min(11,y);}if(st)g.star=[hx-5,Math.max(1,y-4)];return g;};
+P.lAraba=(r,d,mk,st)=>{const W=ri(r,17,20);const g=mk(W);g.rect(3,10,4,11,'B');g.rect(W-5,10,W-4,11,'B');const n=ri(r,3,4);for(let i=0;i<n;i++)g.set(6+Math.floor(i*(W-12)/n)+1,11,'e');const x=ri(r,7,W-10);g.rect(x,8,x+2,8,pick(r,['X','-']));g.set(x+1,5,'o');g.coin(x,7);g.coin(x+2,7);if(st)g.star=[x+1,3];return g;};
 // tek parça üret
-function genChunk(name,seed,d,theme,ceil,withStar){const r=rng(seed);const lava=theme===6&&name!=='shaft'&&name!=='jets'&&name!=='saws';
+function genChunk(name,seed,d,theme,ceil,withStar){const r=rng(seed);const lava=(theme===6||theme===14)&&name!=='shaft'&&name!=='jets'&&name!=='saws';
   const mk=w=>new Grid(w,ceil,lava);mk.ceil=ceil;mk.lava=lava;const g=P[name](r,d,mk,withStar);
   if(withStar&&g.star){let [x,y]=g.star;y=Math.max(y,ceil);if(g.get(x,y)!=='.'&&g.get(x,y)!=='c'){/* yer dolu: yukarı kaydır */while(y>ceil&&!('.c'.includes(g.get(x,y))))y--;}g.set(x,y,'*');}
   return g.rows();}

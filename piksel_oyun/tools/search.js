@@ -15,7 +15,11 @@ window.__solve=function(lv,kab,budget,seed){
     let r=rnd()*tot,pk=arr[0];for(let i=0;i<arr.length;i++){r-=ws[i];if(r<=0){pk=arr[i];break;}}pk.v++;
     const g=snap(pk.st);K.setG(g);clr();let dead=false;
     const m=rnd();
-    if(m<0.4){// atla+dash makrosu
+    if(g.su&&m<0.75){// yüzme makrosu: hedef yüksekliği kulaçla tut
+      let ty=32+rnd()*150,dir=rnd()<0.82?1:-1;const n=ri(1,4);for(let q=0;q<n&&!dead&&!g.done;q++){const D=ri(10,90),das=rnd()<0.35?ri(0,60):-1,dv=rnd();ty=rnd()<0.6?g.p.y+(rnd()*2-1)*70:32+rnd()*150;if(rnd()<0.2)dir=[-1,0,1][ri(0,2)];
+        for(let f=0;f<D;f++){const p=g.p;I.jp=false;I.dp=false;I.l=dir<0?1:0;I.r=dir>0?1:0;I.j=1;I.u=0;I.d=p.y<ty-24?1:0;if(p.y>ty&&p.vy>-40)I.jp=true;if(f===das&&p.canDash){I.dp=true;I.u=dv<0.2?1:0;I.d=dv>0.8?1:0;}
+          K.step(K.DT);if(g.p.dead){dead=true;break;}g.stars.forEach((s,i)=>{if(s.taken)found[i]=true;});if(g.done){flag=true;break;}}}
+    }else if(m<0.4){// atla+dash makrosu
       const dir=rnd()<0.85?1:-1,jf=ri(0,60),hj=rnd()<0.6?999:ri(3,30),dd=rnd()<0.2?-1:ri(0,75),up=rnd()<0.25,rel=rnd()<0.5?999:ri(20,140),rev=rnd()<0.4;let air=0;
       for(let f=0;f<420;f++){const p=g.p;I.jp=false;I.dp=false;
         let d=dir;if(f-jf>rel)d=rev?-dir:0;I.r=d>0?1:0;I.l=d<0?1:0;
@@ -41,9 +45,9 @@ window.__solve=function(lv,kab,budget,seed){
           K.step(K.DT);if(g.p.dead){dead=true;break;}g.stars.forEach((s,i)=>{if(s.taken)found[i]=true;});if(g.done){flag=true;break;}}}
     }
     if(dead||g.done)continue;
-    clr();for(let k=0;k<40&&!g.p.onGround;k++){K.step(K.DT);if(g.p.dead){dead=true;break;}}
+    clr();for(let k=0;k<40&&!g.p.onGround&&!g.su;k++){K.step(K.DT);if(g.p.dead){dead=true;break;}}
     if(dead)continue;g.stars.forEach((s,i)=>{if(s.taken)found[i]=true;});
-    if(g.p.onGround){const key=(g.p.ride?'m'+g.movers.indexOf(g.p.ride)+'_':'')+Math.floor((g.p.x+4)/16)+','+Math.floor((g.p.y+g.p.h-1)/16)+(g.p.canDash?'':'n');
+    if(g.p.onGround||g.su){const key=(g.p.ride?'m'+g.movers.indexOf(g.p.ride)+'_':'')+Math.floor((g.p.x+4)/16)+','+Math.floor((g.p.y+g.p.h-1)/16)+(g.p.canDash?'':'n');
       if(!nodes.has(key))nodes.set(key,{st:snap(g),v:0,x:ORD(g)});}
   }
   let mx=0;for(const e of nodes.values())mx=Math.max(mx,e.x);
