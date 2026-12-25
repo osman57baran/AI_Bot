@@ -395,16 +395,17 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
       <button class="btn gold" id="enDay">☀ GÜNÜN MEYDAN OKUMASI</button>
     </div>
     <div class="help" style="margin:8px auto 0">Günün meydan okuması: bugün herkes aynı haritayı oynar. Yarın yenisi gelir.</div>
-    <div class="row" style="margin-top:12px"><button class="btn small" id="enBack">◀ GERİ</button></div>
+    <div class="help" style="margin:10px auto 0" id="enBossT"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="enBoss" style="background:#a82a3a">☠ BOSS KOŞUSU</button><button class="btn small" id="enBack">◀ GERİ</button></div>
   </div>
 </section>
 
 <section class="screen" id="s-end">
   <div class="panel">
     <h2 id="eTitle">KOŞU BİTTİ</h2>
-    <div class="bigstars" style="color:var(--gold)">∞ <span id="eStage" style="color:var(--gold)">0</span></div>
+    <div class="bigstars" style="color:var(--gold)"><span id="eSim" style="color:var(--gold)">∞</span> <span id="eStage" style="color:var(--gold)">0</span></div>
     <div class="stats">
-      <span>Geçilen aşama</span><b id="eStage2"></b>
+      <span id="eNe">Geçilen aşama</span><b id="eStage2"></b>
       <span>Kazanılan</span><b id="eCoins">0</b>
       <span>Süre</span><b id="eTime">00:00.0</b>
       <span>En iyi</span><b id="eBest">0</b>
@@ -2733,7 +2734,7 @@ function buildLevel(i){
   const g={i,W,H,t,theme:L.theme,coins:[],stars:[],crystals:[],springs:[],checks:[],signs:[],walkers:[],flyers:[],movers:[],crack:[],crumble:[],
     flag:null,start:null,parts:[],ghosts:[],time:0,deaths:0,coinsGot:0,starsGot:[false,false,false],kills:0,
     mt:0,freeze:0,shake:0,flash:0,done:false,doneT:0,cx:0,cy:0,look:0,last:false,
-    saws:[],cannons:[],balls:[],blinks:[],blinkA:true,blinkT:0,bskip:new Set(),chase:L.chase||0,chaseX:0,chaseD:0,goal:L.goal||'flag',kab:(L.endless||i===-3||i<=-10?0:save.kabus?1:0),bh:[],wind:0,boss:null,bossAt:null,lava:[],jets:[],bubbles:[],pools:[],portals:[],yuk:L.yuk||0,yukY:0,yukD:0,yukM:0,kapi:[],hedef:[],akim:[],dolap:[],oks:[],su:!!THEMES[L.theme].su};
+    saws:[],cannons:[],balls:[],blinks:[],blinkA:true,blinkT:0,bskip:new Set(),chase:L.chase||0,chaseX:0,chaseD:0,goal:L.goal||'flag',kab:(L.endless||i===-3||i===-4||i<=-10?0:save.kabus?1:0),bh:[],wind:0,boss:null,bossAt:null,lava:[],jets:[],bubbles:[],pools:[],portals:[],yuk:L.yuk||0,yukY:0,yukD:0,yukM:0,kapi:[],hedef:[],akim:[],dolap:[],oks:[],su:!!THEMES[L.theme].su};
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const ch=rows[y][x],k=y*W+x,px=x*TS,py=y*TS;
     switch(ch){
@@ -2892,6 +2893,7 @@ function killPlayer(){
 }
 function respawn(){
   if(G.i===-1){endlessOver();return;}
+  if(G.i===-4&&(KOS.bit||kosOldu()))return;const kb=G.i===-4&&G.boss&&!G.boss.dead?G.boss:null;
   const p=G.p;if(G.flip&&!!G.resp.fl!==!!G.fl){flipWorld(G);G.flT=0;}
   Object.assign(p,newPlayer(G));p.dead=false;p.esI=es('hirsiz')?1.5:0;
   for(const w of G.walkers){w.x=w.x0;w.y=w.y0;w.vx=G.kab?-44:-28;w.vy=0;w.alive=true;w.dt=0;}
@@ -2899,7 +2901,7 @@ function respawn(){
   resetMons();
   for(const c of G.crumble){if(c.st!==0){c.st=0;G.t[c.k]=6;c.fade=0.3;}}
   for(const c of G.crystals)c.cd=0;
-  G.balls.length=0;G.oks.length=0;G.bh.length=0;G.wind=0;if(G.boss&&!G.boss.dead)G.boss=makeBoss(G);if(G.chase){G.chaseX=G.resp.x-220;G.chaseD=1.6;}if(G.yuk){G.yukY=G.resp.y+130;G.yukD=1.6;}
+  G.balls.length=0;G.oks.length=0;G.bh.length=0;G.wind=0;if(G.boss&&!G.boss.dead)G.boss=makeBoss(G);if(kb){G.boss.hp=Math.max(1,kb.hp);if(kb.ph===2)G.boss.ph=2;}if(G.chase){G.chaseX=G.resp.x-220;G.chaseD=1.6;}if(G.yuk){G.yukY=G.resp.y+130;G.yukD=1.6;}
   burst(p.x+4,p.y+6,14,['#ffffff','#ffd23a'],60,0.5,-40);
   SFX.respawn();updateCamera(0,true);
 }
@@ -3479,7 +3481,7 @@ function bossDefeated(){
   const B=G.boss;B.dead=true;G.flag.hidden=false;G.bh.length=0;G.wind=0;G.flash=0.8;G.shake=10;G.freeze=0.12;SFX.star();vib(120);
   burst(B.x+B.w/2,B.y+B.h/2,60,['#ffffff','#ffd23a','#ff6a8a','#6ef0ff'],220,1.2,150,2);
   burst(G.flag.x+8,G.flag.y,30,['#ffd23a','#fff3a0','#ffffff'],120,0.9,-40,2);
-  toast(BOSSDEF[B.k].name+' YENİLDİ!');esDus(B);
+  toast(BOSSDEF[B.k].name+' YENİLDİ!');esDus(B);if(G.i===-4){const gi=G;setTimeout(()=>{if(G===gi&&!paused)kosGec();},1300);}
 }
 
 /* --- boss çizimi --- */
@@ -4424,7 +4426,8 @@ function updateHud(){
   const s=st+'|'+G.coinsGot+'|'+fmtTime(G.time)+'|'+G.deaths+'|'+G.kab+'|'+(bon?B.hp+'/'+B.max+B.k:'');if(s===hudCache)return;hudCache=s;
   $('bossbar').classList.toggle('on',bon);if(bon){$('bbName').textContent=BOSSDEF[B.k].name;$('bbFill').style.width=(100*Math.max(0,B.hp)/B.max)+'%';}
   $('hKab').classList.toggle('on',!!G.kab);
-  if(G.i===-1){$('hStars').innerHTML='<span class="ok">∞ '+ERUN.stage+'</span>';$('hCoins').textContent='◆ '+(ERUN.coins+G.coinsGot);}
+  if(G.i===-4){$('hStars').innerHTML='<span class="ok">'+'❤'.repeat(KOS.can)+'</span>';$('hCoins').textContent='☠ '+(KOS.k+1)+'/'+KOS.L.length;}
+  else if(G.i===-1){$('hStars').innerHTML='<span class="ok">∞ '+ERUN.stage+'</span>';$('hCoins').textContent='◆ '+(ERUN.coins+G.coinsGot);}
   else{$('hStars').innerHTML=G.starsGot.map(v=>`<span class="${v?'ok':'no'}">★</span>`).join('');
   $('hCoins').textContent='◆ '+G.coinsGot+'/'+G.coinsTotal;}$('hTime').textContent=fmtTime(G.time);$('hDeaths').textContent='✖ '+G.deaths;
 }
@@ -4439,12 +4442,13 @@ function startLevel(i){
   scene='play';paused=false;acc=0;inp.jp=inp.dp=false;hudCache='';hintCur=null;$('hint').classList.remove('on');
   updateCamera(0,true);show(null);setPlaying(true);levelCard(i);setSong(LEVELS[i].boss?6:THEMES[g.theme].song);
 }
-function restartLevel(){if(G&&G.i<=-10){okStart(-10-G.i);return;}if(G&&G.i===-3){startHirsiz();return;}if(G&&G.i===-2&&EDLAST){const e=EDLAST;edPlayRows(e.rows,e.th,e.src,e.name,e.by);EDLAST.num=e.num;return;}if(G&&G.i===-1){startEndless(ERUN.daily);return;}if(G)startLevel(G.i);}
+function restartLevel(){if(G&&G.i<=-10){okStart(-10-G.i);return;}if(G&&G.i===-4){kosBasla();return;}if(G&&G.i===-3){startHirsiz();return;}if(G&&G.i===-2&&EDLAST){const e=EDLAST;edPlayRows(e.rows,e.th,e.src,e.name,e.by);EDLAST.num=e.num;return;}if(G&&G.i===-1){startEndless(ERUN.daily);return;}if(G)startLevel(G.i);}
 function hideBossbar(){hzUI(null);$('bossbar').classList.remove('on');$('hKab').classList.remove('on');}
 function pauseGame(){if(scene!=='play'||!G||G.done)return;paused=true;setHint('');show('s-pause');setPlaying(false);$('hud').classList.add('on');}
 function resumeGame(){if(scene!=='play')return;paused=false;inp.jp=inp.dp=false;show(null);setPlaying(true);}
 function completeLevel(){
   if(G.i===-2){edWin();return;}
+  if(G.i===-4){kosGec();return;}
   if(G.i===-3){hzWin();return;}
   if(G.i<=-10){okWin();return;}
   if(G.endless||G.i===-1){endlessStageDone();return;}
@@ -4628,8 +4632,9 @@ $('tPlay').onclick=playPressed;
 $('tEndless').onclick=()=>{SFX.ui();endlessMenu();};
 $('enGo').onclick=()=>{SFX.ui();startEndless(false);};
 $('enDay').onclick=()=>{SFX.ui();startEndless(true);};
+$('enBoss').onclick=()=>{SFX.ui();kosBasla();};
 $('enBack').onclick=()=>{SFX.ui();goTitle();};
-$('eRetry').onclick=()=>{SFX.ui();startEndless(ERUN&&ERUN.daily);};
+$('eRetry').onclick=()=>{SFX.ui();if(KOS){kosBasla();return;}startEndless(ERUN&&ERUN.daily);};
 $('eMenu').onclick=()=>{SFX.ui();G=null;scene='title';endlessMenu();setSong(0);};
 $('eShop').onclick=()=>{SFX.ui();G=null;scene='title';setSong(0);goShop('title');};
 $('tShop').onclick=()=>{SFX.ui();goShop('title');};
@@ -4989,7 +4994,7 @@ const ENDPOOL=/*ENDPOOL_START*/{"0":[[["..........","..........","..........",".
 // Havuzdaki her parça botla doğrulanmıştır. Aşama aşama tema ve zorluk değişir; tek can.
 const ENDTHEMES=[0,1,2,3,4,6,7,8,9,10,11,12,5];
 let ENDLV=null,ERUN=null;
-function LV(i){return i===-1?ENDLV:i===-2?EDLV:i===-3?HZLV:i<=-10?OKL[-10-i]:LEVELS[i];}
+function LV(i){return i===-1?ENDLV:i===-2?EDLV:i===-3?HZLV:i===-4?KOS.L[Math.min(KOS.k,KOS.L.length-1)]:i<=-10?OKL[-10-i]:LEVELS[i];}
 function mulb(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function flatC(w,ch,at,ceil,coins){const r=[];for(let y=0;y<16;y++){let s='';for(let x=0;x<w;x++)s+=(y>=12||y<ceil)?'#':'.';r.push(s);}
@@ -5022,13 +5027,30 @@ function endlessOver(){const gi=G;if(!ERUN||ERUN.over)return;ERUN.over=true;gi.p
   else{if(reached>E.best){E.best=reached;rec=true;}E.bestCoins=Math.max(E.bestCoins||0,ERUN.coins);}
   save.bonus=(save.bonus||0)+ERUN.coins;writeSave();
   scene='done';setPlaying(false);hideBossbar();
-  $('eTitle').textContent=ERUN.daily?'GÜNLÜK KOŞU BİTTİ':'KOŞU BİTTİ';
+  $('eSim').textContent='∞';$('eNe').textContent='Geçilen aşama';KOS=null;$('eTitle').textContent=ERUN.daily?'GÜNLÜK KOŞU BİTTİ':'KOŞU BİTTİ';
   $('eStage').textContent=reached;$('eStage2').textContent=reached+' aşama';$('eCoins').textContent='+'+ERUN.coins+' ◆';$('eTime').textContent=fmtTime(ERUN.time);
   $('eBest').textContent=ERUN.daily?(E.daily[todayKey()]||0)+' (bugün)':E.best;
   $('eRec').textContent=rec&&reached>0?'YENİ REKOR!':reached===0?'İlk aşamayı geç, kıvılcımlar seni bekliyor!':'';
   show('s-end');}
 function endlessMenu(){shopInit();const E=save.endless||{best:0,daily:{}};$('enBest').textContent='EN İYİ: '+(E.best||0)+' AŞAMA';
-  $('enDaily').textContent='BUGÜN: '+((E.daily&&E.daily[todayKey()])||0)+' AŞAMA';show('s-endmenu');}
+  $('enDaily').textContent='BUGÜN: '+((E.daily&&E.daily[todayKey()])||0)+' AŞAMA';kosMenu();show('s-endmenu');}
+
+/* ================= BOSS KOŞUSU: yenilen bosslar art arda ================= */
+let KOS=null;
+const kosL=()=>BOSSLV().filter(L=>save.best[L.id]).sort((a,z)=>(a.boss==='king')-(z.boss==='king')||a.world-z.world);
+function kosMenu(){const n=kosL().length,R=save.kos,ok=n>=3;$('enBoss').disabled=!ok;$('enBossT').textContent=ok?'Boss Koşusu: yendiğin '+n+' boss art arda, 3 can. Her 3 bossta +1 can.'+(R?' En iyi: '+R.n+' boss'+(R.t?' · tam tur '+fmtTime(R.t)+' ('+R.tn+' boss)':''):''):'Boss Koşusu: 3 boss yenince açılır ('+n+'/3).';}
+function kosBasla(){ensureAudio();const L=kosL();if(L.length<3){toast('ÖNCE 3 BOSS YEN');return;}KOS={L,k:0,can:3,t:0,d:0,bit:false};kosSahne();}
+function kosSahne(){const L=KOS.L[KOS.k],g=buildLevel(-4);g.static=renderStatic(g);if(g.flip)flipStatic(g);g.p=newPlayer(g);g.rec=null;g.time=KOS.t;g.deaths=KOS.d;G=g;
+  makeBG(g.theme);makeTileSprites(g.theme);hzUI(null);scene='play';paused=false;acc=0;inp.jp=inp.dp=false;hudCache='';hintCur=null;$('hint').classList.remove('on');updateCamera(0,true);show(null);setPlaying(true);
+  $('cardK').textContent='BOSS KOŞUSU · '+(KOS.k+1)+'/'+KOS.L.length;$('cardN').textContent=L.name;$('cardL').textContent='❤'.repeat(KOS.can);const c=$('card');c.classList.add('on');clearTimeout(cardT);cardT=setTimeout(()=>c.classList.remove('on'),1500);setSong(6);}
+function kosOldu(){KOS.can--;hudCache='';if(KOS.can>0){toast('KALAN CAN: '+KOS.can);return false;}KOS.can=0;kosBit(false);return true;}
+function kosGec(){if(!KOS||KOS.bit||G.done)return;G.done=true;G.doneT=0;KOS.t=G.time;KOS.d=G.deaths;KOS.k++;if(KOS.k>=KOS.L.length){SFX.win();kosBit(true);return;}
+  SFX.check();if(KOS.k%3===0&&KOS.can<5){KOS.can++;setTimeout(()=>toast('+1 CAN ❤'),500);}kosSahne();}
+function kosBit(tam){KOS.bit=true;KOS.t=G.time;G.p.deadT=1e9;const n=KOS.k,N=KOS.L.length,R=save.kos||(save.kos={n:0,t:0,tn:0});let kz=n*5,rec=n>R.n;R.n=Math.max(R.n,n);
+  if(tam){if(N>R.tn){kz+=100;R.tn=N;R.t=KOS.t;rec=true;}else if(N===R.tn&&KOS.t<R.t){R.t=KOS.t;rec=true;}}
+  save.bonus=(save.bonus||0)+kz;writeSave();scene='done';setPlaying(false);hideBossbar();
+  $('eTitle').textContent=tam?'BÜTÜN BOSSLAR YENİLDİ!':'KOŞU BİTTİ';$('eSim').textContent='☠';$('eNe').textContent='Yenilen boss';$('eStage').textContent=n;$('eStage2').textContent=n+'/'+N;$('eCoins').textContent='+'+kz+' ◆';$('eTime').textContent=fmtTime(KOS.t);$('eBest').textContent=R.n+' boss'+(R.t?' · '+fmtTime(R.t):'');
+  $('eRec').textContent=rec?'YENİ REKOR!':tam?'Bir dahakine daha hızlı!':'Seni yenen: '+BOSSDEF[KOS.L[Math.min(n,N-1)].boss].name;show('s-end');}
 
 /* test kancası */
 /* ---- Neon sokak karakterleri (özgün) ---- */
@@ -5784,6 +5806,7 @@ $('reqSend').onclick=()=>{if(Date.now()-reqDok<1500)return;SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'6.9',d:'25.12.2026',t:'Boss Koşusu',i:['☠ Yeni mod: BOSS KOŞUSU. Ana ekranda SONSUZ → BOSS KOŞUSU, 3 boss yenince açılır','❤ Yendiğin bütün bosslar art arda gelir, toplam 3 canın var. Her 3 bossta +1 can, en son GÖLGE KRAL','⏱ Ölünce boss kaldığı candan devam eder. En iyi süreni geçmeye çalış','◆ Her boss 5 ◆, bütün bossları ilk kez bitirince +100 ◆']},
  {v:'6.8',d:'24.12.2026',t:'Kanalizasyon, Lunapark ve Su Altı',i:['🐊 KANALİZASYON: 6 bölüm + boss RÖGAR AĞA. Mağara dünyası bitince açılır (Osman istedi)','🎡 LUNAPARK: 6 bölüm + boss KUTU CİNGÖZ. Binilebilen dönme dolap var. Buz Diyarı bitince açılır','🐠 SU ALTI: 6 bölüm + boss KARA FENER. Yüzerek oynanır, kulaç sınırsız. Turunç Sahili bitince açılır','👾 3 yeni canavar, 3 yeni boss eşyası ve yeteneği, yeni ara sahneler ve lunapark müziği','💬 Ara sahnelerde konuşma balonunun yazısı artık kutunun içinde','🎲 Bosslar artık saldırılarını daha karışık seçiyor','🛠 BÖLÜM YAP\'ta bu üç tema da seçilebiliyor']},
  {v:'6.7',d:'24.12.2026',t:'Bebeğimiz oldu!',i:['👶 Evliysen EVDE → BEBEK de ya da Turunç Abla\'ya çocuk istediğini söyle · leylek 10 dakikada getirir','🍼 Adını sen koy · mama ver, cee yap, ninni söyle, kucakla','👣 Baktıkça büyür: önce beşikte, sonra emekler, sonra yürür ve kasabaya, çiftliğe sizinle gelir','🕯 EVDE → AKŞAM: mum ışığında yemek, dans, öpücük ve sabah birlikte kahvaltı']},
  {v:'6.6',d:'24.12.2026',t:'Turunç Abla ile her yerde konuş',i:['💬 Kasabada, çiftlikte, plajda, loncada ve gezilerde KONUŞ düğmesi var · sen yürürken o cevap verir','🤗 Dışarıda da dediğini yapar: gel, peşimden gel, sarıl, dans et, zıpla, otur','💧 Çiftlikte \'tarlaları sula\' de, susuz tarlaları kendisi sulasın','🏠 \'Eve gidelim\', \'plaja gidelim\' ya da \'yatalım\' deyince birlikte oraya gidersiniz','🛏 Yatakta ve koltukta otururken de ona yazabilirsin']},
@@ -8218,7 +8241,7 @@ function harIkonEk(w,r,k,uc,K){
   else if(w===15){for(let i=0;i<16;i++){const a=i/16*6.283;r(Math.round(Math.cos(a)*10)-1,-9+Math.round(Math.sin(a)*10)-1,3,3,K);}for(let i=0;i<16;i++){const a=i/16*6.283;r(Math.round(Math.cos(a)*10),-9+Math.round(Math.sin(a)*10),1,1,i%2?'#ffe14a':'#ff6ad0');}for(let d=-8;d<9;d++){r(d,-9,1,1,'#c8a8f0');r(0,-9+d,1,1,'#c8a8f0');}for(const[a,c,z]of[[-12,-10,'#e8364a'],[9,-10,'#36b0e0'],[-2,-21,'#ffd23a'],[-2,0,'#5ccf4a']])k(a,c,4,4,z);r(-1,-10,3,3,'#ffd23a');}
   else{for(const[a,c,h,z]of[[-9,-9,10,'#ff7a9a'],[7,-12,13,'#ffb04a']]){k(a,c,3,h,z);k(a-3,c+3,2,4,z);k(a+4,c+1,2,4,z);}k(-4,-9,8,6,'#36b0e0');r(-8,-8,3,4,K);r(-7,-7,2,2,'#36b0e0');r(1,-8,2,2,'#ffffff');r(2,-8,1,1,K);r(5,-16,2,2,'#c8f8ff');r(2,-20,2,2,'#c8f8ff');r(-3,-15,1,1,'#c8f8ff');}}
 
-window.__kivi={bbS,bbIs,bbIste,bbEvre,romBas,bbA,sohAc,sohYaz,sohYer,E3,ciftGir,tohGir,bahS,fiyat,BITSIRA,BX,emirBul,emirSade,abAct,ablaTalk,homeGo,YET,yetK,ABKOS,OKL,okStart,okHarita,okS,ablaMini:(...a)=>drawAblaMini(...a),lonS,lonYeni,lonYaz,lonHazir,reqFlush,squash,bossHp,BITKI,gece,uyan,yesil,balSv,balSec,reqOpen,ozet,ESYA,es,esVar,esDus,goShop,eveGir,isOpen,nextLv,prevLv,devamLv,full3,wNo,goLevels,BALIK,kasabaya,kasKim,KOMSU,aiUrl:u=>{AI_URL=u;},HM,homeUI,gezStart,talkYaz,abS,LEVELS,levelRows,buildLevel,startLevel,startHirsiz,startStory,storyAdvance,get G(){return G;},setG(g){G=g;},inp,KB,step,DT,get scene(){return scene;},save:()=>save,goTitle,completeLevel:()=>completeLevel(),
+window.__kivi={get KOS(){return KOS;},bbS,bbIs,bbIste,bbEvre,romBas,bbA,sohAc,sohYaz,sohYer,E3,ciftGir,tohGir,bahS,fiyat,BITSIRA,BX,emirBul,emirSade,abAct,ablaTalk,homeGo,YET,yetK,ABKOS,OKL,okStart,okHarita,okS,ablaMini:(...a)=>drawAblaMini(...a),lonS,lonYeni,lonYaz,lonHazir,reqFlush,squash,bossHp,BITKI,gece,uyan,yesil,balSv,balSec,reqOpen,ozet,ESYA,es,esVar,esDus,goShop,eveGir,isOpen,nextLv,prevLv,devamLv,full3,wNo,goLevels,BALIK,kasabaya,kasKim,KOMSU,aiUrl:u=>{AI_URL=u;},HM,homeUI,gezStart,talkYaz,abS,LEVELS,levelRows,buildLevel,startLevel,startHirsiz,startStory,storyAdvance,get G(){return G;},setG(g){G=g;},inp,KB,step,DT,get scene(){return scene;},save:()=>save,goTitle,completeLevel:()=>completeLevel(),
   back(){
     if(optsBack())return 'ok';
     if(scene==='title')return 'exit';
