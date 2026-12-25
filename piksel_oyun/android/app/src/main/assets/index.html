@@ -1,4 +1,4 @@
-<!doctype html><!--KIVI_BUILD:1798211548-->
+<!doctype html><!--KIVI_BUILD:1798236706-->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -408,8 +408,9 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
       <button class="btn gold" id="enDay">☀ GÜNÜN MEYDAN OKUMASI</button>
     </div>
     <div class="help" style="margin:8px auto 0">Günün meydan okuması: bugün herkes aynı haritayı oynar. Yarın yenisi gelir.</div>
-    <div class="help" style="margin:10px auto 0" id="enBossT"></div>
-    <div class="row" style="margin-top:8px"><button class="btn" id="enBoss" style="background:#a82a3a">☠ BOSS KOŞUSU</button><button class="btn small" id="enBack">◀ GERİ</button></div>
+    <div class="help" style="margin:10px auto 0" id="enGkT"></div>
+    <div class="help" style="margin:6px auto 0" id="enBossT"></div>
+    <div class="row" style="margin-top:8px"><button class="btn" id="enGk" style="background:#2a7a8a">🎯 GÜNÜN KURALI</button><button class="btn" id="enBoss" style="background:#a82a3a">☠ BOSS KOŞUSU</button><button class="btn small" id="enBack">◀ GERİ</button></div>
   </div>
 </section>
 
@@ -2906,6 +2907,7 @@ function killPlayer(){
 }
 function respawn(){
   if(G.i===-1){endlessOver();return;}
+  if(G.gk==='tek'){gkYan('TEK CANIN VARDI · BAŞTAN');return;}
   if(G.i===-4&&(KOS.bit||kosOldu()))return;const kb=G.i===-4&&G.boss&&!G.boss.dead?G.boss:null;
   const p=G.p;if(G.flip&&!!G.resp.fl!==!!G.fl){flipWorld(G);G.flT=0;}
   Object.assign(p,newPlayer(G));p.dead=false;p.esI=es('hirsiz')?1.5:0;
@@ -3879,7 +3881,7 @@ function step(dt){
   G.mt+=wd;G.pt=(G.pt||0)+dt;if(G.chip>0)G.chip-=dt;
   if(G.flT>0)G.flT-=dt;
   if(G.freeze>0){G.freeze-=dt;return;}
-  if(!G.done)G.time+=dt;
+  if(!G.done){G.time+=dt;if(G.gkS&&G.time>G.gkS&&!G.p.dead)gkYan('SÜRE BİTTİ · BAŞTAN');}
   updateMovers(dt);{const s=yetOnce(dt);updatePlayer(dt);yetSonra(dt,s);}yetUI();if(G.okc)okAdim(dt);else if(G.su)suAdim(dt);updatePortals(dt);recGhost();if(G.p)trailFX(G.p);updateEntities(wd);updateEnemies(wd);updateMons(wd);updateHazards(wd);if(G.boss)updateBoss(wd);if(G.esya)esAdim(dt);updateParticles(wd);updateCamera(dt,false);
   if(G.shake>0)G.shake=Math.max(0,G.shake-dt*22);
   inp.jp=false;inp.dp=false;
@@ -4192,12 +4194,12 @@ function drawWorld(){
     const LV=T.style==='lava';b.fillStyle=LV?'#a8200a':'#0a0012';b.fillRect(0,0,Math.max(0,X-6),VH);
     for(let y=0;y<VH;y+=2){const w=6+Math.round(Math.sin(y*0.15+t*6)*3+Math.sin(y*0.05-t*3)*3);rect(b,X-6,y,w,2,LV?(y%4?'#ff5a1a':'#d8401a'):(y%4?'#2a0a3a':'#160420'));rect(b,X-6+w,y,2,1,LV?'#ffd27a':'#5a1a6a');}
     if(!LV)for(let k=0;k<5;k++){const ey=Math.round(((k*47+Math.floor(t))%Math.max(40,VH-20))+10);if(Math.sin(t*3+k*2)>-0.6){rect(b,X-20,ey,3,2,'#ff3a5a');rect(b,X-14,ey,3,2,'#ff3a5a');}}}}
-  const DK=LV(g.i).dark!=null?LV(g.i).dark:T.dark;
+  const DK=g.gk==='kara'?0.985:LV(g.i).dark!=null?LV(g.i).dark:T.dark;
   if(DK>0){
     dk.globalCompositeOperation='source-over';dk.clearRect(0,0,VW,VH);dk.fillStyle=`rgba(4,3,16,${DK})`;dk.fillRect(0,0,VW,VH);
     dk.globalCompositeOperation='destination-out';
     const light=(x,y,r,s)=>{const gr=dk.createRadialGradient(x,y,r*0.25,x,y,r);gr.addColorStop(0,`rgba(0,0,0,${s})`);gr.addColorStop(1,'rgba(0,0,0,0)');dk.fillStyle=gr;dk.fillRect(x-r,y-r,r*2,r*2);};
-    if(!p.dead)light(p.x+4-cx,p.y+4-cy,es('fener')?150:96,1);else light(p.x+4-cx,p.y+4-cy,60,0.7);
+    if(!p.dead)light(p.x+4-cx,p.y+4-cy,g.gk==='kara'?64:es('fener')?150:96,1);else light(p.x+4-cx,p.y+4-cy,60,0.7);
     if(g.boss&&!g.boss.dead)light(g.boss.x+g.boss.w/2-cx,g.boss.y+g.boss.h/2-cy,90,1);
     for(const k of g.checks)if(k.on&&vis(k.x,80))light(k.x+8-cx,k.y-3-cy,60,0.9);
     for(const c of g.crystals)if(c.cd<=0&&vis(c.x,60))light(c.x-cx,c.y-cy,34,0.8);
@@ -4415,10 +4417,10 @@ function frame(now){
   pollGamepad();menuT+=dt;
   try{
     if((scene==='play'||scene==='done')&&G){
-      if(!paused){acc+=dt*adm('slow');let n=0;while(acc>=DT&&n<14){step(DT);acc-=DT;n++;}if(n>=14)acc=0;}
+      if(!paused){acc+=dt*adm('slow')*(G.gk==='hiz'?1.25:1);const ay=G.gk==='ayna';if(ay)[inp.l,inp.r]=[inp.r,inp.l];try{let n=0;while(acc>=DT&&n<14){step(DT);acc-=DT;n++;}if(n>=14)acc=0;}finally{if(ay)[inp.l,inp.r]=[inp.r,inp.l];}}
       drawWorld();updateHud();
     }else if(scene==='edit')drawEditor();else if(scene==='home'){drawHome();uykuCiz();}else drawMenuScene();
-    if(scene==='story'&&CUT.key&&CUT.vw){ctx.drawImage(buf,0,0,CUT.vw,CUT.vh,0,0,VW*SC,VH*SC);txCiz(VW*SC/CUT.vw);}else{ctx.drawImage(buf,0,0,VW*SC,VH*SC);txCiz(SC);}
+    if(scene==='story'&&CUT.key&&CUT.vw){ctx.drawImage(buf,0,0,CUT.vw,CUT.vh,0,0,VW*SC,VH*SC);txCiz(VW*SC/CUT.vw);}else{const ay=G&&G.gk==='ayna'&&(scene==='play'||scene==='done');if(ay){ctx.save();ctx.translate(VW*SC,0);ctx.scale(-1,1);}ctx.drawImage(buf,0,0,VW*SC,VH*SC);if(ay)ctx.restore();txCiz(SC);}
   }catch(err){console.error(err);}
 }
 
@@ -4443,7 +4445,7 @@ function updateHud(){
   if(G.i===-4){$('hStars').innerHTML='<span class="ok">'+'❤'.repeat(KOS.can)+'</span>';$('hCoins').textContent='☠ '+(KOS.k+1)+'/'+KOS.L.length;}
   else if(G.i===-1){$('hStars').innerHTML='<span class="ok">∞ '+ERUN.stage+'</span>';$('hCoins').textContent='◆ '+(ERUN.coins+G.coinsGot);}
   else{$('hStars').innerHTML=G.starsGot.map(v=>`<span class="${v?'ok':'no'}">★</span>`).join('');
-  $('hCoins').textContent='◆ '+G.coinsGot+'/'+G.coinsTotal;}$('hTime').textContent=fmtTime(G.time);$('hDeaths').textContent='✖ '+G.deaths;
+  $('hCoins').textContent='◆ '+G.coinsGot+'/'+G.coinsTotal;}$('hTime').textContent=G.gkS?'⏳ '+fmtTime(Math.max(0,G.gkS-G.time)):fmtTime(G.time);if(G.gk==='kiv')$('hCoins').textContent='◆ '+G.coinsGot+'/'+gkHed(G);$('hDeaths').textContent='✖ '+G.deaths;
 }
 let cardT=null;
 function levelCard(i){const L=LEVELS[i];$('cardK').textContent=lvLabel(i);$('cardN').textContent=L.name;$('cardL').textContent=L.line;{const q=monTitle(L);if(q){$('cardL').style.whiteSpace='pre-line';$('cardL').textContent=L.line+'\n👾 '+q;}}
@@ -4451,10 +4453,10 @@ function levelCard(i){const L=LEVELS[i];$('cardK').textContent=lvLabel(i);$('car
 
 function startLevel(i){
   i=clamp(i|0,0,LEVELS.length-1);
-  const g=buildLevel(i);g.static=renderStatic(g);if(g.flip)flipStatic(g);g.p=newPlayer(g);G=g;g.rec=[];g.gh=g.boss?null:loadGhost(i,g.kab);
+  const g=buildLevel(i);g.static=renderStatic(g);if(g.flip)flipStatic(g);g.p=newPlayer(g);G=g;gkKur(g,i);g.rec=[];g.gh=g.boss?null:loadGhost(i,g.kab);
   makeBG(g.theme);makeTileSprites(g.theme);hzUI(null);
   scene='play';paused=false;acc=0;inp.jp=inp.dp=false;hudCache='';hintCur=null;$('hint').classList.remove('on');
-  ybKoy(g,i);updateCamera(0,true);show(null);setPlaying(true);levelCard(i);setSong(LEVELS[i].boss?6:THEMES[g.theme].song);
+  ybKoy(g,i);updateCamera(0,true);show(null);setPlaying(true);levelCard(i);if(g.gk)gkKart(g);setSong(LEVELS[i].boss?6:THEMES[g.theme].song);
 }
 function restartLevel(){if(G&&G.i<=-10){okStart(-10-G.i);return;}if(G&&G.i===-4){kosBasla();return;}if(G&&G.i===-3){startHirsiz();return;}if(G&&G.i===-2&&EDLAST){const e=EDLAST;edPlayRows(e.rows,e.th,e.src,e.name,e.by);EDLAST.num=e.num;return;}if(G&&G.i===-1){startEndless(ERUN.daily);return;}if(G)startLevel(G.i);}
 function hideBossbar(){hzUI(null);$('bossbar').classList.remove('on');$('hKab').classList.remove('on');}
@@ -4475,7 +4477,7 @@ function completeLevel(){
   const wasAdm=adminOK();
   if(G.kab){const pk=save.kb[id];save.kb[id]=pk==null?G.time:Math.min(pk,G.time);}
   if(!wasAdm&&adminOK())setTimeout(()=>toast('☠ ADMİN PANELİ AÇILDI! (AYARLAR)'),1600);
-  const w0=wallet();if(G.deaths===0&&es('kiskac')){if(!save.esA)save.esA={};if(!save.esA[id]){save.esA[id]=1;save.bonus=(save.bonus||0)+5;}}save.best[id]=nb;save.son=id;save.abOl={n:LEVELS[i].name,d:G.deaths,b:LEVELS[i].boss||0};writeSave();lonBolum(G);const earned=wallet()-w0;const perkMsg=newPerkCheck();
+  const w0=wallet();if(G.deaths===0&&es('kiskac')){if(!save.esA)save.esA={};if(!save.esA[id]){save.esA[id]=1;save.bonus=(save.bonus||0)+5;}}save.best[id]=nb;gkBitti();save.son=id;save.abOl={n:LEVELS[i].name,d:G.deaths,b:LEVELS[i].boss||0};writeSave();lonBolum(G);const earned=wallet()-w0;const perkMsg=newPerkCheck();
   const ghPrev=G.gh?G.gh.t:null;const ghNew=saveGhost();
   const gi=G;
   setTimeout(()=>{if(G!==gi)return;scene='done';setPlaying(false);
@@ -4486,6 +4488,7 @@ function completeLevel(){
     if(ghPrev!=null&&!gi.boss){const df=gi.time-ghPrev;$('dRec').textContent=(df<0?'HAYALETİNİ GEÇTİN! ':'HAYALETİN ÖNDEYDİ: ')+(df<0?'−':'+')+Math.abs(df).toFixed(2)+' sn';}
     $('dEarn').textContent=earned>0?'+'+earned+' ◆ KIVILCIM KAZANDIN (TOPLAM ◆ '+wallet()+')':'◆ '+wallet();
     if(gi.boss==null||gi.boss.k!=='kiskac'||prev.time!=null){if(gi.boss)toast('🏆 '+BOSSDEF[LEVELS[i].boss].name+' KUPASI EVİNDE!');}else toast('🧡 EVİNDE TURUNÇ ABLA\'NIN ODASI AÇILDI!');
+    if(gi.gkM)$('dRec').textContent=gi.gkM;
     if(gi.esN)$('dEarn').textContent+=' · 🎁 YENİ EŞYA: '+gi.esN;
     if(perkMsg)setTimeout(()=>{if(scene==='done')toast('YENİ GÜÇ: '+perkMsg+'!');},1400);
     hideBossbar();
@@ -4516,9 +4519,9 @@ const GATE={d1:90};
 function gateOK(i){const g=GATE[LEVELS[i].id];return !g||(funOn()&&!LEVELS[i].boss)||totalStars()>=g;}
 function gateMsg(i){return 'GÖLGE DİYARI İÇİN '+GATE[LEVELS[i].id]+' ★ LAZIM (SENDE '+totalStars()+')';}
 function goLevel(i){if(!gateOK(i)){goLevels();toast(gateMsg(i));return;}const key=LEVELS[i].story;if(key&&STORY[key]&&!save.seen[key]){startStory(key,()=>{save.seen[key]=true;writeSave();startLevel(i);});}else startLevel(i);}
-function goTitle(){document.body.classList.remove('wed','wedv','gez');try{notesUI();}catch(e){}hideBossbar();G=null;scene='title';paused=false;menuTheme=0;setPlaying(false);setHint('');ybUI();basUI();show('s-title');setSong(0);shopInit();$('tWallet').textContent='◆ '+wallet()+'   ★ '+totalStars()+'/'+(LEVELS.length*3);}
+function goTitle(){document.body.classList.remove('wed','wedv','gez');try{notesUI();}catch(e){}hideBossbar();G=null;scene='title';paused=false;menuTheme=0;setPlaying(false);setHint('');ybUI();basUI();gkUI();show('s-title');setSong(0);shopInit();$('tWallet').textContent='◆ '+wallet()+'   ★ '+totalStars()+'/'+(LEVELS.length*3);}
 let LVW=null;function lvGeri(){SFX.ui();if(LVW!=null){const w=LVW;LVW=null;buildGrid();const e=$('mn'+w);if(e)try{e.focus({preventScroll:true});}catch(q){}}else goTitle();}
-function goLevels(){LVW=null;hideBossbar();G=null;scene='levels';paused=false;menuTheme=0;setPlaying(false);setHint('');buildGrid();show('s-levels');setSong(0);}
+function goLevels(){GKA=null;LVW=null;hideBossbar();G=null;scene='levels';paused=false;menuTheme=0;setPlaying(false);setHint('');buildGrid();show('s-levels');setSong(0);}
 /* HARİTA: [x,y,kısa ad,zemin rengi,koyu renk] */
 const HARN=[[38,128,'ÇAYIR','#5cbf4a','#3a8a34'],[88,98,'MAĞARA','#8a94b8','#5a6288'],[42,60,'GÜN BATIMI','#e89a5a','#b0583a'],[96,36,'GECE','#4a5aa0','#2e3a70'],[150,62,'SAAT KULESİ','#c8a468','#8a6a3a'],[156,118,'LAV DAĞI','#7a3a34','#4a1e20'],[210,34,'BUZ DİYARI','#dcf0fc','#9ac0dc'],[222,86,'BULUT','#c8d8ff','#90a8e0'],[212,137,'NEON ŞEHİR','#4a3a8a','#2a2058'],[272,142,'LABORATUVAR','#dce4ec','#98a4b4'],[332,136,'ANDROİD ŞEHRİ','#a8b8d0','#6a7a98'],[284,88,'TURUNÇ SAHİLİ','#f4dc98','#d0b060'],[300,36,'UZAY','#6a72a8','#3a4070'],[372,64,'GÖLGE DİYARI','#6a2a5a','#3a1438'],[86,143,'KANALİZASYON','#6a7a5a','#3e4a34'],[254,58,'LUNAPARK','#b04a90','#5a2468'],[354,101,'SU ALTI','#2a8ab0','#124a72']],HARH=[388,122];
 function harIkon(x,w,X,Y,t){const r=(a,c,q,h,k)=>{x.fillStyle=k;x.fillRect(X+a,Y+c,q,h);},K=HK,k=(a,c,q,h,z)=>{r(a-1,c-1,q+2,h+2,K);r(a,c,q,h,z);},uc=(a,c,h,z,m)=>{for(let i=0;i<h;i++){const q=Math.round(i*m);r(a-q-1,c+i,q*2+3,1,K);}for(let i=1;i<h;i++){const q=Math.round(i*m)-1;if(q>=0)r(a-q,c+i,q*2+1,1,z);}};
@@ -5047,7 +5050,7 @@ function endlessOver(){const gi=G;if(!ERUN||ERUN.over)return;ERUN.over=true;gi.p
   $('eRec').textContent=rec&&reached>0?'YENİ REKOR!':reached===0?'İlk aşamayı geç, kıvılcımlar seni bekliyor!':'';
   show('s-end');}
 function endlessMenu(){shopInit();const E=save.endless||{best:0,daily:{}};$('enBest').textContent='EN İYİ: '+(E.best||0)+' AŞAMA';
-  $('enDaily').textContent='BUGÜN: '+((E.daily&&E.daily[todayKey()])||0)+' AŞAMA';kosMenu();show('s-endmenu');}
+  $('enDaily').textContent='BUGÜN: '+((E.daily&&E.daily[todayKey()])||0)+' AŞAMA';kosMenu();gkMenu();show('s-endmenu');}
 
 /* ================= BOSS KOŞUSU: yenilen bosslar art arda ================= */
 let KOS=null;
@@ -5105,6 +5108,7 @@ const BASL=[
 ['bahce','🌻','Çiftçi','Tarladan # ekin topla',()=>save.bahce?save.bahce.top||0:0,[[1,10],[20,30],[100,80]]],
 ['gorev','📋','Kasabanın Sevgilisi','Panodan # görev bitir',()=>save.lon?save.lon.n||0:0,[[1,10],[10,40],[30,100]]],
 ['okcu','🏹','Keskin Nişancı','Kamış ile # bölüm bitir',()=>save.okc&&save.okc.b?Object.keys(save.okc.b).length:0,[[1,10],[0,60]]],
+['kural','🎯','Kural Tanımaz','# kez günün kuralını geç',()=>save.gk?save.gk.n||0:0,[[1,15],[7,60],[30,150]]],
 ['evli','💍','Mutlu Son','Turunç Abla ile evlen',()=>save.ab&&save.ab.wed?1:0,[[1,50]]]];
 const basS=()=>save.bsr&&typeof save.bsr==='object'?save.bsr:(save.bsr={});
 function basDur(B){if(B[0]==='okcu')B[5][1][0]=OKL.length;const T=B[5],k=Math.min(T.length,basS()[B[0]]|0),v=B[4]();let h=0,o=0;for(let i=k;i<T.length&&v>=T[i][0];i++){h++;o+=T[i][1];}return{T,k,v,h,o};}
@@ -5121,6 +5125,25 @@ function basCiz(){const X=$('basList'),y=X.scrollTop;X.innerHTML='';let al=0,bit
   X.scrollTop=y;$('basTot').textContent=bit+'/'+top+' başarım · ◆ '+wallet();$('basHep').style.display=al?'':'none';$('basHep').textContent='HEPSİNİ AL +'+al+' ◆';}
 $('tBas').onclick=()=>{SFX.ui();basCiz();$('basList').scrollTop=0;show('s-bas');$('basList').scrollTop=0;};
 $('basHep').onclick=()=>basAl(BASL);$('basBack').onclick=()=>{SFX.ui();goTitle();};
+
+/* ================= GÜNÜN KURALI: her gün, bitirdiğin bir bölüm yeni bir kuralla ================= */
+var GKA=null;
+const GKL={kara:['KARANLIK','Işıklar gitti! Yalnızca çevreni görürsün.'],tek:['TEK CAN','Ölürsen bölüm baştan başlar.'],sure:['ZAMANA KARŞI','Süre bitmeden bayrağa yetiş.'],ayna:['AYNA','Bölüm ters döndü: bu sefer sağdan sola!'],kiv:['KIVILCIM AVI','Kıvılcımların çoğunu topla, sonra bitir.'],hiz:['HIZLI DÜNYA','Her şey dörtte bir daha hızlı.']},GKK=Object.keys(GKL);
+const gkHed=g=>Math.max(1,Math.ceil(g.coinsTotal*0.8)),gkOd=s=>Math.min(100,40+s*10);
+/* günün bölümü ilk bakışta seçilir ve gün boyu değişmez */
+function gkS(){const Q=save.gk&&typeof save.gk==='object'?save.gk:(save.gk={n:0,s:0}),d=gunNo();if(Q.d===d&&LEVELS.some(L=>L.id===Q.id))return Q;
+  const P=LEVELS.filter(L=>!L.boss&&save.best[L.id]);if(P.length<3)return null;if(Q.ok!==d&&Q.ok!==d-1)Q.s=0;
+  Q.d=d;Q.k=GKK[d%GKK.length];const A=Q.k==='kiv'?P.filter(L=>(save.best[L.id].coinsTotal||0)>=5):P,H=A.length?A:P;Q.id=H[Math.floor(hsh(d%9973,7,131)*H.length)%H.length].id;writeSave();return Q;}
+function gkKur(g,i){if(GKA!==i){GKA=null;return;}const Q=gkS();if(!Q||LEVELS[i].id!==Q.id){GKA=null;return;}g.gk=Q.k;if(Q.k==='sure'){const t=save.best[Q.id].time||60;if(!Q.t||Q.ti!==Q.id+Q.d){Q.t=Math.ceil(Math.max(t*1.5,t+12));Q.ti=Q.id+Q.d;}g.gkS=Q.t;}}
+function gkKart(g){const K=GKL[g.gk];$('cardK').textContent='🎯 GÜNÜN KURALI · '+K[0];$('cardL').textContent=K[1];}
+function gkYan(s){const g=G;if(g.gkF)return;g.gkF=1;g.p.dead=true;g.p.deadT=1e9;SFX.die();setTimeout(()=>{if(G!==g)return;startLevel(g.i);toast(s);},350);}
+function gkBitti(){const g=G;if(!g.gk)return;const Q=save.gk,d=gunNo();if(Q.ok===d||Q.d!==d)return;
+  if(g.gk==='kiv'&&g.coinsGot<gkHed(g)){g.gkM='🎯 '+gkHed(g)+' KIVILCIM GEREKİYORDU, TEKRAR DENE!';return;}
+  const o=gkOd(Q.s);Q.ok=d;Q.s++;Q.n=(Q.n||0)+1;save.bonus=(save.bonus||0)+o;g.gkM='🎯 GÜNÜN KURALI TAMAM! +'+o+' ◆ · SERİ '+Q.s+' GÜN';}
+function gkMenu(){const Q=gkS(),e=$('enGk');e.disabled=!Q;if(!Q){$('enGkT').textContent='Günün Kuralı: 3 bölüm bitirince açılır.';return;}
+  const L=LEVELS.find(L=>L.id===Q.id),ok=Q.ok===Q.d;$('enGkT').textContent='Günün Kuralı: '+L.name+' · '+GKL[Q.k][0]+(ok?' ✔ bugün tamam, seri '+Q.s+' gün':' · ödül ◆ '+gkOd(Q.s)+(Q.s?' (seri '+Q.s+' gün)':''));}
+function gkUI(){GKA=null;const Q=gkS();$('tEndless').textContent='∞ SONSUZ'+(Q&&Q.ok!==Q.d?' 🎯':'');}
+$('enGk').onclick=()=>{const Q=gkS();if(!Q)return;SFX.ui();ensureAudio();const i=LEVELS.findIndex(L=>L.id===Q.id);GKA=i;startLevel(i);};
 
 /* test kancası */
 /* ---- Neon sokak karakterleri (özgün) ---- */
@@ -5876,6 +5899,7 @@ $('reqSend').onclick=()=>{if(Date.now()-reqDok<1500)return;SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'7.2',d:'26.12.2026',t:'Günün Kuralı',i:['🎯 SONSUZ menüsünde GÜNÜN KURALI: her gün, bitirdiğin bir bölüm yeni bir kuralla karşına çıkar','🌑 6 kural: Karanlık, Tek Can, Zamana Karşı, Ayna, Kıvılcım Avı, Hızlı Dünya','🔥 Üst üste her gün geçersen ödül büyür: 40 ◆ ile başlar, 100 ◆ olur','🏆 Yeni başarım: Kural Tanımaz']},
  {v:'7.1',d:'25.12.2026',t:'Başarımlar geldi',i:['🏆 Ana ekranda BAŞARIMLAR: 13 başlık, 44 basamak, her basamakta ◆ ödülü','⏪ Şimdiye kadar yaptıkların da sayılıyor: gir, birikmiş ödüllerini topla','☠️ Zor olanlar: bossları hiç ölmeden yenmek, KÂBUS\'u ve Boss Koşusu\'nu bitirmek']},
  {v:'7.0',d:'25.12.2026',t:'Yılbaşı geldi!',i:['🎁 7 Ocak\'a kadar her gün ana ekrandan HEDİYE al: her gün daha çok ◆, yılbaşı gecesi 150 ◆','📦 Her bölümde günde bir hediye paketi saklı, bulunca +10 ◆','🎄 Ana ekrana kar yağdı: süslü çamlar, kardan adam ve yılbaşı gecesi havai fişek']},
  {v:'6.9',d:'25.12.2026',t:'Boss Koşusu',i:['☠ Yeni mod: BOSS KOŞUSU. Ana ekranda SONSUZ → BOSS KOŞUSU, 3 boss yenince açılır','❤ Yendiğin bütün bosslar art arda gelir, toplam 3 canın var. Her 3 bossta +1 can, en son GÖLGE KRAL','⏱ Ölünce boss kaldığı candan devam eder. En iyi süreni geçmeye çalış','◆ Her boss 5 ◆, bütün bossları ilk kez bitirince +100 ◆']},
