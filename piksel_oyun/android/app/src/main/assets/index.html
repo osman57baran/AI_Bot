@@ -1,4 +1,4 @@
-<!doctype html><!--KIVI_BUILD:1798161129-->
+<!doctype html><!--KIVI_BUILD:1798186555-->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -180,6 +180,7 @@ body.d3 #bDash,body.d3t #touch{display:none!important}body.d3t #d3b{display:none
 .card.esya i{display:block;opacity:.65;font-size:11px}.card.esya{display:grid;grid-template-columns:44px 1fr;column-gap:10px;align-items:center;min-height:62px}.card.esya canvas{width:42px;height:42px;image-rendering:pixelated;grid-row:1/3}.grid.perks{grid-template-columns:1fr 1fr}.card.perk{background:#3b1a4a}.card.perk .t b{color:var(--gold)}
 @media (max-width:560px){.grid.perks{grid-template-columns:1fr}}
 .earn{color:var(--gold);font-size:14px;letter-spacing:1px;min-height:1.2em}
+body:not(.playing) #toast.on{z-index:60;background:rgba(20,16,40,.94);padding:5px 12px;box-shadow:0 0 0 2px #5a4a9a;border-radius:2px}
 #tGrid{display:grid;grid-template-columns:1fr 1.25fr 1fr;grid-auto-flow:row;gap:12px;margin-top:6px}#tGrid #tPlay{grid-column:2;grid-row:1/4;font-size:34px!important;letter-spacing:3px;padding:10px 26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#tGrid #tPlay i{font-style:normal;font-size:30px;line-height:1}
 @media(max-height:520px){#tHelp,#s-title #rot{display:none!important}#tGrid{gap:9px 11px}#s-title .btn.small{min-height:30px}}@media(max-width:480px){#tGrid{gap:10px 9px}#tGrid .btn{font-size:12px;padding:9px 6px;letter-spacing:0}#tGrid #tPlay{font-size:26px!important;padding:8px}}
 .btn.endb{background:linear-gradient(90deg,#9a5aff,#e8364a,#ffb02a);text-shadow:2px 2px 0 rgba(0,0,0,.5)}
@@ -243,6 +244,7 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
   <div class="tot" id="tWallet"></div>
   <div class="row">
     <button class="btn small" id="tReq" style="background:#a8522a">💡 İSTEK</button>
+    <button class="btn small" id="tHed" style="background:#a82a3a;display:none">🎁 HEDİYE</button>
     <button class="btn small" id="tMusic">MÜZİK: AÇIK</button>
     <button class="btn small" id="tSfx">EFEKT: AÇIK</button>
     <button class="btn small" id="tOpts">⚙ AYARLAR</button>
@@ -3030,7 +3032,7 @@ function updateEntities(dt){
   if(G.flag.lit>0)G.flag.lit+=dt;
   if(p.dead||G.done)return;
   const mR=yetT('yonetici')?210:es('yonetici')?80:perkOn('miknatis')?48:0;if(mR)for(const c of G.coins){if(c.taken)continue;const dx=p.x+4-c.x,dy=p.y+6-c.y,d=Math.hypot(dx,dy);if(d<mR&&d>1){const v=Math.min(d,dt*(240+(mR-d)*6));c.x+=dx/d*v;c.y+=dy/d*v;}}
-  for(const c of G.coins)if(!c.taken&&ov(p.x,p.y,p.w,p.h,c.x-5,c.y-5,10,10)){c.taken=true;G.coinsGot++;SFX.coin();coinCombo++;coinComboT=0.6;
+  for(const c of G.coins)if(!c.taken&&ov(p.x,p.y,p.w,p.h,c.x-5,c.y-5,10,10)){c.taken=true;if(c.hd)ybAl(c);G.coinsGot++;SFX.coin();coinCombo++;coinComboT=0.6;
     for(let i=0;i<6;i++)part(c.x,c.y,Math.random()*80-40,-Math.random()*80,0.4,i%2?'#fff3a0':'#ffd23a',1,200);}
   G.stars.forEach((s,k)=>{if(!s.taken&&ov(p.x,p.y,p.w,p.h,s.x-7,s.y-7,14,14)){s.taken=true;G.starsGot[k]=true;SFX.star();G.flash=0.35;G.freeze=0.08;vib(40);
     burst(s.x,s.y,30,['#ffd23a','#fff3a0','#ffffff','#f0a820'],170,0.9,120,2);toast('YILDIZ '+G.starsGot.filter(Boolean).length+'/3 ★');}});
@@ -4139,7 +4141,7 @@ function drawWorld(){
     if(s.ax||s.ay){b.globalAlpha=0.35;for(let k=-40;k<=40;k+=4)rect(b,Math.round(s.x0+s.ax*k)-cx,Math.round(s.y0+s.ay*k)-cy,1,1,'#c8ccd8');b.globalAlpha=1;}
     if(g.su){const X=Math.round(s.x)-cx,Y=Math.round(s.y)-cy;for(let k=0;k<8;k++){const a=k*Math.PI/4;rect(b,Math.round(X+Math.cos(a)*8)-1,Math.round(Y+Math.sin(a)*8)-1,3,3,HK);}circ(b,X,Y,7,HK);circ(b,X,Y,6,'#4a5468');circ(b,X-1,Y-1,4,'#6a7690');rect(b,X-3,Y-4,2,2,'#b8c4d8');rect(b,X-1,Y-1,3,3,Math.sin(t*6+s.x0)>0?'#ff4a4a':'#7a1a1a');continue;}
     b.drawImage(SPR.saw[fr],Math.round(s.x)-cx-9,Math.round(s.y)-cy-9);}}
-  for(const c of g.coins)if(!c.taken&&vis(c.x))upr(c.y,cy,()=>drawCoin(c.x-cx,c.y-cy,c,t));
+  for(const c of g.coins)if(!c.taken&&vis(c.x))upr(c.y,cy,()=>c.hd?ybKutu(c.x-cx,c.y-cy,t):drawCoin(c.x-cx,c.y-cy,c,t));
   for(const s of g.stars)if(!s.taken&&vis(s.x)){const X=s.x-cx,Y=s.y-cy+Math.round(Math.sin(t*2.5+s.x)*2);
     b.globalAlpha=0.16+0.08*Math.sin(t*4);b.fillStyle='#ffd23a';b.beginPath();b.arc(X,Y,10,0,7);b.fill();b.globalAlpha=1;upr(Y+cy,cy,()=>b.drawImage(SPR.star,X-6,Y-6));
     if(Math.sin(t*3+s.x)>0.9){rect(b,X+5,Y-7,1,3,'#ffffff');rect(b,X+4,Y-6,3,1,'#ffffff');}}
@@ -4386,6 +4388,7 @@ function drawMenuScene(){
   rect(b,0,gy,VW,VH-gy,T.dirt[0]);rect(b,0,gy-1,VW,1,HK);rect(b,0,gy,VW,4,T.top[0]);rect(b,0,gy,VW,1,T.top[2]);
   for(let x=0;x<VW;x++){const wx=x+Math.round(cx);if(hsh(wx,0,5)<0.4)rect(b,x,gy+4,1,1+Math.floor(hsh(wx,1,5)*3),T.top[1]);if(hsh(wx,2,5)<0.06)rect(b,x,gy+9+Math.floor(hsh(wx,3,5)*8),2,1,T.dirt[1]);}
   if(scene==='story'&&ti===3){drawLighthouse(Math.round(VW*0.72),gy-16,menuT,storyLit);}
+  if(scene!=='story'&&ybVar())ybMenu(cx,gy);
   const hx=Math.round(VW*(scene==='story'?0.3:0.5));
   drawHero(hx,gy,1,'run',menuT,1,1,'#e8364a',menuScarf(hx,gy),0,0);
   drawAmbient(ti,cx,0);
@@ -4440,7 +4443,7 @@ function startLevel(i){
   const g=buildLevel(i);g.static=renderStatic(g);if(g.flip)flipStatic(g);g.p=newPlayer(g);G=g;g.rec=[];g.gh=g.boss?null:loadGhost(i,g.kab);
   makeBG(g.theme);makeTileSprites(g.theme);hzUI(null);
   scene='play';paused=false;acc=0;inp.jp=inp.dp=false;hudCache='';hintCur=null;$('hint').classList.remove('on');
-  updateCamera(0,true);show(null);setPlaying(true);levelCard(i);setSong(LEVELS[i].boss?6:THEMES[g.theme].song);
+  ybKoy(g,i);updateCamera(0,true);show(null);setPlaying(true);levelCard(i);setSong(LEVELS[i].boss?6:THEMES[g.theme].song);
 }
 function restartLevel(){if(G&&G.i<=-10){okStart(-10-G.i);return;}if(G&&G.i===-4){kosBasla();return;}if(G&&G.i===-3){startHirsiz();return;}if(G&&G.i===-2&&EDLAST){const e=EDLAST;edPlayRows(e.rows,e.th,e.src,e.name,e.by);EDLAST.num=e.num;return;}if(G&&G.i===-1){startEndless(ERUN.daily);return;}if(G)startLevel(G.i);}
 function hideBossbar(){hzUI(null);$('bossbar').classList.remove('on');$('hKab').classList.remove('on');}
@@ -4502,7 +4505,7 @@ const GATE={d1:90};
 function gateOK(i){const g=GATE[LEVELS[i].id];return !g||(funOn()&&!LEVELS[i].boss)||totalStars()>=g;}
 function gateMsg(i){return 'GÖLGE DİYARI İÇİN '+GATE[LEVELS[i].id]+' ★ LAZIM (SENDE '+totalStars()+')';}
 function goLevel(i){if(!gateOK(i)){goLevels();toast(gateMsg(i));return;}const key=LEVELS[i].story;if(key&&STORY[key]&&!save.seen[key]){startStory(key,()=>{save.seen[key]=true;writeSave();startLevel(i);});}else startLevel(i);}
-function goTitle(){document.body.classList.remove('wed','wedv','gez');try{notesUI();}catch(e){}hideBossbar();G=null;scene='title';paused=false;menuTheme=0;setPlaying(false);setHint('');show('s-title');setSong(0);shopInit();$('tWallet').textContent='◆ '+wallet()+'   ★ '+totalStars()+'/'+(LEVELS.length*3);}
+function goTitle(){document.body.classList.remove('wed','wedv','gez');try{notesUI();}catch(e){}hideBossbar();G=null;scene='title';paused=false;menuTheme=0;setPlaying(false);setHint('');ybUI();show('s-title');setSong(0);shopInit();$('tWallet').textContent='◆ '+wallet()+'   ★ '+totalStars()+'/'+(LEVELS.length*3);}
 let LVW=null;function lvGeri(){SFX.ui();if(LVW!=null){const w=LVW;LVW=null;buildGrid();const e=$('mn'+w);if(e)try{e.focus({preventScroll:true});}catch(q){}}else goTitle();}
 function goLevels(){LVW=null;hideBossbar();G=null;scene='levels';paused=false;menuTheme=0;setPlaying(false);setHint('');buildGrid();show('s-levels');setSong(0);}
 /* HARİTA: [x,y,kısa ad,zemin rengi,koyu renk] */
@@ -5051,6 +5054,29 @@ function kosBit(tam){KOS.bit=true;KOS.t=G.time;G.p.deadT=1e9;const n=KOS.k,N=KOS
   save.bonus=(save.bonus||0)+kz;writeSave();scene='done';setPlaying(false);hideBossbar();
   $('eTitle').textContent=tam?'BÜTÜN BOSSLAR YENİLDİ!':'KOŞU BİTTİ';$('eSim').textContent='☠';$('eNe').textContent='Yenilen boss';$('eStage').textContent=n;$('eStage2').textContent=n+'/'+N;$('eCoins').textContent='+'+kz+' ◆';$('eTime').textContent=fmtTime(KOS.t);$('eBest').textContent=R.n+' boss'+(R.t?' · '+fmtTime(R.t):'');
   $('eRec').textContent=rec?'YENİ REKOR!':tam?'Bir dahakine daha hızlı!':'Seni yenen: '+BOSSDEF[KOS.L[Math.min(n,N-1)].boss].name;show('s-end');}
+
+/* ================= YILBAŞI ETKİNLİĞİ: 24 Aralık - 7 Ocak ================= */
+function ybVar(){const d=new Date(),m=d.getMonth(),g=d.getDate();return m===11&&g>=24||m===0&&g<=7;}
+function ybGece(){const d=new Date(),m=d.getMonth(),g=d.getDate();return m===11&&g===31||m===0&&g===1;}
+function ybS(){const d=new Date(),y=d.getFullYear()+(d.getMonth()===11?1:0);if(!save.yb||save.yb.y!==y)save.yb={y,g:0,s:0,l:{}};return save.yb;}
+const ybOdul=s=>ybGece()?150:Math.min(100,20+s*10);
+function ybUI(){const e=$('tHed'),v=ybVar();e.style.display=v?'':'none';if(!v)return;const q=ybS(),al=q.g===gunNo();e.textContent=al?'🎁 YARIN':'🎁 HEDİYE';e.style.opacity=al?0.6:1;}
+function ybHediye(){if(!ybVar()){ybUI();return;}const q=ybS();if(q.g===gunNo()){SFX.ui();longToast('BUGÜNKÜ HEDİYENİ ALDIN · YARIN '+(ybGece()?'YİNE GEL':'◆ '+ybOdul(q.s))+' · BÖLÜMLERDE DE HEDİYE PAKETİ SAKLI');return;}
+  const n=ybOdul(q.s);q.g=gunNo();q.s++;save.bonus=(save.bonus||0)+n;writeSave();SFX.star();vib(60);ybUI();$('tWallet').textContent='◆ '+wallet()+'   ★ '+totalStars()+'/'+(LEVELS.length*3);longToast((ybGece()?'🎆 MUTLU YILLAR! +':'🎁 GÜNÜN HEDİYESİ: +')+n+' ◆');}
+$('tHed').onclick=ybHediye;
+/* her bölümde günde bir kez, kıvılcımlardan biri hediye paketi olur */
+function ybKoy(g,i){if(!ybVar()||g.boss||i<0||!g.coins.length)return;const id=LEVELS[i].id;if(ybS().l[id]===gunNo())return;g.coins[Math.floor(hsh(i,gunNo()%997,88)*g.coins.length)%g.coins.length].hd=1;}
+function ybAl(c){const L=LEVELS[G.i];if(!L)return;const q=ybS();if(q.l[L.id]===gunNo())return;q.l[L.id]=gunNo();save.bonus=(save.bonus||0)+10;writeSave();SFX.star();burst(c.x,c.y,22,['#e8364a','#ffd23a','#ffffff','#5ccf4a'],120,0.7,80);toast('🎁 HEDİYE PAKETİ! +10 ◆');}
+function ybKutu(x,y,t){const X=Math.round(x)-6,Y=Math.round(y+Math.sin(t*3)*1.5)-6;b.globalAlpha=0.22;circ(b,X+6,Y+6,11,'#fff0a0');b.globalAlpha=1;rect(b,X-1,Y+1,14,12,HK);rect(b,X,Y+2,12,10,'#e8364a');rect(b,X,Y+2,12,3,'#ff6a7a');rect(b,X+5,Y+2,2,10,'#ffd23a');rect(b,X+1,Y-2,4,4,HK);rect(b,X+7,Y-2,4,4,HK);rect(b,X+2,Y-1,3,2,'#ffd23a');rect(b,X+7,Y-1,3,2,'#ffd23a');}
+/* ana ekran: karlı zemin, süslü çamlar, kardan adam, yılbaşı gecesi havai fişek */
+function ybCam(X,Y,n){rect(b,X-3,Y-7,6,7,HK);rect(b,X-2,Y-7,4,7,'#7a4a2a');for(let k=0;k<4;k++){const w=17-k*4,y=Y-8-k*10;for(let i=0;i<12;i++){const q=Math.round(w*(1-i/13));rect(b,X-q-1,y-i,q*2+2,1,HK);rect(b,X-q,y-i,q*2,1,i>8?'#ffffff':i%4===3?'#2a7a42':'#3a9a54');}}
+  for(let i=0;i<13;i++){const k=i%4,h=hsh(i,n,71),w=(15-k*4)*0.8;const c=['#ffe14a','#ff5a6a','#6ae0ff','#ff9ae0'][(i+Math.floor(menuT*2.5))%4];rect(b,Math.round(X+(h*2-1)*w)-1,Y-11-k*10,2,2,c);}
+  const s=Math.sin(menuT*4)>0?1:0;rect(b,X-1,Y-56-s,2,8+s*2,'#ffd23a');rect(b,X-4-s,Y-53,8+s*2,2,'#ffd23a');rect(b,X-1,Y-53,2,2,'#ffffff');}
+function ybMenu(cx,gy){if(ybGece())for(let k=0;k<3;k++){const v=menuT*0.55+k*0.37,u=v%1,n=Math.floor(v)*3+k,X=Math.round(hsh(n,1,93)*VW),Y=Math.round(VH*(0.1+hsh(n,2,93)*0.3)),c=['#ffe14a','#ff6ad0','#6ef0ff','#8affa0'][n%4];b.globalAlpha=1-u;for(let i=0;i<18;i++){const a=i/18*6.283,d=3+Math.sqrt(u)*30;rect(b,Math.round(X+Math.cos(a)*d),Math.round(Y+Math.sin(a)*d+u*u*12),2,2,i%2?c:'#ffffff');}b.globalAlpha=1;}
+  for(let x=0;x<VW;x++){const w=x+Math.round(cx),h=2+Math.round(Math.sin(w*0.05)+Math.sin(w*0.13)*0.8);rect(b,x,gy-h,1,h+5,'#ffffff');rect(b,x,gy+5,1,1,'#c8d8f0');}
+  const P=230,o=Math.floor(cx/P);for(let k=o;k<=o+Math.ceil(VW/P)+1;k++){const X=Math.round(k*P-cx+40);if(X<-40||X>VW+40)continue;ybCam(X,gy,k%7);for(const[d,c,e]of[[-24,'#e8364a','#ffd23a'],[19,'#36b0e0','#ffffff'],[31,'#5ccf4a','#e8364a']]){rect(b,X+d-1,gy-10,12,11,HK);rect(b,X+d,gy-9,10,9,c);rect(b,X+d+4,gy-9,2,9,e);rect(b,X+d+2,gy-11,6,2,e);}
+    const Z=X+110;circ(b,Z,gy-7,9,HK);circ(b,Z,gy-7,8,'#ffffff');circ(b,Z,gy-20,7,HK);circ(b,Z,gy-20,6,'#ffffff');rect(b,Z-3,gy-22,2,2,HK);rect(b,Z+2,gy-22,2,2,HK);rect(b,Z,gy-20,5,2,'#ff9a2a');rect(b,Z-6,gy-15,12,3,'#36b0e0');rect(b,Z-1,gy-9,2,2,HK);rect(b,Z-1,gy-5,2,2,HK);rect(b,Z-6,gy-29,12,3,HK);rect(b,Z-4,gy-34,8,6,HK);rect(b,Z-4,gy-30,8,1,'#e8364a');}
+  for(let i=0;i<70;i++){const s=0.6+hsh(i,3,94)*0.9,x=((hsh(i,1,94)*VW-menuT*14*s+Math.sin(menuT+i)*6)%VW+VW)%VW,y=(hsh(i,2,94)*VH+menuT*26*s)%gy;rect(b,Math.round(x),Math.round(y),s>1.1?2:1,s>1.1?2:1,'#ffffff');}}
 
 /* test kancası */
 /* ---- Neon sokak karakterleri (özgün) ---- */
@@ -5806,6 +5832,7 @@ $('reqSend').onclick=()=>{if(Date.now()-reqDok<1500)return;SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'7.0',d:'25.12.2026',t:'Yılbaşı geldi!',i:['🎁 7 Ocak\'a kadar her gün ana ekrandan HEDİYE al: her gün daha çok ◆, yılbaşı gecesi 150 ◆','📦 Her bölümde günde bir hediye paketi saklı, bulunca +10 ◆','🎄 Ana ekrana kar yağdı: süslü çamlar, kardan adam ve yılbaşı gecesi havai fişek']},
  {v:'6.9',d:'25.12.2026',t:'Boss Koşusu',i:['☠ Yeni mod: BOSS KOŞUSU. Ana ekranda SONSUZ → BOSS KOŞUSU, 3 boss yenince açılır','❤ Yendiğin bütün bosslar art arda gelir, toplam 3 canın var. Her 3 bossta +1 can, en son GÖLGE KRAL','⏱ Ölünce boss kaldığı candan devam eder. En iyi süreni geçmeye çalış','◆ Her boss 5 ◆, bütün bossları ilk kez bitirince +100 ◆']},
  {v:'6.8',d:'24.12.2026',t:'Kanalizasyon, Lunapark ve Su Altı',i:['🐊 KANALİZASYON: 6 bölüm + boss RÖGAR AĞA. Mağara dünyası bitince açılır (Osman istedi)','🎡 LUNAPARK: 6 bölüm + boss KUTU CİNGÖZ. Binilebilen dönme dolap var. Buz Diyarı bitince açılır','🐠 SU ALTI: 6 bölüm + boss KARA FENER. Yüzerek oynanır, kulaç sınırsız. Turunç Sahili bitince açılır','👾 3 yeni canavar, 3 yeni boss eşyası ve yeteneği, yeni ara sahneler ve lunapark müziği','💬 Ara sahnelerde konuşma balonunun yazısı artık kutunun içinde','🎲 Bosslar artık saldırılarını daha karışık seçiyor','🛠 BÖLÜM YAP\'ta bu üç tema da seçilebiliyor']},
  {v:'6.7',d:'24.12.2026',t:'Bebeğimiz oldu!',i:['👶 Evliysen EVDE → BEBEK de ya da Turunç Abla\'ya çocuk istediğini söyle · leylek 10 dakikada getirir','🍼 Adını sen koy · mama ver, cee yap, ninni söyle, kucakla','👣 Baktıkça büyür: önce beşikte, sonra emekler, sonra yürür ve kasabaya, çiftliğe sizinle gelir','🕯 EVDE → AKŞAM: mum ışığında yemek, dans, öpücük ve sabah birlikte kahvaltı']},
