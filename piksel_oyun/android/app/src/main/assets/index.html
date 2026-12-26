@@ -1,4 +1,4 @@
-<!doctype html><!--KIVI_BUILD:1798287052-->
+<!doctype html><!--KIVI_BUILD:1798312254-->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -3070,7 +3070,7 @@ function hitSpikes(p){
     if(tt===16&&ov(p.x+1,p.y+1,p.w-2,p.h-2,tx*TS,ty*TS+6,16,10))return true;}
   return false;
 }
-function squash(e,col){e.alive=false;e.dt=0;G.kills++;znEkle(e);lonAv(e);burst(e.x+6,e.y+5,14,col||['#8a4cc0','#5b2a86','#ffffff'],110,0.6,250,2);SFX.stomp();G.freeze=0.05;G.shake=Math.max(G.shake,3);}
+function squash(e,col){e.alive=false;e.dt=0;G.kills++;znEkle(e);if(G.tac===e)tacAl(e);lonAv(e);burst(e.x+6,e.y+5,14,col||['#8a4cc0','#5b2a86','#ffffff'],110,0.6,250,2);SFX.stomp();G.freeze=0.05;G.shake=Math.max(G.shake,3);}
 function updateHazards(dt){
   const p=G.p;
   const sv=Math.sin(G.mt*(G.kab?2.2:1.7))*40;for(const s of G.saws){s.x=s.x0+s.ax*sv;s.y=s.y0+s.ay*sv;}
@@ -4177,7 +4177,7 @@ function drawWorld(){
   b.globalAlpha=1;
   drawRunGhost(g,cx,cy,t);drawCompass(g,cx,cy);
   yetCiz(g,cx,cy,t);yetGost(g);
-  yolGoster(g,cx,cy,t);znCiz(g,cx,cy);
+  tacCiz(g,cx,cy,t);yolGoster(g,cx,cy,t);znCiz(g,cx,cy);
   if(!p.dead){
     let pose='idle';if(p.dashT>0)pose='dash';else if(p.sliding)pose='slide';else if(!p.onGround)pose=p.vy<0?'jump':'fall';else if(Math.abs(p.vx)>10)pose='run';
     const f=p.sliding?-p.wall:p.face;
@@ -4459,7 +4459,7 @@ function startLevel(i){
   const g=buildLevel(i);g.static=renderStatic(g);if(g.flip)flipStatic(g);g.p=newPlayer(g);G=g;gkKur(g,i);g.rec=[];g.gh=g.boss?null:loadGhost(i,g.kab);
   makeBG(g.theme);makeTileSprites(g.theme);hzUI(null);
   scene='play';paused=false;acc=0;inp.jp=inp.dp=false;hudCache='';hintCur=null;$('hint').classList.remove('on');
-  ybKoy(g,i);updateCamera(0,true);show(null);setPlaying(true);levelCard(i);if(g.gk)gkKart(g);setSong(LEVELS[i].boss?6:THEMES[g.theme].song);
+  ybKoy(g,i);tacKoy(g,i);updateCamera(0,true);show(null);setPlaying(true);levelCard(i);if(g.gk)gkKart(g);setSong(LEVELS[i].boss?6:THEMES[g.theme].song);
 }
 function restartLevel(){if(G&&G.i<=-10){okStart(-10-G.i);return;}if(G&&G.i===-4){kosBasla();return;}if(G&&G.i===-3){startHirsiz();return;}if(G&&G.i===-2&&EDLAST){const e=EDLAST;edPlayRows(e.rows,e.th,e.src,e.name,e.by);EDLAST.num=e.num;return;}if(G&&G.i===-1){startEndless(ERUN.daily);return;}if(G)startLevel(G.i);}
 function hideBossbar(){hzUI(null);$('bossbar').classList.remove('on');$('hKab').classList.remove('on');}
@@ -5113,6 +5113,7 @@ const BASL=[
 ['okcu','🏹','Keskin Nişancı','Kamış ile # bölüm bitir',()=>save.okc&&save.okc.b?Object.keys(save.okc.b).length:0,[[1,10],[0,60]]],
 ['kural','🎯','Kural Tanımaz','# kez günün kuralını geç',()=>save.gk?save.gk.n||0:0,[[1,15],[7,60],[30,150]]],
 ['zincir','🌀','Yere Basmaz','Havada # halkalık zincir yap',()=>save.zn?save.zn.r||0:0,[[3,15],[6,50],[10,120]]],
+['tac','👑','Taç Avcısı','# taçlı canavar yen',()=>save.tc?save.tc.n||0:0,[[1,15],[10,60],[30,150]]],
 ['evli','💍','Mutlu Son','Turunç Abla ile evlen',()=>save.ab&&save.ab.wed?1:0,[[1,50]]]];
 const basS=()=>save.bsr&&typeof save.bsr==='object'?save.bsr:(save.bsr={});
 function basDur(B){if(B[0]==='okcu')B[5][1][0]=OKL.length;const T=B[5],k=Math.min(T.length,basS()[B[0]]|0),v=B[4]();let h=0,o=0;for(let i=k;i<T.length&&v>=T[i][0];i++){h++;o+=T[i][1];}return{T,k,v,h,o};}
@@ -5187,6 +5188,19 @@ function znAdim(p){if(G.zy&&(G.zy.t-=DT)<=0)G.zy=null;const Z=G.zn;if(!Z||!Z.n)r
   burst(p.x+4,p.y+p.h-2,8+Math.min(n,12)*2,['#ffd23a','#6ef0ff','#ff8fe6'],90+n*8,0.6,120);SFX.coin();}
 function znCiz(g,cx,cy){const q=g.zy;if(!q)return;const p=g.p,a=q.t/q.m;let X=Math.round(p.x+4-cx);if(g.gk==='ayna')X=VW-X;b.font='8px Pix, monospace';b.textBaseline='top';b.textAlign='center';const w=Math.ceil(b.measureText(q.s).width/2)+3;X=clamp(X,w,VW-w);
   const Y=clamp(Math.round(p.y-cy-20-(1-a)*10),4,VH-12);b.globalAlpha=Math.min(1,a*3);b.fillStyle=HK;for(const d of[[-1,0],[1,0],[0,-1],[0,1]])b.fillText(q.s,X+d[0],Y+d[1]);b.fillStyle=q.b?'#ffd23a':'#ffffff';b.fillText(q.s,X,Y);b.globalAlpha=1;b.textAlign='left';}
+
+/* ================= TAÇLI CANAVAR: bölümlerde arada bir çıkar, yenene ◆ ================= */
+const TACO=0.3,TACG=6; /* çıkma olasılığı, bir günde ödül verecek en çok taç */
+function tacS(){const S=save.tc&&typeof save.tc==='object'?save.tc:(save.tc={n:0,d:0,k:0}),d=gunNo();if(S.d!==d){S.d=d;S.k=0;}return S;}
+function tacKoy(g,i){g.tac=null;if(g.boss||g.flip||i<0||tacS().k>=TACG||Math.random()>=TACO)return;
+  const A=[...g.walkers,...g.flyers,...(g.mons||[])].filter(e=>e.alive&&!e.nokill&&e.k!=='bulut'&&e.k!=='carki'&&Math.abs(e.x-g.p.x)>160);if(!A.length)return;
+  g.tac=A[Math.floor(Math.random()*A.length)];setTimeout(()=>{if(G===g&&g.tac&&!g.done&&scene==='play')toast('👑 BU BÖLÜMDE TAÇLI BİR CANAVAR VAR!');},2800);}
+function tacAl(e){const S=tacS();G.tac=null;if(S.k>=TACG)return;const o=15+Math.floor(Math.random()*11);S.k++;S.n++;save.bonus=(save.bonus||0)+o;writeSave();SFX.star();vib(50);G.shake=Math.max(G.shake,4);
+  burst(e.x+6,e.y+4,30,['#ffd23a','#fff2a8','#ffffff','#ffb02a'],150,0.9,160,2);toast('👑 TAÇ SENİN! +'+o+' ◆');}
+function tacCiz(g,cx,cy,t){const e=g.tac;if(!e||!e.alive||e.x<cx-30||e.x>cx+VW+30)return;const X=Math.round(e.x+(e.w||12)/2-cx),Y=Math.round(e.y-cy-7+Math.sin(t*4));
+  b.globalAlpha=0.16+0.06*Math.sin(t*5);circ(b,X,Y+9,13,'#ffe14a');b.globalAlpha=1;
+  rect(b,X-6,Y-3,12,7,HK);rect(b,X-6,Y-5,3,3,HK);rect(b,X-2,Y-6,4,4,HK);rect(b,X+3,Y-5,3,3,HK);rect(b,X-5,Y,10,3,'#ffd23a');rect(b,X-5,Y-4,1,4,'#ffd23a');rect(b,X-1,Y-5,2,5,'#ffd23a');rect(b,X+4,Y-4,1,4,'#ffd23a');rect(b,X-3,Y-1,2,1,'#ffd23a');rect(b,X+1,Y-1,2,1,'#ffd23a');rect(b,X-1,Y+1,2,1,'#e8364a');rect(b,X-5,Y+2,10,1,'#c88a1a');
+  for(let k=0;k<4;k++){const u=(t*0.7+k*0.25)%1,a=k*1.9+Math.floor(t*0.7+k*0.25);b.globalAlpha=1-u;rect(b,Math.round(X+Math.cos(a)*(6+u*9)),Math.round(Y+7+Math.sin(a)*8-u*8),1,1,'#fff2a8');}b.globalAlpha=1;}
 
 /* test kancası */
 /* ---- Neon sokak karakterleri (özgün) ---- */
@@ -5942,6 +5956,7 @@ $('reqSend').onclick=()=>{if(Date.now()-reqDok<1500)return;SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'7.5',d:'26.12.2026',t:'Taçlı canavar',i:['👑 Bölümlerde arada bir TAÇLI CANAVAR çıkıyor: bul, yen, 15-25 ◆ kap','🔎 Çıktığı bölümün başında haber verilir; günde en çok 6 taç ödül verir','🏆 Yeni başarım: Taç Avcısı']},
  {v:'7.4',d:'26.12.2026',t:'Havada zincir',i:['🌀 Yere basmadan art arda hareket yap, ZİNCİR büyüsün: canavar ez, duvardan sek, yaya bas, kristal ve yıldız kap','◆ 3 halkadan sonrası ödüllü: GÜZEL, HARİKA, ÇILGIN, EFSANE (günde en çok 60 ◆)','🏆 Yeni başarım: Yere Basmaz']},
  {v:'7.3',d:'26.12.2026',t:'Yoldaşlar geldi',i:['🧚 Dükkânda 5 YOLDAŞ: Pırpır, Puflu, Şıpşıp, Pıtır ve Fitil; bölümlerde peşinden uçar','◆ Yoldaşın 5 saniyede bir yakındaki kıvılcımı kapıp sana getirir','🕯 Fitil satılmaz: 180 yıldız toplayana gelir']},
  {v:'7.2',d:'26.12.2026',t:'Günün Kuralı',i:['🎯 SONSUZ menüsünde GÜNÜN KURALI: her gün, bitirdiğin bir bölüm yeni bir kuralla karşına çıkar','🌑 6 kural: Karanlık, Tek Can, Zamana Karşı, Ayna, Kıvılcım Avı, Hızlı Dünya','🔥 Üst üste her gün geçersen ödül büyür: 40 ◆ ile başlar, 100 ◆ olur','🏆 Yeni başarım: Kural Tanımaz']},
