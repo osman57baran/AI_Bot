@@ -1,4 +1,4 @@
-<!doctype html><!--KIVI_BUILD:1798337515-->
+<!doctype html><!--KIVI_BUILD:1798363107-->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -444,6 +444,7 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
       <span>Süre</span><b id="dTime">00:00.0</b>
       <span>Düşüş</span><b id="dDeaths">0</b>
       <span>En iyi süre</span><b id="dBest">-</b>
+      <span id="dMadL">Sıradaki madalya</span><b id="dMad">-</b>
     </div>
     <div class="rec" id="dRec"></div>
     <div class="earn" id="dEarn"></div>
@@ -4481,17 +4482,18 @@ function completeLevel(){
   const wasAdm=adminOK();
   if(G.kab){const pk=save.kb[id];save.kb[id]=pk==null?G.time:Math.min(pk,G.time);}
   if(!wasAdm&&adminOK())setTimeout(()=>toast('☠ ADMİN PANELİ AÇILDI! (AYARLAR)'),1600);
-  const w0=wallet();if(G.deaths===0&&es('kiskac')){if(!save.esA)save.esA={};if(!save.esA[id]){save.esA[id]=1;save.bonus=(save.bonus||0)+5;}}save.best[id]=nb;gkBitti();save.son=id;save.abOl={n:LEVELS[i].name,d:G.deaths,b:LEVELS[i].boss||0};writeSave();lonBolum(G);const earned=wallet()-w0;const perkMsg=newPerkCheck();
+  const w0=wallet();if(G.deaths===0&&es('kiskac')){if(!save.esA)save.esA={};if(!save.esA[id]){save.esA[id]=1;save.bonus=(save.bonus||0)+5;}}save.best[id]=nb;gkBitti();save.son=id;save.abOl={n:LEVELS[i].name,d:G.deaths,b:LEVELS[i].boss||0};writeSave();madTopla(i);lonBolum(G);const earned=wallet()-w0;const perkMsg=newPerkCheck();
   const ghPrev=G.gh?G.gh.t:null;const ghNew=saveGhost();
   const gi=G;
   setTimeout(()=>{if(G!==gi)return;scene='done';setPlaying(false);
     $('dTitle').textContent=gi.goal==='lighthouse'?'FENER YANDI!':gi.goal==='altar'?'ANA YILDIZ KURTARILDI!':gi.boss?'BOSS YENİLDİ!':wNo(LEVELS[i].world)+'-'+(LEVELS[i].wk+1)+' TAMAM!';
     const sp=$('dStars').children;for(let k=0;k<3;k++)sp[k].className='';
-    $('dCoins').textContent=gi.coinsGot+'/'+gi.coinsTotal;$('dTime').textContent=fmtTime(gi.time);$('dDeaths').textContent=gi.deaths;$('dBest').textContent=fmtTime(nb.time);
+    $('dCoins').textContent=gi.coinsGot+'/'+gi.coinsTotal;$('dTime').textContent=fmtTime(gi.time);$('dDeaths').textContent=gi.deaths;$('dBest').textContent=fmtTime(nb.time)+madIk(i,nb.time);madYaz(i,nb.time);
     $('dRec').textContent=gi.kab?'KÂBUS MODUNDA BİTİRDİN!':rec&&prev.time!=null?'YENİ REKOR!':(gi.coinsTotal>0&&gi.coinsGot===gi.coinsTotal?'TÜM KIVILCIMLAR TOPLANDI!':'');
     if(ghPrev!=null&&!gi.boss){const df=gi.time-ghPrev;$('dRec').textContent=(df<0?'HAYALETİNİ GEÇTİN! ':'HAYALETİN ÖNDEYDİ: ')+(df<0?'−':'+')+Math.abs(df).toFixed(2)+' sn';}
     $('dEarn').textContent=earned>0?'+'+earned+' ◆ KIVILCIM KAZANDIN (TOPLAM ◆ '+wallet()+')':'◆ '+wallet();
     if(gi.boss==null||gi.boss.k!=='kiskac'||prev.time!=null){if(gi.boss)toast('🏆 '+BOSSDEF[LEVELS[i].boss].name+' KUPASI EVİNDE!');}else toast('🧡 EVİNDE TURUNÇ ABLA\'NIN ODASI AÇILDI!');
+    if(gi.madM)$('dRec').textContent=gi.madM;
     if(gi.gkM)$('dRec').textContent=gi.gkM;
     if(gi.esN)$('dEarn').textContent+=' · 🎁 YENİ EŞYA: '+gi.esN;
     if(perkMsg)setTimeout(()=>{if(scene==='done')toast('YENİ GÜÇ: '+perkMsg+'!');},1400);
@@ -4523,7 +4525,7 @@ const GATE={d1:90};
 function gateOK(i){const g=GATE[LEVELS[i].id];return !g||(funOn()&&!LEVELS[i].boss)||totalStars()>=g;}
 function gateMsg(i){return 'GÖLGE DİYARI İÇİN '+GATE[LEVELS[i].id]+' ★ LAZIM (SENDE '+totalStars()+')';}
 function goLevel(i){if(!gateOK(i)){goLevels();toast(gateMsg(i));return;}const key=LEVELS[i].story;if(key&&STORY[key]&&!save.seen[key]){startStory(key,()=>{save.seen[key]=true;writeSave();startLevel(i);});}else startLevel(i);}
-function goTitle(){document.body.classList.remove('wed','wedv','gez');try{notesUI();}catch(e){}hideBossbar();G=null;scene='title';paused=false;menuTheme=0;setPlaying(false);setHint('');ybUI();basUI();gkUI();show('s-title');setSong(0);shopInit();$('tWallet').textContent='◆ '+wallet()+'   ★ '+totalStars()+'/'+(LEVELS.length*3);}
+function goTitle(){document.body.classList.remove('wed','wedv','gez');try{notesUI();}catch(e){}hideBossbar();G=null;scene='title';paused=false;menuTheme=0;setPlaying(false);setHint('');ybUI();basUI();gkUI();show('s-title');setSong(0);shopInit();madHepsi();$('tWallet').textContent='◆ '+wallet()+'   ★ '+totalStars()+'/'+(LEVELS.length*3);}
 let LVW=null;function lvGeri(){SFX.ui();if(LVW!=null){const w=LVW;LVW=null;buildGrid();const e=$('mn'+w);if(e)try{e.focus({preventScroll:true});}catch(q){}}else goTitle();}
 function goLevels(){GKA=null;LVW=null;hideBossbar();G=null;scene='levels';paused=false;menuTheme=0;setPlaying(false);setHint('');buildGrid();show('s-levels');setSong(0);}
 /* HARİTA: [x,y,kısa ad,zemin rengi,koyu renk] */
@@ -4616,7 +4618,7 @@ function buildGrid(){
     const open=isOpen(i),locked=!open||!gateOK(i);const bst=save.best[L.id];const el=document.createElement('button');
     el.className='card w'+L.theme+(L.boss?' boss':'')+(locked?' locked':'');el.setAttribute('aria-label','Bölüm '+(i+1)+' '+L.name+(locked?' kilitli':''));
     const st=bst?bst.stars.map(v=>v?'★':'☆').join(''):'☆☆☆';
-    el.innerHTML=`<span class="n">${L.boss?'☠ BOSS':wNo(L.world)+'-'+(L.wk+1)}</span><span class="t">${L.name}${yavBu(i)?' 🐾':''}</span><span class="s">${!gateOK(i)?'★'+GATE[L.id]+' GEREKLİ':locked?'KİLİTLİ':st}</span><span class="tm">${bst&&bst.time!=null?'⏱ '+fmtTime(bst.time):'&nbsp;'}</span>${save.kb[L.id]!=null?'<span class="kb">KÂBUS ✓</span>':''}`;
+    el.innerHTML=`<span class="n">${L.boss?'☠ BOSS':wNo(L.world)+'-'+(L.wk+1)}</span><span class="t">${L.name}${yavBu(i)?' 🐾':''}</span><span class="s">${!gateOK(i)?'★'+GATE[L.id]+' GEREKLİ':locked?'KİLİTLİ':st}</span><span class="tm">${bst&&bst.time!=null?'⏱ '+fmtTime(bst.time)+madIk(i,bst.time):'&nbsp;'}</span>${save.kb[L.id]!=null?'<span class="kb">KÂBUS ✓</span>':''}`;
     el.addEventListener('click',()=>{if(locked){SFX.ui();toast(!open?(L.wk?'ÖNCEKİ BÖLÜMÜN 3 YILDIZINI TOPLA':'ÖNCE '+WORLDS[LEVELS[prevLv(i)].world].n+' BOSSUNU 3 YILDIZLA GEÇ'):gateMsg(i));return;}SFX.ui();goLevel(i);});
     gEl.appendChild(el);});
 }
@@ -5114,6 +5116,7 @@ const BASL=[
 ['okcu','🏹','Keskin Nişancı','Kamış ile # bölüm bitir',()=>save.okc&&save.okc.b?Object.keys(save.okc.b).length:0,[[1,10],[0,60]]],
 ['kural','🎯','Kural Tanımaz','# kez günün kuralını geç',()=>save.gk?save.gk.n||0:0,[[1,15],[7,60],[30,150]]],
 ['zincir','🌀','Yere Basmaz','Havada # halkalık zincir yap',()=>save.zn?save.zn.r||0:0,[[3,15],[6,50],[10,120]]],
+['madalya','🥇','Altın Ayaklar','# bölümde altın süre madalyası al',()=>LEVELS.filter((L,i)=>madK(i,(save.best[L.id]||{}).time)===3).length,[[1,15],[10,50],[40,120],[104,400]]],
 ['yavru','🐾','Yavru Dostu','# kayıp yavruyu evine götür',()=>yavS().length,[[1,15],[5,50],[10,100],[17,250]]],
 ['tac','👑','Taç Avcısı','# taçlı canavar yen',()=>save.tc?save.tc.n||0:0,[[1,15],[10,60],[30,150]]],
 ['evli','💍','Mutlu Son','Turunç Abla ile evlen',()=>save.ab&&save.ab.wed?1:0,[[1,50]]]];
@@ -5226,6 +5229,18 @@ let yavYol=null,yavYT=-9;
 function yavMenu(gy){const S=yavS();if(!S.length)return;if(Math.abs(menuT-yavYT)>0.5){yavYT=menuT;const B=$('tBas'),q=B&&B.offsetParent?B.parentElement.getBoundingClientRect():null,r=cvs.getBoundingClientRect();
     if(q&&q.width&&r.width){const t=B.getBoundingClientRect().top;yavYol={x:(q.left-r.left)/r.width*VW+8,w:q.width/r.width*VW-16,y:Math.round((t-r.top)/r.height*VH)};}else yavYol={x:-20,w:VW+40,y:gy};}
   const Q=yavYol;for(let k=0;k<S.length;k++){const w=S[k];if(!YAVL[w])continue;const L=Q.w,v=5+hsh(w,1,63)*8,u=(menuT*v+hsh(w,2,63)*L*2)%(L*2),d=u<L?1:-1,x=Q.x+(d>0?u:L*2-u),dur=Math.sin(menuT*0.5+w*2)>0.75;yavCiz(x,Q.y-(dur?Math.abs(Math.sin(menuT*6+w))*4:0),w,d,dur?0:menuT+w);}}
+
+/* ================= SÜRE MADALYALARI: bronz, gümüş, altın ================= */
+/* bölüm -> denenmiş hızlı bitiriş (saniyenin onda biri); sınırlar bundan hesaplanır */
+const MADT={a1:216,a2:211,a3:186,a4:203,a5:185,a6:190,b1:183,b2:190,b3:179,b4:190,b5:196,b6:215,c1:164,c2:189,c3:181,c4:187,c5:187,c6:183,d1:129,d2:120,d3:111,d4:180,d5:172,dZ:142,g1:136,g2:154,g3:178,g4:204,g5:209,g6:182,i1:166,i2:178,i3:192,i4:170,i5:171,i6:193,kn1:169,kn2:172,kn3:197,kn4:209,kn5:194,kn6:190,l1:187,l2:194,l3:200,l4:180,l5:186,l6:214,l7:264,l8:217,lp1:251,lp2:208,lp3:252,lp4:209,lp5:244,lp6:229,m1:126,m2:124,m3:175,m4:176,m5:196,m6:211,n1:119,n2:158,n3:193,n4:176,n5:191,nF:146,o1:239,o2:173,o3:196,o4:206,o5:206,o6:206,s1:123,s2:124,s3:134,s4:136,s5:173,s6:202,sa1:368,sa2:434,sa3:352,sa4:346,sa5:405,sa6:346,t1:174,t2:181,t3:157,t4:163,t5:165,t6:162,u1:208,u2:249,u3:280,u4:170,u5:213,u6:225,x1:202,x2:178,x3:200,x4:191,x5:209,x6:167},MADO=[[3,1.25,'🥇','ALTIN',12],[2,1.7,'🥈','GÜMÜŞ',6],[1,2.4,'🥉','BRONZ',3]];
+function madSn(i,k){const L=LEVELS[i],v=L&&MADT[L.id];return v?Math.ceil(v/10*MADO[3-k][1]):0;}
+function madK(i,s){if(s==null||!LEVELS[i]||!MADT[LEVELS[i].id])return 0;for(let k=3;k>0;k--)if(s<=madSn(i,k))return k;return 0;}
+function madIk(i,s){const k=madK(i,s);return k?' '+MADO[3-k][2]:'';}
+/* kazanılmış ama ödülü verilmemiş madalyaları öder; döner: toplam ◆ */
+function madOde(i){const L=LEVELS[i],B=save.best[L.id],k=madK(i,B&&B.time);if(!k)return 0;const M=save.mad&&typeof save.mad==='object'?save.mad:(save.mad={}),e=M[L.id]||0;let o=0;for(let q=e+1;q<=k;q++)o+=MADO[3-q][4];if(o){M[L.id]=k;save.bonus=(save.bonus||0)+o;}return o;}
+function madTopla(i){const o=madOde(i);if(!o)return;const k=save.mad[LEVELS[i].id];G.madM=MADO[3-k][2]+' '+MADO[3-k][3]+' MADALYA! +'+o+' ◆';writeSave();}
+function madHepsi(){let n=0,o=0;LEVELS.forEach((L,i)=>{const v=madOde(i);if(v){n++;o+=v;}});if(!n)return;writeSave();toast('🥇 ESKİ SÜRELERİNE '+n+' MADALYA! +'+o+' ◆');}
+function madYaz(i,s){const k=madK(i,s),v=!!(LEVELS[i]&&MADT[LEVELS[i].id])&&k<3;$('dMadL').style.display=$('dMad').style.display=v?'':'none';if(v)$('dMad').textContent=MADO[2-k][2]+' '+fmtTime(madSn(i,k+1));}
 
 /* test kancası */
 /* ---- Neon sokak karakterleri (özgün) ---- */
@@ -5981,6 +5996,7 @@ $('reqSend').onclick=()=>{if(Date.now()-reqDok<1500)return;SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'7.7',d:'27.12.2026',t:'Süre madalyaları',i:['🥇 Bölümleri hızlı bitir: bronz, gümüş, altın madalya kazan','⏱ Bölüm sonunda sıradaki madalyanın süresi yazar; madalyan haritada bölümün üstünde görünür','◆ Eski rekorların da sayılır, ödülleri ana ekranda verilir','🏆 Yeni başarım: Altın Ayaklar']},
  {v:'7.6',d:'27.12.2026',t:'Kayıp yavrular',i:['🐾 17 yavru kayboldu! Her dünyada bir bölümde, baloncuk içinde seni bekliyor','🗺️ Haritada 🐾 işareti olan bölümde ara; bulunca +20 ◆','🏠 Kurtardıkların ana ekranda gezinir','🏆 Yeni başarım: Yavru Dostu']},
  {v:'7.5',d:'26.12.2026',t:'Taçlı canavar',i:['👑 Bölümlerde arada bir TAÇLI CANAVAR çıkıyor: bul, yen, 15-25 ◆ kap','🔎 Çıktığı bölümün başında haber verilir; günde en çok 6 taç ödül verir','🏆 Yeni başarım: Taç Avcısı']},
  {v:'7.4',d:'26.12.2026',t:'Havada zincir',i:['🌀 Yere basmadan art arda hareket yap, ZİNCİR büyüsün: canavar ez, duvardan sek, yaya bas, kristal ve yıldız kap','◆ 3 halkadan sonrası ödüllü: GÜZEL, HARİKA, ÇILGIN, EFSANE (günde en çok 60 ◆)','🏆 Yeni başarım: Yere Basmaz']},
