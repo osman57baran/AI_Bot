@@ -1,4 +1,4 @@
-<!doctype html><!--KIVI_BUILD:1798387834-->
+<!doctype html><!--KIVI_BUILD:1798413061-->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -381,6 +381,8 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
   <div class="help">Kıvılcım (◆): her bölümde topladığın en yüksek miktar · 3★ bölüm +10◆ · KÂBUS zaferi +15◆</div>
   <div class="wh w5" style="width:min(700px,100%)">BOSS YETENEKLERİ (aynı anda 1 tane)</div>
   <div class="grid perks" id="shEsya"></div>
+  <div class="wh w4" style="width:min(700px,100%)">ÇANTA (tek kullanımlık)</div>
+  <div class="grid" id="shCanta"></div>
   <div class="wh w0" style="width:min(700px,100%)">GÖRÜNÜMLER</div>
   <div class="grid" id="shSkins"></div>
   <div class="wh w2" style="width:min(700px,100%)">YOLDAŞLAR (peşinden uçar, arada bir kıvılcım getirir)</div>
@@ -2904,6 +2906,7 @@ function killPlayer(){
   if(G.hz&&!adm('god')&&hzHurt(p))return;
   if(adm('god')){if(p.y>G.H*TS+30){p.x=G.resp.x;p.y=G.resp.y-Math.max(0,p.h-12);p.vx=0;p.vy=0;G.flash=0.3;}return;}
   if(p.y<G.H*TS){if(p.esI>0||yetBuz(p))return;if(!G.boss&&!G.esK&&es('king')){G.esK=1;p.esI=1.2;p.vy=-230;p.dashT=0;p.canDash=true;p.airJ=maxAJ();G.flash=0.25;G.shake=5;SFX.brk();vib(50);burst(p.x+4,p.y+6,26,['#5a2458','#b05ab0','#ffd23a'],130,0.6,0);toast('GÖLGE PELERİNİ SENİ KURTARDI');return;}}
+  if(cbKur(p))return;
   p.dead=true;p.deadT=0.95;G.deaths++;p.dashT=0;
   burst(p.x+4,p.y+6,26,['#f39c34','#e8364a','#3d6fd6','#ffd9ad','#ffffff'],150,0.8,250,2);
   G.shake=7;G.freeze=0.06;SFX.die();vib(90);
@@ -4178,7 +4181,7 @@ function drawWorld(){
   b.globalAlpha=1;
   drawRunGhost(g,cx,cy,t);drawCompass(g,cx,cy);
   yetCiz(g,cx,cy,t);yetGost(g);
-  kyCiz(g,cx,cy,t);tacCiz(g,cx,cy,t);yolGoster(g,cx,cy,t);znCiz(g,cx,cy);
+  kyCiz(g,cx,cy,t);cbCiz(g,cx,cy,t);tacCiz(g,cx,cy,t);yolGoster(g,cx,cy,t);znCiz(g,cx,cy);
   if(!p.dead){
     let pose='idle';if(p.dashT>0)pose='dash';else if(p.sliding)pose='slide';else if(!p.onGround)pose=p.vy<0?'jump':'fall';else if(Math.abs(p.vx)>10)pose='run';
     const f=p.sliding?-p.wall:p.face;
@@ -4972,7 +4975,7 @@ let PAL=BASEPAL,SKINMAP={};
 function applySkin(){const S=SKINS.find(q=>q.id===save.skin)||SKINS[0];if(S.star!=null&&totalStars()<S.star){save.skin='klasik';return applySkin();}
   PAL=Object.assign({},BASEPAL,S.pal||{},lookPal());const m={};for(const k in BASEPAL)m[BASEPAL[k]]=PAL[k];SKINMAP=m;}
 function sk(c){return SKINMAP[c]||c;}
-function trailFX(p){yolAdim(p);znAdim(p);kyAdim(p);const T=TRAILS.find(q=>q.id===save.trail);if(!T||!T.c||p.dead||G.done)return;if(T.star!=null&&totalStars()<T.star)return;const sp=Math.abs(p.vx)+Math.abs(p.vy);if(sp<60)return;
+function trailFX(p){yolAdim(p);znAdim(p);kyAdim(p);cbAdim(p);const T=TRAILS.find(q=>q.id===save.trail);if(!T||!T.c||p.dead||G.done)return;if(T.star!=null&&totalStars()<T.star)return;const sp=Math.abs(p.vx)+Math.abs(p.vy);if(sp<60)return;
   if(Math.random()<0.5)part(p.x+4-p.face*3+(Math.random()*4-2),p.y+p.h-4+(Math.random()*4-2),-p.vx*0.15,-p.vy*0.1-10,0.45,T.c[Math.floor(Math.random()*T.c.length)],1,-20);}
 function owned(it){return it.star!=null?totalStars()>=it.star:!!save.own[it.id];}
 function heroPreview(cv,pal){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);const S=4,ox=cv.width/2,oy=cv.height-6;
@@ -4992,7 +4995,7 @@ function buildShop(){shopInit();$('shWallet').textContent='◆ '+wallet()+'   �
       if(wallet()<it.price){SFX.ui();toast('YETERLİ KIVILCIM YOK (◆ '+wallet()+')');return;}
       save.spent=(save.spent||0)+it.price;save.own[it.id]=1;if(kind==='skin')save.skin=it.id;else save.trail=it.id;writeSave();applySkin();SFX.star();toast('SATIN ALINDI!');buildShop();};
     E.appendChild(el);}};
-  esKart();mk(SKINS,'shSkins','skin');mk(TRAILS,'shTrails','trail');yolKart();
+  esKart();mk(SKINS,'shSkins','skin');mk(TRAILS,'shTrails','trail');yolKart();cbKart();
   const PE=$('shPerks');PE.innerHTML='';const ts=totalStars();
   for(const P of PERKS){const el=document.createElement('button');const ok=ts>=P.star;const on=ok&&!save.perkOff[P.id];
     el.className='card perk'+(ok?'':' locked')+(on?' eq':'');
@@ -5258,6 +5261,24 @@ function kyCiz(g,cx,cy,t){const q=g.ky;if(!q)return;const u=Math.min(1,q.t/KYD),
   else{const kal=KYD+KYO-q.t;if(kal<2&&Math.floor(t*10)%2){b.globalAlpha=1;return;}b.globalAlpha=0.2+0.08*Math.sin(t*6);circ(b,X,Y,13,'#bfefff');b.globalAlpha=0.35;rect(b,X-1,Y-60,2,52,'#bfefff');}
   b.globalAlpha=1;for(let k=0;k<5;k++){const a=t*2+k*1.2566;for(let d=0;d<=7;d++){const w=d<4?4:d<6?3:2;rect(b,Math.round(X+Math.cos(a)*d-w/2),Math.round(Y+Math.sin(a)*d-w/2),w,w,HK);}}
   for(let k=0;k<5;k++){const a=t*2+k*1.2566;for(let d=0;d<=6;d++){const w=d<4?2:1;rect(b,Math.round(X+Math.cos(a)*d-w/2),Math.round(Y+Math.sin(a)*d-w/2),w,w,d<3?'#ffffff':'#8adcff');}}}
+
+/* ================= CAN BALONU: ölecekken bir kez kurtarır (bölüm başına 1), kendiliğinden kullanılır ================= */
+const CBF=40,CBM=9; /* fiyat, çantadaki en çok balon */
+function cbN(){return Math.max(0,Math.min(CBM,Math.floor(+save.cb||0)));}
+function cbOlur(g){return g.i>=0&&!g.boss&&!g.kab&&!g.gk&&!g.flip&&!g.okc&&!g.cbK&&!g.done&&cbN()>0;}
+/* son güvenli yer: iki ayağın altı da sağlam ve yanı boş zemin */
+function cbAdim(p){const g=G;if(!p.onGround||p.ride||p.dead||(g.cbT=(g.cbT||0)-DT)>0)return;const y=Math.floor((p.y+p.h+2)/TS),a=Math.floor(p.x/TS),z=Math.floor((p.x+p.w-1)/TS);
+  for(let x=a-1;x<=z+1;x++)if(x<0||x>=g.W||y<1||y>=g.H||!isSolidRaw(g,x,y)||tileAt(x,y-1))return;g.cbT=0.25;g.cbY={x:p.x,y:p.y,h:p.h};}
+function cbKur(p){const g=G;if(!cbOlur(g))return false;const dus=p.y>=g.H*TS;g.cbK=1;save.cb=cbN()-1;writeSave();
+  if(dus){const q=g.cbY||{x:g.resp.x,y:g.resp.y,h:p.h};p.x=q.x;p.y=q.y+q.h-p.h;p.vx=0;p.vy=0;updateCamera(0,true);}else p.vy=-230;
+  p.dashT=0;p.canDash=true;p.airJ=maxAJ();p.esI=1.6;g.cbB=0.7;g.flash=0.2;g.shake=4;SFX.brk();vib(50);burst(p.x+4,p.y+6,24,['#ff8fa8','#ffffff','#8adcff'],130,0.6,0);toast('🎈 CAN BALONU SENİ KURTARDI! (KALAN '+save.cb+')');return true;}
+function cbSekil(c,x,y){const R=(u,v,w,h,k)=>rect(c,Math.round(x)+u,Math.round(y)+v,w,h,k);R(-3,-6,6,1,HK);R(-5,-5,10,1,HK);R(-6,-4,12,6,HK);R(-5,2,10,2,HK);R(-3,4,6,1,HK);R(-1,5,2,2,HK);
+  R(-3,-5,6,1,'#ff5a7a');R(-5,-4,10,6,'#ff5a7a');R(-4,2,8,1,'#d83a5c');R(-2,3,4,1,'#d83a5c');R(-3,-3,2,2,'#ffd0da');R(-1,5,2,1,'#d83a5c');}
+function cbCiz(g,cx,cy,t){const p=g.p;if(!p||p.dead)return;if(cbOlur(g)){const y=p.y-cy-13+Math.sin(t*2.6)*1.5,x=p.x+4-cx-p.face*9;for(let i=0;i<8;i++)rect(b,Math.round(x+p.face*i*0.9),Math.round(y+7+i),1,1,'#e8eef8');cbSekil(b,x,y);}
+  if(g.cbB>0){g.cbB-=DT;const u=1-g.cbB/0.7;b.globalAlpha=Math.max(0,1-u);for(let i=0;i<24;i++){const a=i/24*6.283;rect(b,Math.round(p.x+4-cx+Math.cos(a)*(10+u*22)),Math.round(p.y+6-cy+Math.sin(a)*(10+u*22)),2,2,i%2?'#ff8fa8':'#ffffff');}b.globalAlpha=1;}}
+function cbKart(){const E=$('shCanta'),n=cbN(),el=document.createElement('button');E.innerHTML='';el.className='card sh'+(n?' eq':'');el.innerHTML='<canvas width="26" height="28"></canvas><span class="t">Can Balonu ×'+n+'</span><span class="s">'+(n>=CBM?'ÇANTA DOLU':'◆ '+CBF)+'</span>';
+  cbSekil(el.querySelector('canvas').getContext('2d'),13,13);
+  el.onclick=()=>{SFX.ui();if(cbN()>=CBM){toast('ÇANTA DOLU ('+CBM+')');return;}if(wallet()<CBF){toast('YETERLİ KIVILCIM YOK (◆ '+wallet()+')');return;}save.spent=(save.spent||0)+CBF;save.cb=cbN()+1;writeSave();SFX.star();toast('🎈 ÇANTADA '+save.cb+' BALON: BÖLÜMDE 1 KEZ KURTARIR');buildShop();};E.appendChild(el);}
 
 /* test kancası */
 /* ---- Neon sokak karakterleri (özgün) ---- */
@@ -6013,6 +6034,7 @@ $('reqSend').onclick=()=>{if(Date.now()-reqDok<1500)return;SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'7.9',d:'28.12.2026',t:'Can balonu',i:['🎈 Dükkânda yeni bölüm: ÇANTA. Can Balonu ◆ 40, en çok 9 tane taşınır','Ölecekken kendiliğinden patlar ve seni kurtarır; boşluğa düşersen son bastığın sağlam yere döner','Her bölümde 1 kez çalışır; boss, KÂBUS ve Günün Kuralı\'nda çalışmaz']},
  {v:'7.8',d:'27.12.2026',t:'Kayan yıldız',i:['🌠 Bölümlerde ara sıra yakınına bir yıldız düşer: 7 saniyede sönmeden yakala, +8 ◆','🔆 Düştüğü yeri ışık sütunundan bul; günde en çok 6 yıldız ödül verir','🏆 Yeni başarım: Dilek Tutan']},
  {v:'7.7',d:'27.12.2026',t:'Süre madalyaları',i:['🥇 Bölümleri hızlı bitir: bronz, gümüş, altın madalya kazan','⏱ Bölüm sonunda sıradaki madalyanın süresi yazar; madalyan haritada bölümün üstünde görünür','◆ Eski rekorların da sayılır, ödülleri ana ekranda verilir','🏆 Yeni başarım: Altın Ayaklar']},
  {v:'7.6',d:'27.12.2026',t:'Kayıp yavrular',i:['🐾 17 yavru kayboldu! Her dünyada bir bölümde, baloncuk içinde seni bekliyor','🗺️ Haritada 🐾 işareti olan bölümde ara; bulunca +20 ◆','🏠 Kurtardıkların ana ekranda gezinir','🏆 Yeni başarım: Yavru Dostu']},
