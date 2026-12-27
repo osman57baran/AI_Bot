@@ -245,7 +245,7 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
     <button class="btn endb" id="tEndless">∞ SONSUZ</button>
     <button class="btn" id="tComm" style="background:#2a5aa8">🌍 YAPILANLAR</button>
   </div>
-  <div class="tot" id="tWallet"></div>
+  <div class="tot" id="tWallet" style="background:rgba(12,10,30,.72);padding:0 10px"></div>
   <div class="row">
     <button class="btn small" id="tReq" style="background:#a8522a">💡 İSTEK</button>
     <button class="btn small" id="tBas" style="background:#8a6a10">🏆</button>
@@ -3047,7 +3047,7 @@ function updateEntities(dt){
   if(G.flag.lit>0)G.flag.lit+=dt;
   if(p.dead||G.done)return;
   const mR=yetT('yonetici')?210:es('yonetici')?80:perkOn('miknatis')?48:0;if(mR)for(const c of G.coins){if(c.taken)continue;const dx=p.x+4-c.x,dy=p.y+6-c.y,d=Math.hypot(dx,dy);if(d<mR&&d>1){const v=Math.min(d,dt*(240+(mR-d)*6));c.x+=dx/d*v;c.y+=dy/d*v;}}
-  for(const c of G.coins)if(!c.taken&&ov(p.x,p.y,p.w,p.h,c.x-5,c.y-5,10,10)){c.taken=true;if(c.hd)ybAl(c);G.coinsGot++;SFX.coin();coinCombo++;coinComboT=0.6;
+  for(const c of G.coins)if(!c.taken&&ov(p.x,p.y,p.w,p.h,c.x-5,c.y-5,10,10)){c.taken=true;if(c.hd)ybAl(c);if(c.yv)yavAl(c);G.coinsGot++;SFX.coin();coinCombo++;coinComboT=0.6;
     for(let i=0;i<6;i++)part(c.x,c.y,Math.random()*80-40,-Math.random()*80,0.4,i%2?'#fff3a0':'#ffd23a',1,200);}
   G.stars.forEach((s,k)=>{if(!s.taken&&ov(p.x,p.y,p.w,p.h,s.x-7,s.y-7,14,14)){s.taken=true;G.starsGot[k]=true;SFX.star();znEkle(s);G.flash=0.35;G.freeze=0.08;vib(40);
     burst(s.x,s.y,30,['#ffd23a','#fff3a0','#ffffff','#f0a820'],170,0.9,120,2);toast('YILDIZ '+G.starsGot.filter(Boolean).length+'/3 ★');}});
@@ -4156,7 +4156,7 @@ function drawWorld(){
     if(s.ax||s.ay){b.globalAlpha=0.35;for(let k=-40;k<=40;k+=4)rect(b,Math.round(s.x0+s.ax*k)-cx,Math.round(s.y0+s.ay*k)-cy,1,1,'#c8ccd8');b.globalAlpha=1;}
     if(g.su){const X=Math.round(s.x)-cx,Y=Math.round(s.y)-cy;for(let k=0;k<8;k++){const a=k*Math.PI/4;rect(b,Math.round(X+Math.cos(a)*8)-1,Math.round(Y+Math.sin(a)*8)-1,3,3,HK);}circ(b,X,Y,7,HK);circ(b,X,Y,6,'#4a5468');circ(b,X-1,Y-1,4,'#6a7690');rect(b,X-3,Y-4,2,2,'#b8c4d8');rect(b,X-1,Y-1,3,3,Math.sin(t*6+s.x0)>0?'#ff4a4a':'#7a1a1a');continue;}
     b.drawImage(SPR.saw[fr],Math.round(s.x)-cx-9,Math.round(s.y)-cy-9);}}
-  for(const c of g.coins)if(!c.taken&&vis(c.x))upr(c.y,cy,()=>c.hd?ybKutu(c.x-cx,c.y-cy,t):drawCoin(c.x-cx,c.y-cy,c,t));
+  for(const c of g.coins)if(!c.taken&&vis(c.x))upr(c.y,cy,()=>c.yv?yavBalon(c.x-cx,c.y-cy,c.yv-1,t):c.hd?ybKutu(c.x-cx,c.y-cy,t):drawCoin(c.x-cx,c.y-cy,c,t));
   for(const s of g.stars)if(!s.taken&&vis(s.x)){const X=s.x-cx,Y=s.y-cy+Math.round(Math.sin(t*2.5+s.x)*2);
     b.globalAlpha=0.16+0.08*Math.sin(t*4);b.fillStyle='#ffd23a';b.beginPath();b.arc(X,Y,10,0,7);b.fill();b.globalAlpha=1;upr(Y+cy,cy,()=>b.drawImage(SPR.star,X-6,Y-6));
     if(Math.sin(t*3+s.x)>0.9){rect(b,X+5,Y-7,1,3,'#ffffff');rect(b,X+4,Y-6,3,1,'#ffffff');}}
@@ -4404,6 +4404,7 @@ function drawMenuScene(){
   rect(b,0,gy,VW,VH-gy,T.dirt[0]);rect(b,0,gy-1,VW,1,HK);rect(b,0,gy,VW,4,T.top[0]);rect(b,0,gy,VW,1,T.top[2]);
   for(let x=0;x<VW;x++){const wx=x+Math.round(cx);if(hsh(wx,0,5)<0.4)rect(b,x,gy+4,1,1+Math.floor(hsh(wx,1,5)*3),T.top[1]);if(hsh(wx,2,5)<0.06)rect(b,x,gy+9+Math.floor(hsh(wx,3,5)*8),2,1,T.dirt[1]);}
   if(scene==='story'&&ti===3){drawLighthouse(Math.round(VW*0.72),gy-16,menuT,storyLit);}
+  if(scene!=='story')yavMenu(gy);
   if(scene!=='story'&&ybVar())ybMenu(cx,gy);
   const hx=Math.round(VW*(scene==='story'?0.3:0.5));
   drawHero(hx,gy,1,'run',menuT,1,1,'#e8364a',menuScarf(hx,gy),0,0);
@@ -4459,7 +4460,7 @@ function startLevel(i){
   const g=buildLevel(i);g.static=renderStatic(g);if(g.flip)flipStatic(g);g.p=newPlayer(g);G=g;gkKur(g,i);g.rec=[];g.gh=g.boss?null:loadGhost(i,g.kab);
   makeBG(g.theme);makeTileSprites(g.theme);hzUI(null);
   scene='play';paused=false;acc=0;inp.jp=inp.dp=false;hudCache='';hintCur=null;$('hint').classList.remove('on');
-  ybKoy(g,i);tacKoy(g,i);updateCamera(0,true);show(null);setPlaying(true);levelCard(i);if(g.gk)gkKart(g);setSong(LEVELS[i].boss?6:THEMES[g.theme].song);
+  ybKoy(g,i);yavKoy(g,i);tacKoy(g,i);updateCamera(0,true);show(null);setPlaying(true);levelCard(i);if(g.gk)gkKart(g);setSong(LEVELS[i].boss?6:THEMES[g.theme].song);
 }
 function restartLevel(){if(G&&G.i<=-10){okStart(-10-G.i);return;}if(G&&G.i===-4){kosBasla();return;}if(G&&G.i===-3){startHirsiz();return;}if(G&&G.i===-2&&EDLAST){const e=EDLAST;edPlayRows(e.rows,e.th,e.src,e.name,e.by);EDLAST.num=e.num;return;}if(G&&G.i===-1){startEndless(ERUN.daily);return;}if(G)startLevel(G.i);}
 function hideBossbar(){hzUI(null);$('bossbar').classList.remove('on');$('hKab').classList.remove('on');}
@@ -4615,7 +4616,7 @@ function buildGrid(){
     const open=isOpen(i),locked=!open||!gateOK(i);const bst=save.best[L.id];const el=document.createElement('button');
     el.className='card w'+L.theme+(L.boss?' boss':'')+(locked?' locked':'');el.setAttribute('aria-label','Bölüm '+(i+1)+' '+L.name+(locked?' kilitli':''));
     const st=bst?bst.stars.map(v=>v?'★':'☆').join(''):'☆☆☆';
-    el.innerHTML=`<span class="n">${L.boss?'☠ BOSS':wNo(L.world)+'-'+(L.wk+1)}</span><span class="t">${L.name}</span><span class="s">${!gateOK(i)?'★'+GATE[L.id]+' GEREKLİ':locked?'KİLİTLİ':st}</span><span class="tm">${bst&&bst.time!=null?'⏱ '+fmtTime(bst.time):'&nbsp;'}</span>${save.kb[L.id]!=null?'<span class="kb">KÂBUS ✓</span>':''}`;
+    el.innerHTML=`<span class="n">${L.boss?'☠ BOSS':wNo(L.world)+'-'+(L.wk+1)}</span><span class="t">${L.name}${yavBu(i)?' 🐾':''}</span><span class="s">${!gateOK(i)?'★'+GATE[L.id]+' GEREKLİ':locked?'KİLİTLİ':st}</span><span class="tm">${bst&&bst.time!=null?'⏱ '+fmtTime(bst.time):'&nbsp;'}</span>${save.kb[L.id]!=null?'<span class="kb">KÂBUS ✓</span>':''}`;
     el.addEventListener('click',()=>{if(locked){SFX.ui();toast(!open?(L.wk?'ÖNCEKİ BÖLÜMÜN 3 YILDIZINI TOPLA':'ÖNCE '+WORLDS[LEVELS[prevLv(i)].world].n+' BOSSUNU 3 YILDIZLA GEÇ'):gateMsg(i));return;}SFX.ui();goLevel(i);});
     gEl.appendChild(el);});
 }
@@ -5113,6 +5114,7 @@ const BASL=[
 ['okcu','🏹','Keskin Nişancı','Kamış ile # bölüm bitir',()=>save.okc&&save.okc.b?Object.keys(save.okc.b).length:0,[[1,10],[0,60]]],
 ['kural','🎯','Kural Tanımaz','# kez günün kuralını geç',()=>save.gk?save.gk.n||0:0,[[1,15],[7,60],[30,150]]],
 ['zincir','🌀','Yere Basmaz','Havada # halkalık zincir yap',()=>save.zn?save.zn.r||0:0,[[3,15],[6,50],[10,120]]],
+['yavru','🐾','Yavru Dostu','# kayıp yavruyu evine götür',()=>yavS().length,[[1,15],[5,50],[10,100],[17,250]]],
 ['tac','👑','Taç Avcısı','# taçlı canavar yen',()=>save.tc?save.tc.n||0:0,[[1,15],[10,60],[30,150]]],
 ['evli','💍','Mutlu Son','Turunç Abla ile evlen',()=>save.ab&&save.ab.wed?1:0,[[1,50]]]];
 const basS=()=>save.bsr&&typeof save.bsr==='object'?save.bsr:(save.bsr={});
@@ -5201,6 +5203,29 @@ function tacCiz(g,cx,cy,t){const e=g.tac;if(!e||!e.alive||e.x<cx-30||e.x>cx+VW+3
   b.globalAlpha=0.16+0.06*Math.sin(t*5);circ(b,X,Y+9,13,'#ffe14a');b.globalAlpha=1;
   rect(b,X-6,Y-3,12,7,HK);rect(b,X-6,Y-5,3,3,HK);rect(b,X-2,Y-6,4,4,HK);rect(b,X+3,Y-5,3,3,HK);rect(b,X-5,Y,10,3,'#ffd23a');rect(b,X-5,Y-4,1,4,'#ffd23a');rect(b,X-1,Y-5,2,5,'#ffd23a');rect(b,X+4,Y-4,1,4,'#ffd23a');rect(b,X-3,Y-1,2,1,'#ffd23a');rect(b,X+1,Y-1,2,1,'#ffd23a');rect(b,X-1,Y+1,2,1,'#e8364a');rect(b,X-5,Y+2,10,1,'#c88a1a');
   for(let k=0;k<4;k++){const u=(t*0.7+k*0.25)%1,a=k*1.9+Math.floor(t*0.7+k*0.25);b.globalAlpha=1-u;rect(b,Math.round(X+Math.cos(a)*(6+u*9)),Math.round(Y+7+Math.sin(a)*8-u*8),1,1,'#fff2a8');}b.globalAlpha=1;}
+
+/* ================= KAYIP YAVRULAR: her dünyada bir bölümde, baloncuk içinde bir yavru ================= */
+/* [ad, gövde, karın, kulak biçimi: 0 sivri 1 uzun 2 yuvarlak 3 boynuzcuk] ; sıra = dünya */
+const YAVL=[['Fındık','#c98a4a','#f3dcb0',0],['Yosun','#5fae5a','#d6f0b0',2],['Kumru','#e0b060','#fff0c8',1],['Pamuk','#e8eef8','#ffffff',1],['Köz','#d8503a','#ffc070',3],['Mürdüm','#8a5ac8','#e0c8ff',0],['Bulut','#8ab8e8','#eef8ff',2],['Çakıl','#8a8e9c','#d8dce6',2],['Limon','#e8d040','#fffbd0',0],['Şeker','#f08ab8','#ffe0ee',1],['Zeytin','#7a8a3a','#dfe6a0',3],['Gece','#3e4a7a','#a8b8ec',0],['Mercan','#ff7a6a','#ffe0d0',3],['Nane','#4ec8a8','#d8fff0',2],['Cıvata','#5a9aa8','#c8f4ff',3],['Karamel','#a8602c','#f0c890',1],['Kıvılcım','#ffa02a','#fff0a8',0]];
+function yavS(){return Array.isArray(save.yav)?save.yav:(save.yav=[]);}
+const yavYer={};
+function yavLv(w){if(yavYer[w]===undefined){const A=LEVELS.map((L,i)=>i).filter(i=>LEVELS[i].world===w&&!LEVELS[i].boss&&levelRows(i).join('').split('c').length>4);yavYer[w]=A.length?A[Math.floor(hsh(w,7,61)*A.length)]:-1;}return yavYer[w];}
+function yavBu(i){const L=LEVELS[i];return !!L&&!!YAVL[L.world]&&yavLv(L.world)===i&&!yavS().includes(L.world);}
+function yavKoy(g,i){if(i<0||!yavBu(i)||!g.coins.length)return;const w=LEVELS[i].world,A=[...g.coins].sort((a,c)=>a.y-c.y).slice(0,Math.max(1,Math.ceil(g.coins.length/3)));let c=A[Math.floor(hsh(w,3,62)*A.length)];if(c.hd)c=g.coins.find(q=>!q.hd)||c;c.hd=0;c.yv=w+1;
+  setTimeout(()=>{if(G===g&&!c.taken&&!g.done&&scene==='play')toast('🐾 BURADA KAYIP BİR YAVRU VAR!');},5200);}
+function yavAl(c){const w=c.yv-1,S=yavS();c.yv=0;if(S.includes(w))return;S.push(w);save.bonus=(save.bonus||0)+20;writeSave();SFX.star();vib(40);burst(c.x,c.y,26,['#bfefff','#ffffff',YAVL[w][1],'#ffd23a'],130,0.8,120);toast('🐾 '+YAVL[w][0].toLocaleUpperCase('tr')+' KURTULDU! '+S.length+'/'+YAVL.length+' · +20 ◆');}
+/* x,y: ayakların ortası; d: yön; a: yürüme evresi (0 durur) */
+function yavCiz(x,y,w,d,a){const[,c,k,e]=YAVL[w],X=Math.round(x),Y=Math.round(y),R=(u,v,n,h,q)=>rect(b,d>0?X+u:X-u-n,Y+v,n,h,q),s=a?Math.floor(a*7)%2:0;
+  R(-5,-7,8,6,HK);R(-1,-11,8,8,HK);R(-7,-7+s,3,3,HK);
+  if(e===0){R(-1,-13,3,3,HK);R(4,-13,3,3,HK);R(0,-12,1,3,c);R(5,-12,1,3,c);}else if(e===1){R(0,-16,3,6,HK);R(3,-15,3,5,HK);R(1,-15,1,5,c);R(4,-14,1,4,c);}else if(e===2){R(-2,-12,3,3,HK);R(5,-12,3,3,HK);R(-1,-11,1,1,c);R(6,-11,1,1,c);}else{R(0,-13,2,3,HK);R(4,-13,2,3,HK);R(1,-12,1,2,'#fff2a8');R(4,-12,1,2,'#fff2a8');}
+  R(-4,-6,7,4,c);R(-6,-6+s,2,1,c);R(0,-10,6,6,c);R(-2,-3,4,1,k);R(3,-7,3,2,k);R(1,-8,1,2,HK);R(4,-8,1,2,HK);R(5,-6,1,1,'#e8506a');R(-4,-2,2,2-s,HK);R(1,-2,2,1+s,HK);}
+function yavBalon(x,y,w,t){const Y=y+Math.sin(t*2.4)*2;b.globalAlpha=0.3;circ(b,Math.round(x),Math.round(Y),12,'#bfefff');b.globalAlpha=1;yavCiz(x,Y+7,w,Math.sin(t*0.9)>0?1:-1,0);
+  for(let i=0;i<28;i++){const a=i/28*6.283;rect(b,Math.round(x+Math.cos(a)*12),Math.round(Y+Math.sin(a)*12),1,1,i>17&&i<23?'#ffffff':'#8adcff');}rect(b,Math.round(x)-7,Math.round(Y)-7,2,2,'#ffffff');}
+/* kurtulanlar ana ekranda alttaki düğme sırasının üstünde gezinir */
+let yavYol=null,yavYT=-9;
+function yavMenu(gy){const S=yavS();if(!S.length)return;if(Math.abs(menuT-yavYT)>0.5){yavYT=menuT;const B=$('tBas'),q=B&&B.offsetParent?B.parentElement.getBoundingClientRect():null,r=cvs.getBoundingClientRect();
+    if(q&&q.width&&r.width){const t=B.getBoundingClientRect().top;yavYol={x:(q.left-r.left)/r.width*VW+8,w:q.width/r.width*VW-16,y:Math.round((t-r.top)/r.height*VH)};}else yavYol={x:-20,w:VW+40,y:gy};}
+  const Q=yavYol;for(let k=0;k<S.length;k++){const w=S[k];if(!YAVL[w])continue;const L=Q.w,v=5+hsh(w,1,63)*8,u=(menuT*v+hsh(w,2,63)*L*2)%(L*2),d=u<L?1:-1,x=Q.x+(d>0?u:L*2-u),dur=Math.sin(menuT*0.5+w*2)>0.75;yavCiz(x,Q.y-(dur?Math.abs(Math.sin(menuT*6+w))*4:0),w,d,dur?0:menuT+w);}}
 
 /* test kancası */
 /* ---- Neon sokak karakterleri (özgün) ---- */
@@ -5956,6 +5981,7 @@ $('reqSend').onclick=()=>{if(Date.now()-reqDok<1500)return;SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'7.6',d:'27.12.2026',t:'Kayıp yavrular',i:['🐾 17 yavru kayboldu! Her dünyada bir bölümde, baloncuk içinde seni bekliyor','🗺️ Haritada 🐾 işareti olan bölümde ara; bulunca +20 ◆','🏠 Kurtardıkların ana ekranda gezinir','🏆 Yeni başarım: Yavru Dostu']},
  {v:'7.5',d:'26.12.2026',t:'Taçlı canavar',i:['👑 Bölümlerde arada bir TAÇLI CANAVAR çıkıyor: bul, yen, 15-25 ◆ kap','🔎 Çıktığı bölümün başında haber verilir; günde en çok 6 taç ödül verir','🏆 Yeni başarım: Taç Avcısı']},
  {v:'7.4',d:'26.12.2026',t:'Havada zincir',i:['🌀 Yere basmadan art arda hareket yap, ZİNCİR büyüsün: canavar ez, duvardan sek, yaya bas, kristal ve yıldız kap','◆ 3 halkadan sonrası ödüllü: GÜZEL, HARİKA, ÇILGIN, EFSANE (günde en çok 60 ◆)','🏆 Yeni başarım: Yere Basmaz']},
  {v:'7.3',d:'26.12.2026',t:'Yoldaşlar geldi',i:['🧚 Dükkânda 5 YOLDAŞ: Pırpır, Puflu, Şıpşıp, Pıtır ve Fitil; bölümlerde peşinden uçar','◆ Yoldaşın 5 saniyede bir yakındaki kıvılcımı kapıp sana getirir','🕯 Fitil satılmaz: 180 yıldız toplayana gelir']},
