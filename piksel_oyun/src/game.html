@@ -3051,9 +3051,9 @@ function updateEntities(dt){
   if(G.flag.lit>0)G.flag.lit+=dt;
   if(p.dead||G.done)return;
   const mR=yetT('yonetici')?210:es('yonetici')?80:perkOn('miknatis')?48:0;if(mR)for(const c of G.coins){if(c.taken)continue;const dx=p.x+4-c.x,dy=p.y+6-c.y,d=Math.hypot(dx,dy);if(d<mR&&d>1){const v=Math.min(d,dt*(240+(mR-d)*6));c.x+=dx/d*v;c.y+=dy/d*v;}}
-  for(const c of G.coins)if(!c.taken&&ov(p.x,p.y,p.w,p.h,c.x-5,c.y-5,10,10)){c.taken=true;if(c.hd)ybAl(c);if(c.yv)yavAl(c);G.coinsGot++;SFX.coin();coinCombo++;coinComboT=0.6;
+  for(const c of G.coins)if(!c.taken&&ov(p.x,p.y,p.w,p.h,c.x-5,c.y-5,10,10)){c.taken=true;if(c.hd)ybAl(c);if(c.yv)yavAl(c);G.coinsGot++;frDol(5);SFX.coin();coinCombo++;coinComboT=0.6;
     for(let i=0;i<6;i++)part(c.x,c.y,Math.random()*80-40,-Math.random()*80,0.4,i%2?'#fff3a0':'#ffd23a',1,200);}
-  G.stars.forEach((s,k)=>{if(!s.taken&&ov(p.x,p.y,p.w,p.h,s.x-7,s.y-7,14,14)){s.taken=true;G.starsGot[k]=true;SFX.star();znEkle(s);G.flash=0.35;G.freeze=0.08;vib(40);
+  G.stars.forEach((s,k)=>{if(!s.taken&&ov(p.x,p.y,p.w,p.h,s.x-7,s.y-7,14,14)){s.taken=true;G.starsGot[k]=true;SFX.star();znEkle(s);frDol(15);G.flash=0.35;G.freeze=0.08;vib(40);
     burst(s.x,s.y,30,['#ffd23a','#fff3a0','#ffffff','#f0a820'],170,0.9,120,2);toast('YILDIZ '+G.starsGot.filter(Boolean).length+'/3 ★');}});
   for(const c of G.crystals)if(c.cd<=0&&(!p.canDash||p.airJ<1)&&ov(p.x,p.y,p.w,p.h,c.x-8,c.y-8,16,17)){p.canDash=true;p.airJ=maxAJ();p.dashCD=0;c.cd=es('muhafiz')?1.25:2.5;SFX.crystal();znEkle(c);burst(c.x,c.y,14,['#ff8fe6','#ffffff'],110,0.5,0);}
   for(const s of G.springs)if(p.vy>=0&&ov(p.x,p.y,p.w,p.h,s.x+2,s.y+8,12,8)){
@@ -3074,7 +3074,7 @@ function hitSpikes(p){
     if(tt===16&&ov(p.x+1,p.y+1,p.w-2,p.h-2,tx*TS,ty*TS+6,16,10))return true;}
   return false;
 }
-function squash(e,col){e.alive=false;e.dt=0;G.kills++;znEkle(e);if(G.tac===e)tacAl(e);lonAv(e);burst(e.x+6,e.y+5,14,col||['#8a4cc0','#5b2a86','#ffffff'],110,0.6,250,2);SFX.stomp();G.freeze=0.05;G.shake=Math.max(G.shake,3);}
+function squash(e,col){e.alive=false;e.dt=0;G.kills++;znEkle(e);frDol(12);if(G.tac===e)tacAl(e);lonAv(e);burst(e.x+6,e.y+5,14,col||['#8a4cc0','#5b2a86','#ffffff'],110,0.6,250,2);SFX.stomp();G.freeze=0.05;G.shake=Math.max(G.shake,3);}
 function updateHazards(dt){
   const p=G.p;
   const sv=Math.sin(G.mt*(G.kab?2.2:1.7))*40;for(const s of G.saws){s.x=s.x0+s.ax*sv;s.y=s.y0+s.ay*sv;}
@@ -4181,7 +4181,7 @@ function drawWorld(){
   b.globalAlpha=1;
   drawRunGhost(g,cx,cy,t);drawCompass(g,cx,cy);
   yetCiz(g,cx,cy,t);yetGost(g);
-  kyCiz(g,cx,cy,t);cbCiz(g,cx,cy,t);tacCiz(g,cx,cy,t);yolGoster(g,cx,cy,t);znCiz(g,cx,cy);
+  kyCiz(g,cx,cy,t);frCiz(g,cx,cy,t);cbCiz(g,cx,cy,t);tacCiz(g,cx,cy,t);yolGoster(g,cx,cy,t);znCiz(g,cx,cy);
   if(!p.dead){
     let pose='idle';if(p.dashT>0)pose='dash';else if(p.sliding)pose='slide';else if(!p.onGround)pose=p.vy<0?'jump':'fall';else if(Math.abs(p.vx)>10)pose='run';
     const f=p.sliding?-p.wall:p.face;
@@ -4975,7 +4975,7 @@ let PAL=BASEPAL,SKINMAP={};
 function applySkin(){const S=SKINS.find(q=>q.id===save.skin)||SKINS[0];if(S.star!=null&&totalStars()<S.star){save.skin='klasik';return applySkin();}
   PAL=Object.assign({},BASEPAL,S.pal||{},lookPal());const m={};for(const k in BASEPAL)m[BASEPAL[k]]=PAL[k];SKINMAP=m;}
 function sk(c){return SKINMAP[c]||c;}
-function trailFX(p){yolAdim(p);znAdim(p);kyAdim(p);cbAdim(p);const T=TRAILS.find(q=>q.id===save.trail);if(!T||!T.c||p.dead||G.done)return;if(T.star!=null&&totalStars()<T.star)return;const sp=Math.abs(p.vx)+Math.abs(p.vy);if(sp<60)return;
+function trailFX(p){yolAdim(p);znAdim(p);kyAdim(p);cbAdim(p);frAdim(p);const T=TRAILS.find(q=>q.id===save.trail);if(!T||!T.c||p.dead||G.done)return;if(T.star!=null&&totalStars()<T.star)return;const sp=Math.abs(p.vx)+Math.abs(p.vy);if(sp<60)return;
   if(Math.random()<0.5)part(p.x+4-p.face*3+(Math.random()*4-2),p.y+p.h-4+(Math.random()*4-2),-p.vx*0.15,-p.vy*0.1-10,0.45,T.c[Math.floor(Math.random()*T.c.length)],1,-20);}
 function owned(it){return it.star!=null?totalStars()>=it.star:!!save.own[it.id];}
 function heroPreview(cv,pal){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);const S=4,ox=cv.width/2,oy=cv.height-6;
@@ -5119,6 +5119,7 @@ const BASL=[
 ['okcu','🏹','Keskin Nişancı','Kamış ile # bölüm bitir',()=>save.okc&&save.okc.b?Object.keys(save.okc.b).length:0,[[1,10],[0,60]]],
 ['kural','🎯','Kural Tanımaz','# kez günün kuralını geç',()=>save.gk?save.gk.n||0:0,[[1,15],[7,60],[30,150]]],
 ['zincir','🌀','Yere Basmaz','Havada # halkalık zincir yap',()=>save.zn?save.zn.r||0:0,[[3,15],[6,50],[10,120]]],
+['firtina','⚡','Fırtına Kıvı','# kez fırtınaya dönüş',()=>save.fr?save.fr.n||0:0,[[3,20],[15,60],[50,150]]],
 ['dilek','🌠','Dilek Tutan','# kayan yıldız yakala',()=>save.ky?save.ky.n||0:0,[[1,15],[10,60],[40,150]]],
 ['madalya','🥇','Altın Ayaklar','# bölümde altın süre madalyası al',()=>LEVELS.filter((L,i)=>madK(i,(save.best[L.id]||{}).time)===3).length,[[1,15],[10,50],[40,120],[104,400]]],
 ['yavru','🐾','Yavru Dostu','# kayıp yavruyu evine götür',()=>yavS().length,[[1,15],[5,50],[10,100],[17,250]]],
@@ -5279,6 +5280,28 @@ function cbCiz(g,cx,cy,t){const p=g.p;if(!p||p.dead)return;if(cbOlur(g)){const y
 function cbKart(){const E=$('shCanta'),n=cbN(),el=document.createElement('button');E.innerHTML='';el.className='card sh'+(n?' eq':'');el.innerHTML='<canvas width="26" height="28"></canvas><span class="t">Can Balonu ×'+n+'</span><span class="s">'+(n>=CBM?'ÇANTA DOLU':'◆ '+CBF)+'</span>';
   cbSekil(el.querySelector('canvas').getContext('2d'),13,13);
   el.onclick=()=>{SFX.ui();if(cbN()>=CBM){toast('ÇANTA DOLU ('+CBM+')');return;}if(wallet()<CBF){toast('YETERLİ KIVILCIM YOK (◆ '+wallet()+')');return;}save.spent=(save.spent||0)+CBF;save.cb=cbN()+1;writeSave();SFX.star();toast('🎈 ÇANTADA '+save.cb+' BALON: BÖLÜMDE 1 KEZ KURTARIR');buildShop();};E.appendChild(el);}
+
+/* ================= FIRTINA KIVI: gösterge dolunca 6 sn şimşek; yakındaki canavarları çarpar, kıvılcımları çeker ================= */
+const FRS=6,FRM=96,FRC=72; /* süre, şimşek menzili, çekme menzili */
+function frVar(g){return g.i>=0&&!g.boss&&!g.okc;}
+function frDol(n){const g=G;if(!g||!frVar(g)||g.done)return;const F=g.fr||(g.fr={d:0,t:0,v:0,h:[],p:0});if(F.t>0)return;F.p=0.3;F.d=Math.min(100,F.d+n);if(F.d<100)return;
+  F.t=FRS;F.v=0.4;const S=save.fr&&typeof save.fr==='object'?save.fr:(save.fr={n:0});S.n++;writeSave();g.flash=0.25;g.shake=6;vib(80);tone(110,0.7,'sawtooth',0.09,880);tone(1760,0.25,'square',0.04,440,0.3);burst(g.p.x+4,g.p.y+6,34,['#8adcff','#ffffff','#ffe14a'],190,0.7,0,2);toast('⚡ FIRTINA KIVI!');}
+function frAdim(p){const F=G.fr;if(!F)return;if(F.p>0)F.p-=DT;for(const h of F.h)h.t-=DT;if(F.h.length)F.h=F.h.filter(h=>h.t>0);if(!(F.t>0))return;if(p.dead||G.done){F.t=0;F.d=0;return;}
+  F.t-=DT;F.d=Math.max(0,F.t/FRS*100);const X=p.x+4,Y=p.y+6;
+  for(const c of G.coins){if(c.taken)continue;const dx=X-c.x,dy=Y-c.y,d=Math.hypot(dx,dy);if(d<FRC&&d>1){const v=Math.min(d,DT*(200+(FRC-d)*5));c.x+=dx/d*v;c.y+=dy/d*v;}}
+  if((F.v-=DT)>0)return;let en=null,ed=FRM;for(const L of[G.walkers,G.flyers,G.mons||[]])for(const e of L){if(!e.alive||e.nokill||e.k==='bulut'||e.k==='carki')continue;const d=Math.hypot(e.x+6-X,e.y+6-Y);if(d<ed){ed=d;en=e;}}
+  if(!en){F.v=0.1;return;}F.v=0.45;F.h.push({x:en.x+6,y:en.y+5,t:0.22});squash(en,'#8adcff');G.shake=Math.max(G.shake,3);tone(1400,0.14,'sawtooth',0.06,180);burst(en.x+6,en.y+5,14,['#8adcff','#ffffff','#ffe14a'],130,0.4,60);}
+/* a'dan z'ye kırık çizgi; her karede yeniden çatallanır */
+function frSimsek(x0,y0,x1,y1,s,k){const n=Math.max(3,Math.round(Math.hypot(x1-x0,y1-y0)/7));let px=x0,py=y0;for(let i=1;i<=n;i++){const u=i/n,j=i<n?(hsh(i,s,71)-0.5)*11:0,nx=x0+(x1-x0)*u+j,ny=y0+(y1-y0)*u+(i<n?(hsh(i,s,72)-0.5)*11:0),m=Math.ceil(Math.max(Math.abs(nx-px),Math.abs(ny-py),1));
+    for(let q=0;q<m;q++)rect(b,Math.round(px+(nx-px)*q/m),Math.round(py+(ny-py)*q/m),k,k,k>1?'#8adcff':'#ffffff');px=nx;py=ny;}}
+let frY=24,frYT=-9;
+function frUst(t){if(Math.abs(t-frYT)>1){frYT=t;const q=$('hCoins').getBoundingClientRect(),c=cvs.getBoundingClientRect();if(q.height&&c.height)frY=clamp(Math.ceil((q.bottom-c.top)/c.height*VH)+2,4,VH/2);}return frY;}
+function frCiz(g,cx,cy,t){if(!frVar(g)||!g.p)return;const F=g.fr||{d:0,t:0,h:[],p:0},p=g.p,X=Math.round(p.x+4-cx),Y=Math.round(p.y+6-cy),s=Math.floor(t*18);
+  if(F.t>0&&!p.dead){const son=F.t<1.5&&s%4<2;if(!son){b.globalAlpha=0.16+0.05*Math.sin(t*9);circ(b,X,Y,17,'#8adcff');b.globalAlpha=1;for(let i=0;i<3;i++){const a=hsh(i,s,73)*6.283,c=a+0.8+hsh(i,s,74);frSimsek(X+Math.cos(a)*11,Y+Math.sin(a)*11,X+Math.cos(c)*17,Y+Math.sin(c)*17,s+i*31,1);}}}
+  for(const h of F.h){const hx=h.x-cx,hy=h.y-cy;frSimsek(X,Y,hx,hy,s,2);frSimsek(X,Y,hx,hy,s,1);}
+  /* gösterge: sol üstte, sayaçların altında */
+  const gx=g.gk==='ayna'?VW-54:5,gy=frUst(t),W=42,dol=Math.round(W*F.d/100);rect(b,gx,gy,W+8,6,HK);rect(b,gx+7,gy+1,W,4,'#26234a');rect(b,gx+7,gy+1,dol,4,F.t>0?(s%2?'#ffffff':'#8adcff'):F.p>0?'#ffffff':'#ffd23a');if(dol&&!(F.t>0))rect(b,gx+7,gy+4,dol,1,'#c88a1a');
+  const c=F.t>0?'#8adcff':'#ffe14a';rect(b,gx+3,gy+1,2,2,c);rect(b,gx+2,gy+2,3,1,c);rect(b,gx+2,gy+3,2,2,c);}
 
 /* test kancası */
 /* ---- Neon sokak karakterleri (özgün) ---- */
@@ -6034,6 +6057,7 @@ $('reqSend').onclick=()=>{if(Date.now()-reqDok<1500)return;SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'8.0',d:'28.12.2026',t:'Fırtına Kıvı',i:['⚡ Sol üstte yeni gösterge: kıvılcım topla, yıldız kap, canavar yen, doldur','🌩️ Dolunca 6 saniye FIRTINA: yakındaki canavarlara kendiliğinden şimşek çarpar, kıvılcımlar sana uçar','🏆 Yeni başarım: Fırtına Kıvı']},
  {v:'7.9',d:'28.12.2026',t:'Can balonu',i:['🎈 Dükkânda yeni bölüm: ÇANTA. Can Balonu ◆ 40, en çok 9 tane taşınır','Ölecekken kendiliğinden patlar ve seni kurtarır; boşluğa düşersen son bastığın sağlam yere döner','Her bölümde 1 kez çalışır; boss, KÂBUS ve Günün Kuralı\'nda çalışmaz']},
  {v:'7.8',d:'27.12.2026',t:'Kayan yıldız',i:['🌠 Bölümlerde ara sıra yakınına bir yıldız düşer: 7 saniyede sönmeden yakala, +8 ◆','🔆 Düştüğü yeri ışık sütunundan bul; günde en çok 6 yıldız ödül verir','🏆 Yeni başarım: Dilek Tutan']},
  {v:'7.7',d:'27.12.2026',t:'Süre madalyaları',i:['🥇 Bölümleri hızlı bitir: bronz, gümüş, altın madalya kazan','⏱ Bölüm sonunda sıradaki madalyanın süresi yazar; madalyan haritada bölümün üstünde görünür','◆ Eski rekorların da sayılır, ödülleri ana ekranda verilir','🏆 Yeni başarım: Altın Ayaklar']},
