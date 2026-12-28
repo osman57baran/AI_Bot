@@ -1,4 +1,4 @@
-<!doctype html><!--KIVI_BUILD:1798438276-->
+<!doctype html><!--KIVI_BUILD:1798463483-->
 <html lang="tr">
 <head>
 <meta charset="utf-8">
@@ -2916,7 +2916,7 @@ function respawn(){
   if(G.gk==='tek'){gkYan('TEK CANIN VARDI · BAŞTAN');return;}
   if(G.i===-4&&(KOS.bit||kosOldu()))return;const kb=G.i===-4&&G.boss&&!G.boss.dead?G.boss:null;
   const p=G.p;if(G.flip&&!!G.resp.fl!==!!G.fl){flipWorld(G);G.flT=0;}
-  Object.assign(p,newPlayer(G));p.dead=false;p.esI=es('hirsiz')?1.5:0;
+  Object.assign(p,newPlayer(G));if(G.sn)G.sn.el=0;p.dead=false;p.esI=es('hirsiz')?1.5:0;
   for(const w of G.walkers){w.x=w.x0;w.y=w.y0;w.vx=G.kab?-44:-28;w.vy=0;w.alive=true;w.dt=0;}
   for(const f of G.flyers){f.alive=true;f.dt=0;}
   resetMons();
@@ -4181,7 +4181,7 @@ function drawWorld(){
   b.globalAlpha=1;
   drawRunGhost(g,cx,cy,t);drawCompass(g,cx,cy);
   yetCiz(g,cx,cy,t);yetGost(g);
-  kyCiz(g,cx,cy,t);frCiz(g,cx,cy,t);cbCiz(g,cx,cy,t);tacCiz(g,cx,cy,t);yolGoster(g,cx,cy,t);znCiz(g,cx,cy);
+  kyCiz(g,cx,cy,t);snCiz(g,cx,cy,t);frCiz(g,cx,cy,t);cbCiz(g,cx,cy,t);tacCiz(g,cx,cy,t);yolGoster(g,cx,cy,t);znCiz(g,cx,cy);
   if(!p.dead){
     let pose='idle';if(p.dashT>0)pose='dash';else if(p.sliding)pose='slide';else if(!p.onGround)pose=p.vy<0?'jump':'fall';else if(Math.abs(p.vx)>10)pose='run';
     const f=p.sliding?-p.wall:p.face;
@@ -4464,7 +4464,7 @@ function startLevel(i){
   const g=buildLevel(i);g.static=renderStatic(g);if(g.flip)flipStatic(g);g.p=newPlayer(g);G=g;gkKur(g,i);g.rec=[];g.gh=g.boss?null:loadGhost(i,g.kab);
   makeBG(g.theme);makeTileSprites(g.theme);hzUI(null);
   scene='play';paused=false;acc=0;inp.jp=inp.dp=false;hudCache='';hintCur=null;$('hint').classList.remove('on');
-  ybKoy(g,i);yavKoy(g,i);tacKoy(g,i);updateCamera(0,true);show(null);setPlaying(true);levelCard(i);if(g.gk)gkKart(g);setSong(LEVELS[i].boss?6:THEMES[g.theme].song);
+  ybKoy(g,i);yavKoy(g,i);tacKoy(g,i);snKoy(g,i);updateCamera(0,true);show(null);setPlaying(true);levelCard(i);if(g.gk)gkKart(g);setSong(LEVELS[i].boss?6:THEMES[g.theme].song);
 }
 function restartLevel(){if(G&&G.i<=-10){okStart(-10-G.i);return;}if(G&&G.i===-4){kosBasla();return;}if(G&&G.i===-3){startHirsiz();return;}if(G&&G.i===-2&&EDLAST){const e=EDLAST;edPlayRows(e.rows,e.th,e.src,e.name,e.by);EDLAST.num=e.num;return;}if(G&&G.i===-1){startEndless(ERUN.daily);return;}if(G)startLevel(G.i);}
 function hideBossbar(){hzUI(null);$('bossbar').classList.remove('on');$('hKab').classList.remove('on');}
@@ -4975,7 +4975,7 @@ let PAL=BASEPAL,SKINMAP={};
 function applySkin(){const S=SKINS.find(q=>q.id===save.skin)||SKINS[0];if(S.star!=null&&totalStars()<S.star){save.skin='klasik';return applySkin();}
   PAL=Object.assign({},BASEPAL,S.pal||{},lookPal());const m={};for(const k in BASEPAL)m[BASEPAL[k]]=PAL[k];SKINMAP=m;}
 function sk(c){return SKINMAP[c]||c;}
-function trailFX(p){yolAdim(p);znAdim(p);kyAdim(p);cbAdim(p);frAdim(p);const T=TRAILS.find(q=>q.id===save.trail);if(!T||!T.c||p.dead||G.done)return;if(T.star!=null&&totalStars()<T.star)return;const sp=Math.abs(p.vx)+Math.abs(p.vy);if(sp<60)return;
+function trailFX(p){yolAdim(p);znAdim(p);kyAdim(p);cbAdim(p);frAdim(p);snAdim(p);const T=TRAILS.find(q=>q.id===save.trail);if(!T||!T.c||p.dead||G.done)return;if(T.star!=null&&totalStars()<T.star)return;const sp=Math.abs(p.vx)+Math.abs(p.vy);if(sp<60)return;
   if(Math.random()<0.5)part(p.x+4-p.face*3+(Math.random()*4-2),p.y+p.h-4+(Math.random()*4-2),-p.vx*0.15,-p.vy*0.1-10,0.45,T.c[Math.floor(Math.random()*T.c.length)],1,-20);}
 function owned(it){return it.star!=null?totalStars()>=it.star:!!save.own[it.id];}
 function heroPreview(cv,pal){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);const S=4,ox=cv.width/2,oy=cv.height-6;
@@ -5119,6 +5119,7 @@ const BASL=[
 ['okcu','🏹','Keskin Nişancı','Kamış ile # bölüm bitir',()=>save.okc&&save.okc.b?Object.keys(save.okc.b).length:0,[[1,10],[0,60]]],
 ['kural','🎯','Kural Tanımaz','# kez günün kuralını geç',()=>save.gk?save.gk.n||0:0,[[1,15],[7,60],[30,150]]],
 ['zincir','🌀','Yere Basmaz','Havada # halkalık zincir yap',()=>save.zn?save.zn.r||0:0,[[3,15],[6,50],[10,120]]],
+['sandik','🗝️','Hazine Avcısı','# sandık aç',()=>save.sn?save.sn.n||0:0,[[3,20],[15,60],[50,150]]],
 ['firtina','⚡','Fırtına Kıvı','# kez fırtınaya dönüş',()=>save.fr?save.fr.n||0:0,[[3,20],[15,60],[50,150]]],
 ['dilek','🌠','Dilek Tutan','# kayan yıldız yakala',()=>save.ky?save.ky.n||0:0,[[1,15],[10,60],[40,150]]],
 ['madalya','🥇','Altın Ayaklar','# bölümde altın süre madalyası al',()=>LEVELS.filter((L,i)=>madK(i,(save.best[L.id]||{}).time)===3).length,[[1,15],[10,50],[40,120],[104,400]]],
@@ -5302,6 +5303,26 @@ function frCiz(g,cx,cy,t){if(!frVar(g)||!g.p)return;const F=g.fr||{d:0,t:0,h:[],
   /* gösterge: sol üstte, sayaçların altında */
   const gx=g.gk==='ayna'?VW-54:5,gy=frUst(t),W=42,dol=Math.round(W*F.d/100);rect(b,gx,gy,W+8,6,HK);rect(b,gx+7,gy+1,W,4,'#26234a');rect(b,gx+7,gy+1,dol,4,F.t>0?(s%2?'#ffffff':'#8adcff'):F.p>0?'#ffffff':'#ffd23a');if(dol&&!(F.t>0))rect(b,gx+7,gy+4,dol,1,'#c88a1a');
   const c=F.t>0?'#8adcff':'#ffe14a';rect(b,gx+3,gy+1,2,2,c);rect(b,gx+2,gy+2,3,1,c);rect(b,gx+2,gy+3,2,2,c);}
+
+/* ================= ANAHTAR VE SANDIK: bölümün başlarında anahtar, sonlarında sandık; ölürsen anahtar yerine döner ================= */
+const SNG=6; /* günde en çok sandık */
+function snS(){const S=save.sn&&typeof save.sn==='object'?save.sn:(save.sn={n:0,d:0,k:0}),d=gunNo();if(S.d!==d){S.d=d;S.k=0;}return S;}
+/* kıvılcımın altındaki ilk sağlam zemin; iki yanı da sağlam ve üstü boş olmalı */
+function snYer(g,c){const x=Math.floor(c.x/TS);let y=Math.floor(c.y/TS);for(let k=0;k<7&&y<g.H-1;k++,y++)if(isSolidRaw(g,x,y+1)){for(const u of[-1,0,1])if(x+u<1||x+u>=g.W-1||!isSolidRaw(g,x+u,y+1)||g.t[y*g.W+x+u]||y<1||isSolidRaw(g,x+u,y-1))return null;return{x:x*TS+8,y:(y+1)*TS};}else if(g.t[y*g.W+x])return null;return null;}
+function snBul(g){const A=g.coins.filter(c=>!c.hd&&!c.yv).sort((a,b)=>a.x-b.x);if(A.length<5)return null;const W=g.W*TS,K=A.filter(c=>c.x>W*0.08&&c.x<W*0.5),Z=A.filter(c=>c.x>W*0.55&&c.x<W*0.93).map(c=>snYer(g,c)).filter(q=>q&&!(g.flag&&Math.abs(g.flag.x-q.x)<40));
+  if(!K.length||!Z.length)return null;const k=K[Math.floor(Math.random()*K.length)],z=Z[Math.floor(Math.random()*Z.length)];return{kx:k.x,ky:k.y-13,x:z.x,y:z.y,el:0,ac:0,ax:k.x,ay:k.y-13,u:0};}
+function snKoy(g,i){if(i<0||g.boss||LEVELS[i].boss||g.flip||g.su||g.chase||g.yuk||snS().k>=SNG||Math.random()>0.35)return;g.sn=snBul(g);}
+function snAdim(p){const S=G.sn;if(!S||S.ac){if(S)S.u+=DT;return;}if(p.dead){S.el=0;return;}const X=p.x+4,Y=p.y+6;
+  if(!S.el){S.ax=S.kx;S.ay=S.ky;if(Math.abs(X-S.kx)<13&&Math.abs(Y-S.ky)<16){S.el=1;SFX.star();vib(30);burst(S.kx,S.ky,18,['#ffd23a','#fff2a8','#ffffff'],100,0.6,60);toast('🗝️ ANAHTAR SENDE! SANDIĞI BUL, ÖLME!');}
+    else if(!S.uy&&Math.abs(X-S.x)<18&&Math.abs(p.y+p.h-S.y)<10){S.uy=1;toast('🔒 KİLİTLİ. ANAHTARI GERİDE KALDI!');}return;}
+  const k=Math.min(1,DT*9);S.ax+=(X-p.face*13-S.ax)*k;S.ay+=(p.y-5-S.ay)*k;
+  if(Math.abs(X-S.x)<15&&Math.abs(p.y+p.h-S.y)<14){S.ac=1;S.u=0;const Q=snS(),o=12+Math.floor(Math.random()*4)*4,bl=Math.random()<0.3&&cbN()<CBM;Q.n++;Q.k++;save.bonus=(save.bonus||0)+o;if(bl)save.cb=cbN()+1;writeSave();SFX.win();vib(60);G.shake=4;burst(S.x,S.y-10,40,['#ffd23a','#fff2a8','#ff9a3a','#ffffff'],170,0.9,160,2);toast('💰 SANDIK AÇILDI! +'+o+' ◆'+(bl?' VE 🎈 CAN BALONU':''));}}
+function snAnahtar(X,Y){const R=(u,v,w,h,k)=>rect(b,X+u,Y+v,w,h,k);R(-7,-4,7,8,HK);R(-1,-2,9,4,HK);R(3,1,5,4,HK);R(-6,-3,5,6,'#ffd23a');R(-5,-2,3,4,HK);R(-4,-1,1,2,'#7a5010');R(-1,-1,8,2,'#ffd23a');R(4,1,1,3,'#e0a020');R(6,1,1,2,'#e0a020');R(-6,-3,4,1,'#fff2a8');}
+function snCiz(g,cx,cy,t){const S=g.sn;if(!S)return;const X=Math.round(S.x-cx),Y=Math.round(S.y-cy);
+  if(X>-30&&X<VW+30){const R=(u,v,w,h,k)=>rect(b,X+u,Y+v,w,h,k),a=S.ac;R(-10,-10,20,10,HK);R(-9,-9,18,8,'#9a5a28');R(-9,-5,18,1,'#6a3a18');R(-9,-2,18,1,'#6a3a18');R(-7,-9,2,8,'#ffc83a');R(5,-9,2,8,'#ffc83a');
+    if(!a){R(-10,-16,20,7,HK);R(-9,-15,18,5,'#b87038');R(-9,-15,18,1,'#d89050');R(-7,-15,2,5,'#ffc83a');R(5,-15,2,5,'#ffc83a');R(-3,-11,6,6,HK);R(-2,-10,4,4,'#ffd23a');R(-1,-9,2,2,HK);if(S.el){const y=Y-27+Math.round(Math.sin(t*6)*2);rect(b,X-3,y,6,3,'#ffd23a');rect(b,X-2,y+3,4,2,'#ffd23a');rect(b,X-1,y+5,2,1,'#ffd23a');}}
+    else{R(-10,-20,20,8,HK);R(-9,-19,18,6,'#6a3a18');R(-7,-19,2,6,'#c88a1a');R(5,-19,2,6,'#c88a1a');R(-8,-12,16,3,'#ffd23a');R(-5,-13,3,1,'#fff2a8');R(2,-13,4,1,'#ffe98a');if(Math.floor(t*4)%2)R(-3+Math.floor(t)%3*3,-15,1,3,'#ffffff');}}
+  if(!S.ac){const y=S.ay-cy+Math.sin(t*3)*2,x=S.ax-cx;if(x>-20&&x<VW+20){if(!S.el){b.globalAlpha=0.22+0.08*Math.sin(t*4);circ(b,Math.round(x),Math.round(y),11,'#fff2a8');b.globalAlpha=1;}snAnahtar(Math.round(x),Math.round(y));}}}
 
 /* test kancası */
 /* ---- Neon sokak karakterleri (özgün) ---- */
@@ -6057,6 +6078,7 @@ $('reqSend').onclick=()=>{if(Date.now()-reqDok<1500)return;SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'8.1',d:'28.12.2026',t:'Anahtar ve sandık',i:['🗝️ Bazı bölümlerin başlarında parlayan bir anahtar var, sonlarında da kilitli bir sandık','Anahtar arkandan uçar; ölürsen eski yerine döner, geri alman gerekir','💰 Sandıktan 12-24 ◆ çıkar, şanslıysan bir de Can Balonu (günde en çok 6 sandık)','🏆 Yeni başarım: Hazine Avcısı']},
  {v:'8.0',d:'28.12.2026',t:'Fırtına Kıvı',i:['⚡ Sol üstte yeni gösterge: kıvılcım topla, yıldız kap, canavar yen, doldur','🌩️ Dolunca 6 saniye FIRTINA: yakındaki canavarlara kendiliğinden şimşek çarpar, kıvılcımlar sana uçar','🏆 Yeni başarım: Fırtına Kıvı']},
  {v:'7.9',d:'28.12.2026',t:'Can balonu',i:['🎈 Dükkânda yeni bölüm: ÇANTA. Can Balonu ◆ 40, en çok 9 tane taşınır','Ölecekken kendiliğinden patlar ve seni kurtarır; boşluğa düşersen son bastığın sağlam yere döner','Her bölümde 1 kez çalışır; boss, KÂBUS ve Günün Kuralı\'nda çalışmaz']},
  {v:'7.8',d:'27.12.2026',t:'Kayan yıldız',i:['🌠 Bölümlerde ara sıra yakınına bir yıldız düşer: 7 saniyede sönmeden yakala, +8 ◆','🔆 Düştüğü yeri ışık sütunundan bul; günde en çok 6 yıldız ödül verir','🏆 Yeni başarım: Dilek Tutan']},
