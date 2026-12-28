@@ -186,7 +186,7 @@ body.d3 #bDash,body.d3t #touch{display:none!important}body.d3t #d3b{display:none
 .earn{color:var(--gold);font-size:14px;letter-spacing:1px;min-height:1.2em}
 body:not(.playing) #toast.on{z-index:60;background:rgba(20,16,40,.94);padding:5px 12px;box-shadow:0 0 0 2px #5a4a9a;border-radius:2px}
 #tGrid{display:grid;grid-template-columns:1fr 1.25fr 1fr;grid-auto-flow:row;gap:12px;margin-top:6px}#tGrid #tPlay{grid-column:2;grid-row:1/4;font-size:34px!important;letter-spacing:3px;padding:10px 26px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}#tGrid #tPlay i{font-style:normal;font-size:30px;line-height:1}
-@media(max-height:520px){#tHelp,#s-title #rot{display:none!important}#tGrid{gap:9px 11px}#s-title .btn.small{min-height:30px}}@media(max-width:480px){#tGrid{gap:10px 9px}#tGrid .btn{font-size:12px;padding:9px 6px;letter-spacing:0}#tGrid #tPlay{font-size:26px!important;padding:8px}}
+@media(max-height:520px){.dilli #s-title .row{gap:6px}.dilli #s-title .row .btn.small{padding-left:5px;padding-right:5px;font-size:11px;letter-spacing:0}}@media(max-height:520px){#tHelp,#s-title #rot{display:none!important}#tGrid{gap:9px 11px}#s-title .btn.small{min-height:30px}}@media(max-width:480px){#tGrid{gap:10px 9px}#tGrid .btn{font-size:12px;padding:9px 6px;letter-spacing:0}#tGrid #tPlay{font-size:26px!important;padding:8px}}
 .btn.endb{background:linear-gradient(90deg,#9a5aff,#e8364a,#ffb02a);text-shadow:2px 2px 0 rgba(0,0,0,.5)}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
 @media (max-width:520px){.opts{grid-template-columns:1fr}}
@@ -202,6 +202,7 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
 @media(max-height:520px){#s-title{gap:9px}#s-title .logo{font-size:42px}#s-title .sub{margin:0}#s-title .row{margin-top:0!important;gap:10px;flex-wrap:nowrap}#s-title .btn{font-size:14px;padding:8px 12px;white-space:nowrap}#s-title .btn.small{font-size:12px}#s-req{gap:8px;padding-top:8px}#s-req h2{font-size:18px}#reqText{padding:6px}#s-req .btn{font-size:14px;padding:8px 14px}}
 @media(max-height:520px) and (max-width:740px){#s-title .btn{font-size:11px;padding:8px 8px;letter-spacing:0}}
 .pnote{flex:0 0 auto}#s-req .csub{opacity:1;background:rgba(20,16,40,.85);padding:3px 8px}#reqList .cmsg{align-self:center;background:rgba(20,16,40,.85);padding:4px 10px;margin:0}
+@media(max-width:480px){.dilli #tGrid{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr)}.dilli #tGrid .btn{min-width:0;font-size:9.5px;padding:8px 3px;overflow-wrap:anywhere}.dilli #tGrid #tPlay{font-size:19px;letter-spacing:0}}
 </style>
 </head>
 <body>
@@ -216,7 +217,7 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
     <div class="chip" id="hTime">00:00.0</div>
     <div class="chip kab" id="hKab">KÂBUS</div>
     <div class="chip" id="hDeaths">✖ 0</div>
-    <button class="btn small" id="pauseBtn" aria-label="Duraklat">II</button>
+    <button class="btn small" id="pauseBtn" data-nd aria-label="Duraklat">II</button>
   </div>
 </div>
 <div id="bossbar"><div id="bbName"></div><div class="bb"><i id="bbFill"></i></div></div>
@@ -253,6 +254,7 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
     <button class="btn small" id="tMusic">MÜZİK: AÇIK</button>
     <button class="btn small" id="tSfx">EFEKT: AÇIK</button>
     <button class="btn small" id="tOpts">⚙ AYARLAR</button>
+    <button class="btn small" id="tDil" data-nd style="background:#2a7a8a">🌐</button>
   </div>
   <div class="help" id="tHelp">← → koş · Z / Boşluk zıpla · X / Shift dash · ↑↓ ile dash yönü · duvara bas + zıpla: duvar sekmesi · Esc duraklat</div>
   <div id="rot">İpucu: telefonu yan çevirince daha geniş görürsün</div>
@@ -304,6 +306,7 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
       <button class="btn small" id="oFun"></button>
       <button class="btn small" id="oShake"></button>
       <button class="btn small" id="oVibr"></button>
+      <button class="btn small" id="oDil" data-nd style="grid-column:1/-1;background:#2a7a8a"></button>
       <button class="btn small" id="oKeys">⌨ TUŞLARI DEĞİŞTİR</button>
       <button class="btn small" id="oDpad"></button>
       <button class="btn small" id="oEv3" style="grid-column:1/-1"></button>
@@ -333,6 +336,13 @@ body.tedit #touch .sel{outline:3px solid var(--gold)}
   <textarea id="reqText" maxlength="300" rows="3" placeholder="Örn: Denizaltında geçen, ahtapot bosslu bir dünya olsun"></textarea>
   <div class="row"><input id="reqNick" maxlength="20" placeholder="Adın" autocomplete="off"><button class="btn primary" id="reqSend">GÖNDER</button><button class="btn" id="reqBack">◀ GERİ</button></div>
   <div id="reqList"></div>
+</section>
+<section class="screen" id="s-dil" data-nd>
+  <div class="panel" style="width:min(640px,96%)">
+    <h2>🌐 GARİP DİLLER</h2>
+    <div class="grid" id="dlList" style="grid-template-columns:repeat(3,1fr);gap:7px;width:100%"></div>
+    <div class="row" style="margin-top:9px"><button class="btn small primary" id="dlBack">◀ GERİ</button></div>
+  </div>
 </section>
 <section class="screen" id="s-bas">
   <h2>🏆 BAŞARIMLAR</h2>
@@ -4433,7 +4443,7 @@ function frame(now){
 }
 
 /* ================= ARAYÜZ ================= */
-const screens=['s-bas','s-home','s-req','s-notes','s-comm','s-edit','s-title','s-story','s-levels','s-pause','s-done','s-opts','s-keys','s-tedit','s-shop','s-endmenu','s-end','s-admin'];
+const screens=['s-dil','s-bas','s-home','s-req','s-notes','s-comm','s-edit','s-title','s-story','s-levels','s-pause','s-done','s-opts','s-keys','s-tedit','s-shop','s-endmenu','s-end','s-admin'];
 function show(id){document.body.classList.toggle('home',id==='s-home');if(id!=='s-home')try{E3.kapat();}catch(e){}for(const s of screens)$(s).classList.toggle('on',s===id);document.querySelectorAll('.kf').forEach(e=>e.classList.remove('kf'));
   const on=id?$(id):null;if(on){const pr=on.querySelector('.btn.primary:not([disabled]),.card:not(.locked),.btn');if(pr&&!isTouch)try{pr.focus({preventScroll:true});}catch(e){}}else if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}
 const homeWalk=()=>scene==='home'&&!HM.mode;
@@ -4758,7 +4768,7 @@ function tDrag(el){
   el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);}
 function openTouchEdit(){document.body.classList.add('tedit');show('s-tedit');applyTouchLayout();}
 function closeTouchEdit(){document.body.classList.remove('tedit');writeSave();applyTouchLayout();SFX.ui();openOpts(optsFrom);}
-function optsBack(){const on=screens.find(x=>$(x).classList.contains('on'));if(on==='s-endmenu'){goTitle();return true;}if(on==='s-end'){$('eMenu').click();return true;}if(on==='s-bas'){$('basBack').click();return true;}if(on==='s-shop'){$('shBack').click();return true;}
+function optsBack(){const on=screens.find(x=>$(x).classList.contains('on'));if(on==='s-endmenu'){goTitle();return true;}if(on==='s-end'){$('eMenu').click();return true;}if(on==='s-bas'){$('basBack').click();return true;}if(on==='s-dil'){$('dlBack').click();return true;}if(on==='s-shop'){$('shBack').click();return true;}
   if(on==='s-admin'){show('s-opts');optUI();return true;}if(on==='s-opts'){closeOpts();return true;}if(on==='s-keys'){capture=null;show('s-opts');return true;}if(on==='s-tedit'){closeTouchEdit();return true;}return false;}
 $('tOpts').onclick=()=>{SFX.ui();openOpts('title');};
 $('pOpts').onclick=()=>{SFX.ui();openOpts('pause');};
@@ -5119,6 +5129,7 @@ const BASL=[
 ['okcu','🏹','Keskin Nişancı','Kamış ile # bölüm bitir',()=>save.okc&&save.okc.b?Object.keys(save.okc.b).length:0,[[1,10],[0,60]]],
 ['kural','🎯','Kural Tanımaz','# kez günün kuralını geç',()=>save.gk?save.gk.n||0:0,[[1,15],[7,60],[30,150]]],
 ['zincir','🌀','Yere Basmaz','Havada # halkalık zincir yap',()=>save.zn?save.zn.r||0:0,[[3,15],[6,50],[10,120]]],
+['dilci','🌐','Dil Kurdu','# garip dil dene',()=>Array.isArray(save.dlg)?save.dlg.length:0,[[2,10],[5,25],[8,50]]],
 ['sandik','🗝️','Hazine Avcısı','# sandık aç',()=>save.sn?save.sn.n||0:0,[[3,20],[15,60],[50,150]]],
 ['firtina','⚡','Fırtına Kıvı','# kez fırtınaya dönüş',()=>save.fr?save.fr.n||0:0,[[3,20],[15,60],[50,150]]],
 ['dilek','🌠','Dilek Tutan','# kayan yıldız yakala',()=>save.ky?save.ky.n||0:0,[[1,15],[10,60],[40,150]]],
@@ -5323,6 +5334,40 @@ function snCiz(g,cx,cy,t){const S=g.sn;if(!S)return;const X=Math.round(S.x-cx),Y
     if(!a){R(-10,-16,20,7,HK);R(-9,-15,18,5,'#b87038');R(-9,-15,18,1,'#d89050');R(-7,-15,2,5,'#ffc83a');R(5,-15,2,5,'#ffc83a');R(-3,-11,6,6,HK);R(-2,-10,4,4,'#ffd23a');R(-1,-9,2,2,HK);if(S.el){const y=Y-27+Math.round(Math.sin(t*6)*2);rect(b,X-3,y,6,3,'#ffd23a');rect(b,X-2,y+3,4,2,'#ffd23a');rect(b,X-1,y+5,2,1,'#ffd23a');}}
     else{R(-10,-20,20,8,HK);R(-9,-19,18,6,'#6a3a18');R(-7,-19,2,6,'#c88a1a');R(5,-19,2,6,'#c88a1a');R(-8,-12,16,3,'#ffd23a');R(-5,-13,3,1,'#fff2a8');R(2,-13,4,1,'#ffe98a');if(Math.floor(t*4)%2)R(-3+Math.floor(t)%3*3,-15,1,3,'#ffffff');}}
   if(!S.ac){const y=S.ay-cy+Math.sin(t*3)*2,x=S.ax-cx;if(x>-20&&x<VW+20){if(!S.el){b.globalAlpha=0.22+0.08*Math.sin(t*4);circ(b,Math.round(x),Math.round(y),11,'#fff2a8');b.globalAlpha=1;}snAnahtar(Math.round(x),Math.round(y));}}}
+
+/* ================= GARİP DİLLER: ekrandaki yazılar son anda çevrilir; oyunun kendi metinleri hiç değişmez ================= */
+/* [ad, açıklama] ; 0 = Türkçe */
+const DILL=[['TÜRKÇE','Bildiğin dil'],['KUŞ DİLİ','Mahalle çocuklarının gizli dili'],['Ü DİLİ','Bütün ünlüler ü'],['TERSÇE','Her kelime tersten'],['KEDİCE','Sadece kediler anlar'],['KORSANCA','Arrr!'],['UZAYLICA','Dünyada bilen yok'],['TOKİ PONA','Yaklaşık 130 kelimelik yapma dil'],['VOLAPÜK','1879 yapımı, bilen çok az']];
+const DLS={ /* yalnızca bilinen kelimeler çevrilir, gerisi Türkçe kalır */
+5:'oyna=yelken aç;bölüm=ada;dükkân=liman pazarı;kasaba=korsan limanı;atölye=tersane;sonsuz=dipsiz deniz;istek=şişedeki mektup;ayarlar=dümen;geri=demir al;yıldız=inci;kıvılcım=altın;canavar=deniz canavarı;boss=kaptan;sandık=hazine;anahtar=paslı anahtar;ev=gemi;evin=gemin;su=rom;merhaba=ahoy;selam=ahoy;evet=ay ay;hayır=asla;arkadaş=tayfa;sen=miço;müzik=denizci şarkısı;efekt=top sesi;harita=hazine haritası;devam=yelken fora;tekrar=bir daha saldır;hediye=ganimet;yeni=taze;dünya=okyanus;kral=amiral;ölüm=köpek balığına yem;tamam=ay ay;zıpla=güverteden atla;para=altın;güzel=inci gibi',
+7:'oyna=musi;bölüm=ma musi;dükkân=esun;kasaba=ma tomo;atölye=tomo pali;sonsuz=pini ala;yapılanlar=pali jan;istek=wile;ayarlar=nasin;geri=monsi;müzik=kalama musi;efekt=kalama;açık=lon;kapalı=weka;yıldız=mun;kıvılcım=suno lili;canavar=monsuta;boss=monsuta suli;sandık=poki;anahtar=ilo open;ev=tomo;evin=tomo sina;su=telo;ateş=seli;gece=tenpo pimeja;gün=tenpo suno;iyi=pona;güzel=pona lukin;kötü=ike;sen=sina;ben=mi;biz=mi mute;büyük=suli;küçük=lili;ve=en;yeni=sin;hepsi=ale;bütün=ale;evet=lon;hayır=ala;zıpla=tawa sewi;dünya=ma;süre=tenpo;zaman=tenpo;ölüm=moli;para=mani;devam=awen;tekrar=sin;menü=lipu;tamam=pona;balık=kala;kral=jan lawa;arkadaş=jan pona;merhaba=toki;selam=toki;hediye=pana;harita=lipu ma;buz=telo kiwen;gölge=pimeja;yemek=moku;konuş=toki;uyu=lape;bak=lukin;yok=ala;var=lon;bir=wan;iki=tu;çok=mute;kedi=soweli;kuş=waso;ağaç=kasi suli;çiçek=kasi kule;renk=kule;yol=nasin',
+8:'oyna=pledolöd;bölüm=diläd;dükkân=selidöp;kasaba=zif;atölye=voböp;sonsuz=nenfinik;istek=vip;müzik=musig;açık=maifik;kapalı=färmik;yıldız=stel;kıvılcım=spag;canavar=monstär;ev=dom;evin=dom ola;su=vat;ateş=fil;gece=neit;gün=del;iyi=gudik;güzel=jönik;kötü=badik;sen=ol;ben=ob;biz=obs;büyük=gretik;küçük=smalik;ve=e;yeni=nulik;hepsi=valik;bütün=valik;evet=si;hayır=no;dünya=vol;zaman=tim;süre=tim;ölüm=deadam;para=mon;balık=fit;kral=reg;arkadaş=flen;merhaba=glidis;selam=glidis;sandık=bok;anahtar=kik;hediye=legivot;harita=kaed;buz=glad;gölge=jad;yemek=fid;yok=no;bir=bal;iki=tel;çok=mödik;kedi=kat;kuş=böd;ağaç=bim;çiçek=flor;renk=köl;yol=veg;kitap=buk;ay=mun;güneş=sol'};
+const DLW={},UZH={a:'α',b:'ß',c:'¢',ç:'Ҫ',d:'Ð',e:'Σ',f:'ƒ',g:'Ǥ',ğ:'Ğ',h:'Ħ',ı:'і',i:'ї',j:'Ĵ',k:'Ж',l:'Λ',m:'Щ',n:'И',o:'Θ',ö:'Ø',p:'Þ',r:'Я',s:'§',ş:'Ѯ',t:'Ŧ',u:'Ц',ü:'Џ',v:'V',y:'¥',z:'Ƶ',â:'Δ'};
+let DIL=0,dlOn=null,dlHaf=new Map(),dlKim=new WeakMap();
+const TRK=s=>s.toLocaleLowerCase('tr'),TRB=s=>s.toLocaleUpperCase('tr');
+/* çevirinin harf düzenini aslına uydurur: BÜYÜK, Baş harf, küçük */
+function dlDuz(w,o){const TRB=s=>DIL>6?s.toUpperCase():s.toLocaleUpperCase('tr');return w.length>1&&w===w.toLocaleUpperCase('tr')?TRB(o):w[0]!==TRK(w[0])?TRB(o[0])+o.slice(1):o;}
+function dlSoz(w){const D=DLW[DIL]||(DLW[DIL]=new Map(DLS[DIL].split(';').map(q=>q.split('=')))),k=TRK(w);let v=D.get(k);if(!v&&k.length>4)for(let n=k.length-1;n>3&&!v;n--)v=D.get(k.slice(0,n));return v?dlDuz(w,v):w;}
+function dlKel(w){const k=TRK(w);switch(DIL){
+  case 1:return w.replace(/[aeıioöuüâîûIİ]/gi,m=>m+(m!==TRK(m)?'G':'g')+m);
+  case 2:return w.replace(/[aeıioöuâîû]/gi,m=>m===TRK(m)?'ü':'Ü').replace(/[İI]/g,'Ü');
+  case 3:return dlDuz(w,[...k].reverse().join(''));
+  case 4:{let h=0;for(const c of k)h+=c.charCodeAt(0);const n=k.length,A=n<3?['mi','mr']:n<5?['miv','mırr','miyu']:n<8?['miyav','mırnav','purrr']:['miyaaav','mırmırmır','miyavmiyav'];return dlDuz(w,A[h%A.length]);}
+  case 6:return[...k].map(c=>UZH[c]||c).join('');
+  default:return dlSoz(w);}}
+function dlCev(s){if(!DIL||typeof s!=='string'||!/[a-zçğıöşü]/i.test(s))return s;let v=dlHaf.get(s);if(v!==undefined)return v;v=s.replace(/[a-zçğıöşüâîûİ]+/gi,dlKel);if(DIL===5)v=v.replace(/([a-zçğıöşü])!/gi,(m,c)=>c+(c===TRK(c)?', arrr!':', ARRR!'));if(dlHaf.size>4000)dlHaf.clear();dlHaf.set(s,v);return v;}
+/* tuval yazısı: aslının genişliğine sığdırılır, böylece hiçbir çerçeve taşmaz */
+for(const f of['fillText','strokeText']){const P=CanvasRenderingContext2D.prototype,E=P[f];P[f]=function(s,x,y,w){if(!DIL)return w===undefined?E.call(this,s,x,y):E.call(this,s,x,y,w);const v=dlCev(s);if(v===s)return w===undefined?E.call(this,s,x,y):E.call(this,s,x,y,w);const g=Math.max(1,this.measureText(s).width);return E.call(this,v,x,y,w===undefined?g:Math.min(w,g));};}
+function dlDug(n){const p=n.parentElement;if(!p||p.closest('[data-nd],script,style,textarea,input'))return;let K=dlKim.get(n);if(!K||n.data!==K.t)K={o:n.data,t:n.data};const v=dlCev(K.o);K.t=v;dlKim.set(n,K);if(n.data!==v)n.data=v;}
+function dlGez(k){if(k.nodeType===3){dlDug(k);return;}if(k.nodeType!==1)return;const W=document.createTreeWalker(k,NodeFilter.SHOW_TEXT);let n;while((n=W.nextNode()))dlDug(n);}
+function dlUI(){$('oDil').textContent='🌐 DİL: '+DILL[DIL][0];}
+function dlSec(d){DIL=DILL[d]?d:0;document.body.classList.toggle('dilli',DIL>0);dlHaf.clear();if(dlOn)dlOn.disconnect();dlGez(document.body);
+  if(DIL){if(!dlOn)dlOn=new MutationObserver(L=>{for(const m of L){if(m.type==='characterData')dlDug(m.target);else for(const n of m.addedNodes)dlGez(n);}});dlOn.observe(document.body,{childList:true,characterData:true,subtree:true});}dlUI();}
+function dlCiz(){const E=$('dlList');E.innerHTML='';DILL.forEach((D,d)=>{const e=document.createElement('button');e.className='btn small';e.style.cssText='display:block;width:100%;padding:7px 4px;'+(d===DIL?'background:#c8900a':'');e.innerHTML='<div>'+(d===DIL?'✔ ':'')+D[0]+'</div><div style="font-size:.72em;opacity:.85;white-space:normal;line-height:1.15;margin-top:3px;text-transform:none">'+D[1]+'</div>';
+  e.onclick=()=>{SFX.ui();save.opt.dil=d;if(d){const A=Array.isArray(save.dlg)?save.dlg:(save.dlg=[]);if(!A.includes(d))A.push(d);}writeSave();dlSec(d);dlCiz();toast(d?'🌐 KIVI VE KAYIP YILDIZLAR':'🌐 TÜRKÇE');};E.appendChild(e);});}
+let dlNer='s-title';
+function dlAc(){SFX.ui();dlNer=screens.find(x=>$(x).classList.contains('on'))||'s-title';dlCiz();show('s-dil');}
+$('tDil').onclick=dlAc;$('oDil').onclick=dlAc;$('dlBack').onclick=()=>{SFX.ui();if(dlNer==='s-title')goTitle();else show(dlNer);};
 
 /* test kancası */
 /* ---- Neon sokak karakterleri (özgün) ---- */
@@ -6078,6 +6123,7 @@ $('reqSend').onclick=()=>{if(Date.now()-reqDok<1500)return;SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'8.2',d:'28.12.2026',t:'8 garip dil',i:['💡 Osman istedi: 🌐 düğmesinden 8 garip dil seç','Komikler: Kuş dili, Ü dili, Tersçe, Kedice, Korsanca, Uzaylıca','Gerçekten çok az kişinin konuştukları: Toki Pona ve Volapük (bilinen kelimeler çevrilir)','🏆 Yeni başarım: Dil Kurdu. Türkçeye dönmek için yine 🌐']},
  {v:'8.1',d:'28.12.2026',t:'Anahtar ve sandık',i:['🗝️ Bazı bölümlerin başlarında parlayan bir anahtar var, sonlarında da kilitli bir sandık','Anahtar arkandan uçar; ölürsen eski yerine döner, geri alman gerekir','💰 Sandıktan 12-24 ◆ çıkar, şanslıysan bir de Can Balonu (günde en çok 6 sandık)','🏆 Yeni başarım: Hazine Avcısı']},
  {v:'8.0',d:'28.12.2026',t:'Fırtına Kıvı',i:['⚡ Sol üstte yeni gösterge: kıvılcım topla, yıldız kap, canavar yen, doldur','🌩️ Dolunca 6 saniye FIRTINA: yakındaki canavarlara kendiliğinden şimşek çarpar, kıvılcımlar sana uçar','🏆 Yeni başarım: Fırtına Kıvı']},
  {v:'7.9',d:'28.12.2026',t:'Can balonu',i:['🎈 Dükkânda yeni bölüm: ÇANTA. Can Balonu ◆ 40, en çok 9 tane taşınır','Ölecekken kendiliğinden patlar ve seni kurtarır; boşluğa düşersen son bastığın sağlam yere döner','Her bölümde 1 kez çalışır; boss, KÂBUS ve Günün Kuralı\'nda çalışmaz']},
@@ -8540,7 +8586,7 @@ function boot(data){
   loadSave();
   if(data&&data.save&&typeof data.save==='object')save=Object.assign(save,data.save);
   setTouch(matchMedia('(pointer:coarse)').matches||('ontouchstart' in window&&navigator.maxTouchPoints>0));
-  shopInit();applySkin();resize();applyAudioPrefs();applyTouchLayout();updateHelp();
+  shopInit();applySkin();resize();applyAudioPrefs();applyTouchLayout();updateHelp();dlSec(+save.opt.dil||0);
   if(data&&data.level!=null&&data.scene==='play')startLevel(data.level);else goTitle();
   requestAnimationFrame(t=>{last=t;frame(t);});
 }
