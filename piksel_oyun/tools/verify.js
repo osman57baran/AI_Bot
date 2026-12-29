@@ -7,6 +7,7 @@ const META={c3:[0,0,2],c4:[0,0,3],c5:[0,0,4],c6:[0,0,5],m3:[1,1,2],m4:[1,1,3],m5
  kn1:[14,2,0],kn2:[14,2,2,['lavaPool','kSal']],kn3:[14,3,1,['crack','kIzgara']],kn4:[14,3,3,['jets','kBoru']],kn5:[14,4,2,['crumble','saws']],kn6:[14,5,2],
  lp1:[16,4,0,['lDolap','lTrambolin'],['lBalon']],lp2:[16,4,3,['lDolap','lBalon','moverU']],lp3:[16,5,1,['lAraba','saws','lTren']],lp4:[16,5,3,['blink','lCadir','lDolap'],['lBalon']],lp5:[16,6,2,['lTren','cannon'],['lBalon']],lp6:[16,6,5,['lDolap','lCadir']],
  cn1:[17,3,0,['cBambu','cFener']],cn2:[17,3,2,['cFener','cCati']],cn3:[17,4,1,['cDuvar','cBambu']],cn4:[17,4,3,['cTeras','cFener']],cn5:[17,5,1,['cEjder','cCati']],cn6:[17,5,4,['cFisek','cEjder','cDuvar']],
+ ce1:[18,3,1,['hSutun','hZincir']],ce2:[18,4,0,['hZincir','hKopru']],ce3:[18,4,3,['hKazan','hMerdiven']],ce4:[18,5,1,['hKapan','hCark']],ce5:[18,5,4,['hZincir','hKazan','hCark']],ce6:[18,6,3,['hKopru','hMerdiven','hZincir']],
  sa1:[15,1,0,['sMayin','sYilan']],sa2:[15,3,0,['sMercan','sKapi']],sa3:[15,3,3,['sAkinti','sTunel']],sa4:[15,4,2,['sMayin','sAnali']],sa5:[15,5,2,['sTop','sBlink']],sa6:[15,6,3,['sTunel','sAkinti']]};
 const OUT=path.resolve(__dirname,'out');const norm=c=>c.join('|').replace(/[c*]/g,'.');
 const BUD=+(process.env.BUD||7000);
