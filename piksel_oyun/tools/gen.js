@@ -103,6 +103,7 @@ const POOLS={
   14:['lavaPool','kIzgara','jets','kBoru','crack','ceilSpike','crumble','moverH','shaft','kSal','cannon','crystal','saws'],
   15:['sKapi','sMayin','sTunel','sAkinti','sYilan','sTop','sAnali','sCatlak','sBlink','sMercan'],
   16:['lDolap','lTrambolin','lTren','lBalon','lCadir','lAraba','blink','cannon','moverU','saws','updash','crumble','springWall'],
+  17:['cEjder','cBambu','cFener','cDuvar','cTeras','cCati','cFisek','blink','updash','saws','moverU'],
   12:['stairs','flyers','springWall','moverH','crumble','platforms','updash','walkers','gaps','cannon','moverU'],
 };
 P.portalWall=(r,d,mk,st)=>{const th=ri(r,2,3),pre=ri(r,3,5),post=ri(r,3,5);const W=pre+1+th+post+2;const g=mk(W);const wx=pre+2;
@@ -147,6 +148,14 @@ P.lTren=(r,d,mk,st)=>{const W=22;const g=mk(W);g.pit(3,W-4);const y=ri(r,9,10);g
 P.lBalon=(r,d,mk,st)=>{const n=ri(r,3,4),W=8+n*4;const g=mk(W);g.pit(3,W-4);let y=9,hx=6,hy=9;for(let i=0;i<n;i++){const x=6+i*4;y=Math.max(5,Math.min(9,y+ri(r,-1,1)));g.set(x,y,i%2?'f':'D');if(y<hy){hy=y;hx=x;}g.coin(x+2,y-1);}if(st)g.star=[hx,Math.max(1,hy-3)];return g;};
 P.lCadir=(r,d,mk,st)=>{const n=ri(r,3,4),W=6+n*5;const g=mk(W);g.pit(3,W-4);let a=r()<0.5,y=11,hx=4;for(let i=0;i<n;i++){const x=4+i*5;g.rect(x,y,x+2,y,a?'Y':'Z');a=!a;hx=x+1;g.coin(x+1,y-1);if(i<n-1)y=Math.max(6,y-ri(r,-1,2));y=Math.min(11,y);}if(st)g.star=[hx-5,Math.max(1,y-4)];return g;};
 P.lAraba=(r,d,mk,st)=>{const W=ri(r,17,20);const g=mk(W);g.rect(3,10,4,11,'B');g.rect(W-5,10,W-4,11,'B');const n=ri(r,3,4);for(let i=0;i<n;i++)g.set(6+Math.floor(i*(W-12)/n)+1,11,'e');const x=ri(r,7,W-10);g.rect(x,8,x+2,8,pick(r,['X','-']));g.set(x+1,5,'o');g.coin(x,7);g.coin(x+2,7);if(st)g.star=[x+1,3];return g;};
+/* çin diyarı */
+P.cEjder=(r,d,mk,st)=>{const n=ri(r,4,5),W=7+n*3+2;const g=mk(W);g.pit(3,W-4);const y=ri(r,9,10);for(let i=0;i<n;i++)g.set(5+i*3,y,'E');for(let i=0;i<n;i++)g.coin(5+i*3,y-3);if(d>0.6)g.set(5+ri(r,1,n-2)*3+1,ri(r,3,4),r()<0.5?'f':'o');if(st)g.star=[5+ri(r,1,n-1)*3,Math.max(1,y-ri(r,5,6))];return g;};
+P.cBambu=(r,d,mk,st)=>{const n=ri(r,3,4),sp=ri(r,4,5),W=5+n*sp+2;const g=mk(W);g.rect(3,11,W-4,11,'^');let hx=0,hy=12;for(let i=0;i<n;i++){const x=4+i*sp,h=ri(r,3,4+Math.round(d*2));g.rect(x,12-h,x,11,'#');if(i&&r()<d*0.6&&h>3)g.set(x-1,11-ri(r,1,h-2),'L');if(12-h<hy){hy=12-h;hx=x;}g.coin(x,11-h);}if(st)g.star=[hx,Math.max(1,hy-ri(r,3,4))];return g;};
+P.cFener=(r,d,mk,st)=>{const n=ri(r,5,6),W=6+n*3;const g=mk(W);g.pit(3,W-4);let y=ri(r,9,10),hx=5,hy=y;for(let i=0;i<n;i++){const x=4+i*3;g.set(x,y,'X');if(r()<0.4)g.set(x+1,y,'X');if(y<hy){hy=y;hx=x;}g.coin(x,y-2);y=Math.max(5,Math.min(11,y+pick(r,[-2,-1,-1,1,2])));}if(d>0.65)g.set(3+Math.floor((W-6)/2),Math.max(1,hy-3),'f');if(st)g.star=[hx,Math.max(1,hy-4)];return g;};
+P.cDuvar=(r,d,mk,st)=>{const W=ri(r,17,20);const g=mk(W);const h=ri(r,2,3);g.rect(3,12-h,W-4,11,'B');for(let x=3;x<=W-4;x+=4)g.set(x,11-h,'B');const k=ri(r,7,9);g.rect(k,11-h-2,k+1,11-h,'B');g.set(W-4,11-h,'<');g.set(k+3,11-h,'^');if(d>0.6)g.set(k+5,8-h,'f');g.pit(1,1);for(let x=5;x<W-5;x+=3)g.coin(x,9-h);g.set(1,12,'.');if(st)g.star=[k,Math.max(1,6-h)];return g;};
+P.cTeras=(r,d,mk,st)=>{const n=ri(r,3,4),w=4,W=4+(n*2-1)*w;const g=mk(W);for(let i=0;i<n*2-1;i++){const q=i<n?i+1:n*2-1-i,h=q*2-1,x=2+i*w;g.rect(x,12-h,x+w-1,11,'#');if(i&&i!==n-1&&r()<0.35+d*0.5)g.set(x+(i<n?2:1),11-h,pick(r,['^','e']));else g.coin(x+1,10-h);}const x=2+(n-1)*w,y=12-(n*2-1);if(st)g.star=[x+1,Math.max(1,y-ri(r,4,5))];if(d>0.6)g.set(x+w+1,Math.max(1,y-1),'o');return g;};
+P.cCati=(r,d,mk,st)=>{const n=3,W=ri(r,17,19);const g=mk(W);g.rect(3,11,W-4,11,'^');const c=Math.floor(W/2);for(let i=0;i<n;i++){const q=5-i*2,y=9-i*3;g.rect(c-q,y,c+q,y,'-');g.coin(c-q,y-1);g.coin(c+q,y-1);if(i<2)g.set(c+(r()<0.5?-2:2),y-1,i?'o':(d>0.5?'^':'c'));}g.set(3,11,'B');if(st)g.star=[c,1];return g;};
+P.cFisek=(r,d,mk,st)=>{const n=ri(r,3,4),sp=ri(r,3,4),W=6+n*sp;const g=mk(W);for(let i=0;i<n;i++){const x=3+i*sp;g.set(x,11,'J');g.coin(x+1,ri(r,8,10));if(d>0.5&&i<n-1&&r()<0.5)g.set(x+2,ri(r,5,6),'f');}g.set(W-2,ri(r,8,9),'<');if(st){const x=3+ri(r,0,n-2)*sp+1;g.rect(x-1,7,x+1,7,'-');g.star=[x,ri(r,4,5)];}return g;};
 // tek parça üret
 function genChunk(name,seed,d,theme,ceil,withStar){const r=rng(seed);const lava=(theme===6||theme===14)&&name!=='shaft'&&name!=='jets'&&name!=='saws';
   const mk=w=>new Grid(w,ceil,lava);mk.ceil=ceil;mk.lava=lava;const g=P[name](r,d,mk,withStar);
