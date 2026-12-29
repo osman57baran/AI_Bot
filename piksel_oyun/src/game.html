@@ -4191,7 +4191,7 @@ function drawWorld(){
   b.globalAlpha=1;
   drawRunGhost(g,cx,cy,t);drawCompass(g,cx,cy);
   yetCiz(g,cx,cy,t);yetGost(g);
-  kyCiz(g,cx,cy,t);snCiz(g,cx,cy,t);frCiz(g,cx,cy,t);cbCiz(g,cx,cy,t);tacCiz(g,cx,cy,t);yolGoster(g,cx,cy,t);znCiz(g,cx,cy);
+  kyCiz(g,cx,cy,t);snCiz(g,cx,cy,t);ppCiz(g,cx,cy,t);frCiz(g,cx,cy,t);cbCiz(g,cx,cy,t);tacCiz(g,cx,cy,t);yolGoster(g,cx,cy,t);znCiz(g,cx,cy);
   if(!p.dead){
     let pose='idle';if(p.dashT>0)pose='dash';else if(p.sliding)pose='slide';else if(!p.onGround)pose=p.vy<0?'jump':'fall';else if(Math.abs(p.vx)>10)pose='run';
     const f=p.sliding?-p.wall:p.face;
@@ -4474,7 +4474,7 @@ function startLevel(i){
   const g=buildLevel(i);g.static=renderStatic(g);if(g.flip)flipStatic(g);g.p=newPlayer(g);G=g;gkKur(g,i);g.rec=[];g.gh=g.boss?null:loadGhost(i,g.kab);
   makeBG(g.theme);makeTileSprites(g.theme);hzUI(null);
   scene='play';paused=false;acc=0;inp.jp=inp.dp=false;hudCache='';hintCur=null;$('hint').classList.remove('on');
-  ybKoy(g,i);yavKoy(g,i);tacKoy(g,i);snKoy(g,i);updateCamera(0,true);show(null);setPlaying(true);levelCard(i);if(g.gk)gkKart(g);setSong(LEVELS[i].boss?6:THEMES[g.theme].song);
+  ybKoy(g,i);yavKoy(g,i);tacKoy(g,i);snKoy(g,i);ppKoy(g,i);updateCamera(0,true);show(null);setPlaying(true);levelCard(i);if(g.gk)gkKart(g);setSong(LEVELS[i].boss?6:THEMES[g.theme].song);
 }
 function restartLevel(){if(G&&G.i<=-10){okStart(-10-G.i);return;}if(G&&G.i===-4){kosBasla();return;}if(G&&G.i===-3){startHirsiz();return;}if(G&&G.i===-2&&EDLAST){const e=EDLAST;edPlayRows(e.rows,e.th,e.src,e.name,e.by);EDLAST.num=e.num;return;}if(G&&G.i===-1){startEndless(ERUN.daily);return;}if(G)startLevel(G.i);}
 function hideBossbar(){hzUI(null);$('bossbar').classList.remove('on');$('hKab').classList.remove('on');}
@@ -4985,7 +4985,7 @@ let PAL=BASEPAL,SKINMAP={};
 function applySkin(){const S=SKINS.find(q=>q.id===save.skin)||SKINS[0];if(S.star!=null&&totalStars()<S.star){save.skin='klasik';return applySkin();}
   PAL=Object.assign({},BASEPAL,S.pal||{},lookPal());const m={};for(const k in BASEPAL)m[BASEPAL[k]]=PAL[k];SKINMAP=m;}
 function sk(c){return SKINMAP[c]||c;}
-function trailFX(p){yolAdim(p);znAdim(p);kyAdim(p);cbAdim(p);frAdim(p);snAdim(p);const T=TRAILS.find(q=>q.id===save.trail);if(!T||!T.c||p.dead||G.done)return;if(T.star!=null&&totalStars()<T.star)return;const sp=Math.abs(p.vx)+Math.abs(p.vy);if(sp<60)return;
+function trailFX(p){yolAdim(p);znAdim(p);kyAdim(p);cbAdim(p);frAdim(p);snAdim(p);ppAdim(p);const T=TRAILS.find(q=>q.id===save.trail);if(!T||!T.c||p.dead||G.done)return;if(T.star!=null&&totalStars()<T.star)return;const sp=Math.abs(p.vx)+Math.abs(p.vy);if(sp<60)return;
   if(Math.random()<0.5)part(p.x+4-p.face*3+(Math.random()*4-2),p.y+p.h-4+(Math.random()*4-2),-p.vx*0.15,-p.vy*0.1-10,0.45,T.c[Math.floor(Math.random()*T.c.length)],1,-20);}
 function owned(it){return it.star!=null?totalStars()>=it.star:!!save.own[it.id];}
 function heroPreview(cv,pal){const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);const S=4,ox=cv.width/2,oy=cv.height-6;
@@ -5129,6 +5129,7 @@ const BASL=[
 ['okcu','🏹','Keskin Nişancı','Kamış ile # bölüm bitir',()=>save.okc&&save.okc.b?Object.keys(save.okc.b).length:0,[[1,10],[0,60]]],
 ['kural','🎯','Kural Tanımaz','# kez günün kuralını geç',()=>save.gk?save.gk.n||0:0,[[1,15],[7,60],[30,150]]],
 ['zincir','🌀','Yere Basmaz','Havada # halkalık zincir yap',()=>save.zn?save.zn.r||0:0,[[3,15],[6,50],[10,120]]],
+['pirpir','🧚','Pırpır Avcısı','Pırpır’ı # kez yakala',()=>save.pp?save.pp.n||0:0,[[3,20],[15,60],[50,150]]],
 ['dilci','🌐','Dil Kurdu','# garip dil dene',()=>Array.isArray(save.dlg)?save.dlg.length:0,[[2,10],[5,25],[8,50]]],
 ['sandik','🗝️','Hazine Avcısı','# sandık aç',()=>save.sn?save.sn.n||0:0,[[3,20],[15,60],[50,150]]],
 ['firtina','⚡','Fırtına Kıvı','# kez fırtınaya dönüş',()=>save.fr?save.fr.n||0:0,[[3,20],[15,60],[50,150]]],
@@ -5368,6 +5369,25 @@ function dlCiz(){const E=$('dlList');E.innerHTML='';DILL.forEach((D,d)=>{const e
 let dlNer='s-title';
 function dlAc(){SFX.ui();dlNer=screens.find(x=>$(x).classList.contains('on'))||'s-title';dlCiz();show('s-dil');}
 $('tDil').onclick=dlAc;$('oDil').onclick=dlAc;$('dlBack').onclick=()=>{SFX.ui();if(dlNer==='s-title')goTitle();else show(dlNer);};
+
+/* ================= PIRPIR: kıvılcımların üstünden kaçan ışık cini; hızlı davranan erken yakalar, son durakta yorulur ================= */
+const PPG=6,PPR=46; /* günde en çok yakalama, ürkme uzaklığı */
+function ppS(){const S=save.pp&&typeof save.pp==='object'?save.pp:(save.pp={n:0,d:0,k:0}),d=gunNo();if(S.d!==d){S.d=d;S.k=0;}return S;}
+/* duraklar kıvılcımların hemen üstü: oyuncunun gidebildiği yerler */
+function ppBul(g){const W=g.W*TS,A=g.coins.filter(c=>!c.hd&&!c.yv&&c.x>W*0.1&&c.x<W*0.9).sort((a,b)=>a.x-b.x),D=[];for(const c of A){const s=D[D.length-1];if(!s||c.x-s.x>64)D.push({x:c.x,y:c.y-7});}
+  if(D.length<4)return null;const N=Math.min(6,D.length),b0=Math.floor(Math.random()*(D.length-N+1)),Y=D.slice(b0,b0+N);return{Y,k:0,x:Y[0].x,y:Y[0].y,u:0,t:0,bit:0,iz:[]};}
+function ppKoy(g,i){if(i<0||g.boss||LEVELS[i].boss||g.flip||g.su||g.chase||g.yuk||g.sn||ppS().k>=PPG||Math.random()>0.4)return;g.pp=ppBul(g);}
+function ppAdim(p){const Q=G.pp;if(!Q)return;Q.t+=DT;for(const z of Q.iz)z.t-=DT;Q.iz=Q.iz.filter(z=>z.t>0);if(Q.bit||p.dead||G.done)return;const X=p.x+4,Y=p.y+6,son=Q.k===Q.Y.length-1,d=Math.hypot(X-Q.x,Y-Q.y);
+  if(Q.k===0&&!Q.gor&&d<130){Q.gor=1;toast('🧚 PIRPIR! YAKALA ONU!');}
+  if(d<15){const e=Q.Y.length-1-Q.k,o=10+e*3,S=ppS();Q.bit=1;S.n++;S.k++;save.bonus=(save.bonus||0)+o;writeSave();SFX.win();vib(50);G.shake=3;burst(Q.x,Q.y,34,['#aaffc8','#ffffff','#ffe14a','#6ef0ff'],150,0.8,40);toast('🧚 PIRPIR YAKALANDI! +'+o+' ◆'+(e?' (ERKEN: +'+e*3+')':''));return;}
+  if(Q.uc){const a=Q.Y[Q.k-1],z=Q.Y[Q.k];Q.u=Math.min(1,Q.u+DT/0.55);const e=Q.u*Q.u*(3-2*Q.u);Q.x=a.x+(z.x-a.x)*e;Q.y=a.y+(z.y-a.y)*e-Math.sin(Q.u*Math.PI)*22;Q.iz.push({x:Q.x,y:Q.y,t:0.45});if(Q.u>=1)Q.uc=0;return;}
+  if(son)return;if(d<PPR){Q.kor=(Q.kor||0)+DT;if(Q.kor>0.22){Q.kor=0;Q.k++;Q.u=0;Q.uc=1;tone(1200+Q.k*140,0.12,'triangle',0.06,1900);if(Q.k===Q.Y.length-1)toast('🧚 PIRPIR YORULDU!');}}else Q.kor=0;}
+function ppCiz(g,cx,cy,t){const Q=g.pp;if(!Q)return;for(const z of Q.iz){b.globalAlpha=z.t*1.8;rect(b,Math.round(z.x-cx),Math.round(z.y-cy),2,2,z.t>0.25?'#ffffff':'#aaffc8');}b.globalAlpha=1;if(Q.bit)return;
+  const son=Q.k===Q.Y.length-1&&!Q.uc,X=Math.round(Q.x-cx),Y=Math.round(Q.y-cy+(son?0:Math.sin(t*5)*2)),kr=Q.kor>0?(Math.floor(t*30)%2):0;if(X<-30||X>VW+30)return;const f=g.p.x+4>Q.x?1:-1,R=(u,v,w,h,k)=>rect(b,f>0?X+u+kr:X-u-w+kr,Y+v,w,h,k);
+  b.globalAlpha=0.2+0.07*Math.sin(t*6);circ(b,X,Y,12,'#aaffc8');b.globalAlpha=1;
+  const k=Math.floor(t*(son?5:16))%2;b.globalAlpha=0.85;if(k){R(-10,-7,6,5,'#dffcff');R(-8,-2,4,4,'#9fe8f8');}else{R(-9,-3,5,4,'#dffcff');R(-7,1,3,4,'#9fe8f8');}b.globalAlpha=1;
+  R(-5,-6,10,10,HK);R(-3,4,6,3,HK);R(-4,-5,8,8,'#6ee89a');R(-4,-5,8,2,'#b8ffcf');R(-2,3,4,3,'#3fb06c');R(-1,-10,1,4,HK);R(3,-10,1,4,HK);R(-2,-11,2,2,'#ffe14a');R(3,-11,2,2,'#ffe14a');
+  if(son){R(-1,-2,2,1,HK);R(3,-2,1,1,HK);R(1,1,2,2,'#e8506a');if(Math.floor(t*3)%2)R(6,-6,1,2,'#8adcff');}else{R(-1,-3,2,3,HK);R(3,-3,1,3,HK);R(-1,-3,1,1,'#ffffff');R(1,1,2,1,HK);}}
 
 /* test kancası */
 /* ---- Neon sokak karakterleri (özgün) ---- */
@@ -6123,6 +6143,7 @@ $('reqSend').onclick=()=>{if(Date.now()-reqDok<1500)return;SFX.ui();reqSend();};
 
 /* ================= YAMA NOTLARI (en yeni en üstte) ================= */
 const PATCH=[
+ {v:'8.3',d:'29.12.2026',t:'Pırpır’ı yakala',i:['🧚 Bazı bölümlerde ışık cini Pırpır kıvılcımların üstünde bekliyor, yaklaşınca kaçıyor','Birkaç durak sonra yorulur; daha önce yakalarsan ödül büyür (10-25 ◆, günde en çok 6)','İpucu: DASH işe yarar','🏆 Yeni başarım: Pırpır Avcısı']},
  {v:'8.2',d:'28.12.2026',t:'8 garip dil',i:['💡 Osman istedi: 🌐 düğmesinden 8 garip dil seç','Komikler: Kuş dili, Ü dili, Tersçe, Kedice, Korsanca, Uzaylıca','Gerçekten çok az kişinin konuştukları: Toki Pona ve Volapük (bilinen kelimeler çevrilir)','🏆 Yeni başarım: Dil Kurdu. Türkçeye dönmek için yine 🌐']},
  {v:'8.1',d:'28.12.2026',t:'Anahtar ve sandık',i:['🗝️ Bazı bölümlerin başlarında parlayan bir anahtar var, sonlarında da kilitli bir sandık','Anahtar arkandan uçar; ölürsen eski yerine döner, geri alman gerekir','💰 Sandıktan 12-24 ◆ çıkar, şanslıysan bir de Can Balonu (günde en çok 6 sandık)','🏆 Yeni başarım: Hazine Avcısı']},
  {v:'8.0',d:'28.12.2026',t:'Fırtına Kıvı',i:['⚡ Sol üstte yeni gösterge: kıvılcım topla, yıldız kap, canavar yen, doldur','🌩️ Dolunca 6 saniye FIRTINA: yakındaki canavarlara kendiliğinden şimşek çarpar, kıvılcımlar sana uçar','🏆 Yeni başarım: Fırtına Kıvı']},
